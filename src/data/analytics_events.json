@@ -5495,5 +5495,1019 @@
       "lng": "126.886191253039"
     },
     "createdAt": "2026-11-27T09:03:26.142Z"
+  },
+  {
+    "id": "evt_1795770757692_nege",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T09:12:37.692Z"
+  },
+  {
+    "id": "evt_1795782208212_dd7d",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T12:23:28.213Z"
+  },
+  {
+    "id": "evt_1795782208219_3377",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T12:23:28.219Z"
+  },
+  {
+    "id": "evt_1795784844987_pdlh",
+    "businessId": null,
+    "academyName": "꿈꾸는드로잉 미술교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "꿈꾸는드로잉 미술교습소",
+      "place_id": "969884574",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "lat": "37.665352054782964",
+      "lng": "126.88721876383869"
+    },
+    "createdAt": "2026-11-27T13:07:24.987Z"
+  },
+  {
+    "id": "evt_1795784845001_pnyf",
+    "businessId": null,
+    "academyName": "꿈꾸는드로잉 미술교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "꿈꾸는드로잉 미술교습소",
+      "place_id": "969884574",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "lat": "37.665352054782964",
+      "lng": "126.88721876383869"
+    },
+    "createdAt": "2026-11-27T13:07:25.001Z"
+  },
+  {
+    "id": "evt_1795785209532_lpa2",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T13:13:29.532Z"
+  },
+  {
+    "id": "evt_1795785209540_jf0n",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T13:13:29.540Z"
+  },
+  {
+    "id": "evt_1795786066523_e542",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T13:27:46.523Z"
+  },
+  {
+    "id": "evt_1795786066530_3nv5",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T13:27:46.530Z"
+  },
+  {
+    "id": "evt_1795786759190",
+    "businessId": "test_biz_123",
+    "eventType": "inquiry_submitted",
+    "metadata": {
+      "studentGrade": "중등 2학년"
+    },
+    "createdAt": "2026-11-27T13:39:19.190Z"
+  },
+  {
+    "id": "evt_1795787740331_e43s",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T13:55:40.331Z"
+  },
+  {
+    "id": "evt_1795787740335_fxlk",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-11-27T13:55:40.335Z"
+  },
+  {
+    "id": "evt_1795788251602_epog",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T14:04:11.602Z"
+  },
+  {
+    "id": "evt_1795788583645_7az2",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T14:09:43.646Z"
+  },
+  {
+    "id": "evt_1795788798770_702p",
+    "businessId": null,
+    "academyName": "책나무 반포원촌초점",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "책나무 반포원촌초점",
+      "place_id": "416590866",
+      "address": "서울 서초구 사평대로45길 10-25",
+      "lat": "37.5066312665435",
+      "lng": "127.013954231565"
+    },
+    "createdAt": "2026-11-27T14:13:18.770Z"
+  },
+  {
+    "id": "evt_1795788798774_0mec",
+    "businessId": null,
+    "academyName": "책나무 반포원촌초점",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "책나무 반포원촌초점",
+      "place_id": "416590866",
+      "address": "서울 서초구 사평대로45길 10-25",
+      "lat": "37.5066312665435",
+      "lng": "127.013954231565"
+    },
+    "createdAt": "2026-11-27T14:13:18.774Z"
+  },
+  {
+    "id": "evt_1795788812434_0obh",
+    "businessId": null,
+    "academyName": "소마 서초센터",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "소마 서초센터",
+      "place_id": "1277267324",
+      "address": "서울 서초구 고무래로 14",
+      "lat": "37.5033393680626",
+      "lng": "127.010300661441"
+    },
+    "createdAt": "2026-11-27T14:13:32.434Z"
+  },
+  {
+    "id": "evt_1795788812438_hifh",
+    "businessId": null,
+    "academyName": "소마 서초센터",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "소마 서초센터",
+      "place_id": "1277267324",
+      "address": "서울 서초구 고무래로 14",
+      "lat": "37.5033393680626",
+      "lng": "127.010300661441"
+    },
+    "createdAt": "2026-11-27T14:13:32.439Z"
+  },
+  {
+    "id": "evt_1795788872498_900l",
+    "businessId": null,
+    "academyName": "언어산책학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "언어산책학원",
+      "place_id": "103186746",
+      "address": "서울 강남구 논현로26길 18-5",
+      "lat": "37.48227486566911",
+      "lng": "127.04458635387688"
+    },
+    "createdAt": "2026-11-27T14:14:32.498Z"
+  },
+  {
+    "id": "evt_1795788872503_bkw5",
+    "businessId": null,
+    "academyName": "언어산책학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "언어산책학원",
+      "place_id": "103186746",
+      "address": "서울 강남구 논현로26길 18-5",
+      "lat": "37.48227486566911",
+      "lng": "127.04458635387688"
+    },
+    "createdAt": "2026-11-27T14:14:32.503Z"
+  },
+  {
+    "id": "evt_1795815729043_p5qc",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-11-27T21:42:09.043Z"
+  },
+  {
+    "id": "evt_1795815729048_cvgj",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-11-27T21:42:09.048Z"
+  },
+  {
+    "id": "evt_1795816155393_a09o",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T21:49:15.393Z"
+  },
+  {
+    "id": "evt_1795816366695_2n8z",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T21:52:46.695Z"
+  },
+  {
+    "id": "evt_1795816534135_efve",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-11-27T21:55:34.135Z"
+  },
+  {
+    "id": "evt_1795816534141_kq7h",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-11-27T21:55:34.141Z"
+  },
+  {
+    "id": "evt_1795817011054_8dgc",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T22:03:31.054Z"
+  },
+  {
+    "id": "evt_1795817207301_rnua",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T22:06:47.301Z"
+  },
+  {
+    "id": "evt_1795817427999_a1qs",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:10:27.999Z"
+  },
+  {
+    "id": "evt_1795817428007_9ocz",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:10:28.007Z"
+  },
+  {
+    "id": "evt_1795817828378_9k9q",
+    "businessId": null,
+    "academyName": "신원동 246번지 주택",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원동 246번지 주택",
+      "place_id": "master-hub-sh-1792721516246-cu4qq",
+      "address": "경기 고양시 덕양구 호국로1254번길 138-30",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6714525524018",
+      "lng": "126.879086812207"
+    },
+    "createdAt": "2026-11-27T22:17:08.378Z"
+  },
+  {
+    "id": "evt_1795817828386_0vs7",
+    "businessId": null,
+    "academyName": "신원동 246번지 주택",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원동 246번지 주택",
+      "place_id": "master-hub-sh-1792721516246-cu4qq",
+      "address": "경기 고양시 덕양구 호국로1254번길 138-30",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6714525524018",
+      "lng": "126.879086812207"
+    },
+    "createdAt": "2026-11-27T22:17:08.386Z"
+  },
+  {
+    "id": "evt_1795817844183_1zgd",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T22:17:24.183Z"
+  },
+  {
+    "id": "evt_1795818865918_zsd1",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:34:25.918Z"
+  },
+  {
+    "id": "evt_1795818865924_ejgo",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:34:25.924Z"
+  },
+  {
+    "id": "evt_1795818888286_su4v",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:34:48.286Z"
+  },
+  {
+    "id": "evt_1795818888291_dcpp",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:34:48.291Z"
+  },
+  {
+    "id": "evt_1795818923676_srp8",
+    "businessId": null,
+    "academyName": "신원마을고양삼송아이파크",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을고양삼송아이파크",
+      "place_id": "master-hub-apt-1792721516135-38ksd",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6682159162119",
+      "lng": "126.88507800325"
+    },
+    "createdAt": "2026-11-27T22:35:23.677Z"
+  },
+  {
+    "id": "evt_1795818926135_5sqi",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:35:26.135Z"
+  },
+  {
+    "id": "evt_1795818928460_9rwh",
+    "businessId": null,
+    "academyName": "신원마을고양삼송아이파크",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을고양삼송아이파크",
+      "place_id": "master-hub-apt-1792721516135-38ksd",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6682159162119",
+      "lng": "126.88507800325"
+    },
+    "createdAt": "2026-11-27T22:35:28.460Z"
+  },
+  {
+    "id": "evt_1795818930108_phi7",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:35:30.108Z"
+  },
+  {
+    "id": "evt_1795818934611_j47r",
+    "businessId": null,
+    "academyName": "보름달 화실",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "보름달 화실",
+      "place_id": "1756257383",
+      "address": "경기 고양시 덕양구 오금로 7",
+      "lat": "37.66326300395347",
+      "lng": "126.89438027633355"
+    },
+    "createdAt": "2026-11-27T22:35:34.611Z"
+  },
+  {
+    "id": "evt_1795818934617_5iyt",
+    "businessId": null,
+    "academyName": "보름달 화실",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "보름달 화실",
+      "place_id": "1756257383",
+      "address": "경기 고양시 덕양구 오금로 7",
+      "lat": "37.66326300395347",
+      "lng": "126.89438027633355"
+    },
+    "createdAt": "2026-11-27T22:35:34.617Z"
+  },
+  {
+    "id": "evt_1795820172305_1ag9",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:56:12.305Z"
+  },
+  {
+    "id": "evt_1795820172312_t7v1",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:56:12.312Z"
+  },
+  {
+    "id": "evt_1795820174617_s4bi",
+    "businessId": null,
+    "academyName": "신원마을고양삼송아이파크",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을고양삼송아이파크",
+      "place_id": "master-hub-apt-1792721516135-38ksd",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6682159162119",
+      "lng": "126.88507800325"
+    },
+    "createdAt": "2026-11-27T22:56:14.617Z"
+  },
+  {
+    "id": "evt_1795820175949_26g5",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-11-27T22:56:15.949Z"
+  },
+  {
+    "id": "evt_1795820176884_u4pf",
+    "businessId": null,
+    "academyName": "신원마을4단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을4단지",
+      "place_id": "master-hub-apt-1792721516136-pyvzq",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6655408782092",
+      "lng": "126.888522457742"
+    },
+    "createdAt": "2026-11-27T22:56:16.884Z"
+  },
+  {
+    "id": "evt_1795820177952_y9kb",
+    "businessId": null,
+    "academyName": "힐스테이트 삼송더카운티",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "힐스테이트 삼송더카운티",
+      "place_id": "master-hub-rh-1792721516135-pcgpx",
+      "address": "경기 고양시 덕양구 신원로 109",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6700028189523",
+      "lng": "126.882869174491"
+    },
+    "createdAt": "2026-11-27T22:56:17.952Z"
+  },
+  {
+    "id": "evt_1795820179331_4d23",
+    "businessId": null,
+    "academyName": "신원마을 5단지 우림필유아파트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 5단지 우림필유아파트",
+      "place_id": "master-hub-apt-1792721516136-o3jio",
+      "address": "경기 고양시 덕양구 신원로 55",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6635512692018",
+      "lng": "126.886191253039"
+    },
+    "createdAt": "2026-11-27T22:56:19.331Z"
+  },
+  {
+    "id": "evt_1795820180816_2t8r",
+    "businessId": null,
+    "academyName": "그루브드럼스튜디오 2호점",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "그루브드럼스튜디오 2호점",
+      "place_id": "214207091",
+      "address": "경기 고양시 덕양구 신원로 10",
+      "lat": "37.6618645793988",
+      "lng": "126.890319209839"
+    },
+    "createdAt": "2026-11-27T22:56:20.816Z"
+  },
+  {
+    "id": "evt_1795820180823_x99c",
+    "businessId": null,
+    "academyName": "그루브드럼스튜디오 2호점",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "그루브드럼스튜디오 2호점",
+      "place_id": "214207091",
+      "address": "경기 고양시 덕양구 신원로 10",
+      "lat": "37.6618645793988",
+      "lng": "126.890319209839"
+    },
+    "createdAt": "2026-11-27T22:56:20.823Z"
+  },
+  {
+    "id": "evt_1795820182047_h94w",
+    "businessId": null,
+    "academyName": "보름달 화실",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "보름달 화실",
+      "place_id": "1756257383",
+      "address": "경기 고양시 덕양구 오금로 7",
+      "lat": "37.66326300395347",
+      "lng": "126.89438027633355"
+    },
+    "createdAt": "2026-11-27T22:56:22.047Z"
+  },
+  {
+    "id": "evt_1795820182057_o3mq",
+    "businessId": null,
+    "academyName": "보름달 화실",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "보름달 화실",
+      "place_id": "1756257383",
+      "address": "경기 고양시 덕양구 오금로 7",
+      "lat": "37.66326300395347",
+      "lng": "126.89438027633355"
+    },
+    "createdAt": "2026-11-27T22:56:22.057Z"
+  },
+  {
+    "id": "evt_1795820182718_x5k0",
+    "businessId": null,
+    "academyName": "플레이팩토 도란도란교육원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 도란도란교육원",
+      "place_id": "1512570251",
+      "address": "경기 고양시 덕양구 오금1로 25",
+      "lat": "37.6615997635305",
+      "lng": "126.896378449303"
+    },
+    "createdAt": "2026-11-27T22:56:22.718Z"
+  },
+  {
+    "id": "evt_1795820182725_hlba",
+    "businessId": null,
+    "academyName": "플레이팩토 도란도란교육원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 도란도란교육원",
+      "place_id": "1512570251",
+      "address": "경기 고양시 덕양구 오금1로 25",
+      "lat": "37.6615997635305",
+      "lng": "126.896378449303"
+    },
+    "createdAt": "2026-11-27T22:56:22.725Z"
+  },
+  {
+    "id": "evt_1795820183454_wv5q",
+    "businessId": null,
+    "academyName": "온바른수학교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "온바른수학교습소",
+      "place_id": "1078662912",
+      "address": "경기 고양시 덕양구 오금로 40",
+      "lat": "37.66330851272579",
+      "lng": "126.89693709154527"
+    },
+    "createdAt": "2026-11-27T22:56:23.454Z"
+  },
+  {
+    "id": "evt_1795820183462_347i",
+    "businessId": null,
+    "academyName": "온바른수학교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "온바른수학교습소",
+      "place_id": "1078662912",
+      "address": "경기 고양시 덕양구 오금로 40",
+      "lat": "37.66330851272579",
+      "lng": "126.89693709154527"
+    },
+    "createdAt": "2026-11-27T22:56:23.462Z"
+  },
+  {
+    "id": "evt_1795820184149_6tsl",
+    "businessId": null,
+    "academyName": "국가대표 탑 태권도",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "국가대표 탑 태권도",
+      "place_id": "521616752",
+      "address": "경기 고양시 덕양구 오금로 33",
+      "lat": "37.6636825854916",
+      "lng": "126.897126981246"
+    },
+    "createdAt": "2026-11-27T22:56:24.149Z"
+  },
+  {
+    "id": "evt_1795820184157_o0nl",
+    "businessId": null,
+    "academyName": "국가대표 탑 태권도",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "국가대표 탑 태권도",
+      "place_id": "521616752",
+      "address": "경기 고양시 덕양구 오금로 33",
+      "lat": "37.6636825854916",
+      "lng": "126.897126981246"
+    },
+    "createdAt": "2026-11-27T22:56:24.157Z"
+  },
+  {
+    "id": "evt_1795820185200_ov32",
+    "businessId": null,
+    "academyName": "더홈기타실용음악학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "더홈기타실용음악학원",
+      "place_id": "155882626",
+      "address": "경기 고양시 덕양구 권율대로 902",
+      "lat": "37.6635842955482",
+      "lng": "126.891014837184"
+    },
+    "createdAt": "2026-11-27T22:56:25.200Z"
+  },
+  {
+    "id": "evt_1795820185209_nkkx",
+    "businessId": null,
+    "academyName": "더홈기타실용음악학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "더홈기타실용음악학원",
+      "place_id": "155882626",
+      "address": "경기 고양시 덕양구 권율대로 902",
+      "lat": "37.6635842955482",
+      "lng": "126.891014837184"
+    },
+    "createdAt": "2026-11-27T22:56:25.209Z"
+  },
+  {
+    "id": "evt_1795820195077_5mx1",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-11-27T22:56:35.077Z"
+  },
+  {
+    "id": "evt_1795820195085_0zm2",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-11-27T22:56:35.085Z"
+  },
+  {
+    "id": "evt_1795857809072",
+    "businessId": "biz_1795693060096",
+    "eventType": "subscription_started",
+    "metadata": {
+      "productId": "prod_academy_pro",
+      "amount": 59000,
+      "byAdmin": true,
+      "reason": "MRR 정합성 검증 테스트"
+    },
+    "createdAt": "2026-11-28T09:23:28.833Z"
+  },
+  {
+    "id": "evt_1795857816600",
+    "businessId": "biz_1795693060096",
+    "eventType": "admin_subscription_cancelled",
+    "metadata": {
+      "reason": "원복 테스트"
+    },
+    "createdAt": "2026-11-28T09:23:36.342Z"
   }
 ]

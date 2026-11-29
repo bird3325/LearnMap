@@ -3127,16 +3127,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnRunSimulation) {
         btnRunSimulation.addEventListener('click', () => {
-            const sidoA = document.getElementById('simSidoA').value;
-            const gugunA = document.getElementById('simGugunA').value;
-            const dongA = document.getElementById('simDongA').value;
+            const sidoA = document.getElementById('simSidoA') ? document.getElementById('simSidoA').value : '';
+            const gugunA = document.getElementById('simGugunA') ? document.getElementById('simGugunA').value : '';
+            const dongA = document.getElementById('simDongA') ? document.getElementById('simDongA').value : '';
 
-            const sidoB = document.getElementById('simSidoB').value;
-            const gugunB = document.getElementById('simGugunB').value;
-            const dongB = document.getElementById('simDongB').value;
+            const sidoB = document.getElementById('simSidoB') ? document.getElementById('simSidoB').value : '';
+            const gugunB = document.getElementById('simGugunB') ? document.getElementById('simGugunB').value : '';
+            const dongB = document.getElementById('simDongB') ? document.getElementById('simDongB').value : '';
 
-            if (!sidoA || !gugunA || !dongA || !sidoB || !gugunB || !dongB) {
-                alert("두 후보 지역의 시도, 구군, 동을 모두 선택해 주세요.");
+            if (!sidoA || !gugunA || !dongA || dongA === 'all' || dongA.trim() === '') {
+                alert("후보지역 A(현재 거주지)의 시·도, 구·군, 읍·면·동을 모두 선택해 주세요.");
+                const el = document.getElementById('simDongA');
+                if (el) el.focus();
+                return;
+            }
+
+            if (!sidoB || !gugunB || !dongB || dongB === 'all' || dongB.trim() === '') {
+                alert("후보지역 B(이사 희망지)의 읍·면·동을 선택해 주세요.");
+                const el = document.getElementById('simDongB');
+                if (el) el.focus();
                 return;
             }
 
@@ -14513,11 +14522,31 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                 sidoB.appendChild(optB);
             });
 
+            const resetResultPanelIfChanged = () => {
+                const res = document.getElementById('simulationResultPanel');
+                if (res && res.style.display !== 'none') {
+                    res.style.display = 'none';
+                    res.innerHTML = '';
+                }
+            };
+
+            // 동 변경 시 실시간 세부정보 갱신 핸들러 (드롭다운 변경 시 기존 결론 숨김)
+            [dongA, dongB].forEach(dongEl => {
+                if (dongEl && !dongEl.dataset.hasChangeListener) {
+                    dongEl.dataset.hasChangeListener = "true";
+                    dongEl.addEventListener('change', () => {
+                        resetResultPanelIfChanged();
+                        updateSimRegionSubInfo();
+                    });
+                }
+            });
+
             // 시도 변경 시 구군 채우기 핸들러
             const setupSidoChangeHandler = (sidoEl, gugunEl, dongEl) => {
                 if (sidoEl.dataset.hasChangeListener) return;
                 sidoEl.dataset.hasChangeListener = "true";
                 sidoEl.addEventListener('change', () => {
+                    resetResultPanelIfChanged();
                     const selectedSido = sidoEl.value;
                     gugunEl.innerHTML = '<option value="">구군 선택</option>';
                     dongEl.innerHTML = '<option value="">동 선택</option>';
@@ -14552,6 +14581,7 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                 if (gugunEl.dataset.hasChangeListener) return;
                 gugunEl.dataset.hasChangeListener = "true";
                 gugunEl.addEventListener('change', () => {
+                    resetResultPanelIfChanged();
                     const selectedSido = sidoEl.value;
                     const selectedGugun = gugunEl.value;
                     if (!selectedSido || !selectedGugun) {
@@ -14562,16 +14592,6 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                     }
                 });
             };
-
-            // 동 변경 시 실시간 세부정보 갱신 핸들러
-            [dongA, dongB].forEach(dongEl => {
-                if (dongEl && !dongEl.dataset.hasChangeListener) {
-                    dongEl.dataset.hasChangeListener = "true";
-                    dongEl.addEventListener('change', () => {
-                        updateSimRegionSubInfo();
-                    });
-                }
-            });
 
             // 이벤트 바인딩 적용
             setupSidoChangeHandler(sidoA, gugunA, dongA);
@@ -14598,38 +14618,55 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                 });
             }
 
-            // 1. 활성화된 자녀 학교 정보 조회 및 행정구역 분석 (학교 데이터베이스 로딩 대기)
+            // 1. 현재 선택된 해당 학교 정보 조회 (없을 경우 활성화된 자녀 학교 정보 fallback)
             if (schoolsDatabase.length === 0 && schoolsLoadPromise) {
                 await schoolsLoadPromise;
             }
 
-            const { activeChild, school: childSchool } = getActiveChildSchoolInfo();
-            const childRegion = await resolveSchoolRegionData(childSchool);
+            const currentActiveSchool = window.currentSelectedSchool || window.selectedTargetSchool || (window.orchestrator && window.orchestrator.state && window.orchestrator.state.selectedSchool);
+            const { activeChild, school: childSchool } = (typeof getActiveChildSchoolInfo === 'function') ? getActiveChildSchoolInfo() : { activeChild: null, school: null };
+            const targetSchoolA = currentActiveSchool || childSchool;
+            const targetRegionA = await resolveSchoolRegionData(targetSchoolA);
 
-            // 2. 자녀 학교의 학교급(초/중/고)으로 비교 대상 탭 자동 동기화
-            if (childRegion.schoolType && typeof window.setSimSchoolType === 'function') {
-                window.setSimSchoolType(childRegion.schoolType);
+            // 2. 해당 학교의 학교급(초/중/고)으로 비교 대상 탭 자동 동기화
+            if (targetRegionA && targetRegionA.schoolType && typeof window.setSimSchoolType === 'function') {
+                window.setSimSchoolType(targetRegionA.schoolType);
             }
 
-            // 3. 후보지역 A (현재 거주): 자녀 학교의 시도/구군/동 자동 선택
-            sidoA.value = childRegion.sido;
-            sidoA.dispatchEvent(new Event('change'));
+            // 3. 후보지역 A (현재 거주): 현재 해당 학교의 시도/구군/동 자동 선택
+            if (targetRegionA && targetRegionA.sido) {
+                sidoA.value = targetRegionA.sido;
+                sidoA.dispatchEvent(new Event('change'));
 
-            if (gugunA) {
-                const gugunOpts = Array.from(gugunA.options).map(o => o.value);
-                let matchedGugun = gugunOpts.find(v => v === childRegion.gugun) ||
-                    gugunOpts.find(v => v && childRegion.gugun && (v.includes(childRegion.gugun) || childRegion.gugun.includes(v))) ||
-                    (gugunOpts.length > 1 ? gugunOpts[1] : '');
-                if (matchedGugun) {
-                    gugunA.value = matchedGugun;
-                    gugunA.dispatchEvent(new Event('change'));
+                if (gugunA) {
+                    const gugunOpts = Array.from(gugunA.options).map(o => o.value);
+                    let matchedGugun = gugunOpts.find(v => v === targetRegionA.gugun) ||
+                        gugunOpts.find(v => v && targetRegionA.gugun && (v.includes(targetRegionA.gugun) || targetRegionA.gugun.includes(v))) ||
+                        (gugunOpts.length > 1 ? gugunOpts[1] : '');
+                    if (matchedGugun) {
+                        gugunA.value = matchedGugun;
+                    }
+
+                    // 현재 해당 학교의 동을 정확히 자동 선택
+                    await updateDongDropdown(sidoA.value, gugunA.value, dongA, targetRegionA.dong);
+
+                    if (targetRegionA.dong && dongA) {
+                        let matchedDongOpt = Array.from(dongA.options).find(o => o.value === targetRegionA.dong) ||
+                            Array.from(dongA.options).find(o => o.value && (o.value.includes(targetRegionA.dong) || targetRegionA.dong.includes(o.value)));
+                        if (matchedDongOpt) {
+                            dongA.value = matchedDongOpt.value;
+                        } else {
+                            const opt = document.createElement('option');
+                            opt.value = targetRegionA.dong;
+                            opt.innerText = targetRegionA.dong;
+                            dongA.appendChild(opt);
+                            dongA.value = targetRegionA.dong;
+                        }
+                    }
                 }
-
-                // 자녀 학교의 동을 정확히 선택
-                await updateDongDropdown(sidoA.value, gugunA.value, dongA, childRegion.dong);
             }
 
-            // 4. 후보지역 B (이사 희망): 기본 분당권(경기도 성남시 분당구 수내동) 세팅
+            // 4. 후보지역 B (이사 희망): 기본 구 선택 및 전체동 로드 (동은 미선택 상태 유지)
             if (!sidoB.value) {
                 sidoB.value = '경기도';
                 sidoB.dispatchEvent(new Event('change'));
@@ -14641,8 +14678,7 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                         const snOpt = gugunB.querySelector('option[value="성남시"]');
                         if (snOpt) gugunB.value = '성남시';
                     }
-                    gugunB.dispatchEvent(new Event('change'));
-                    await updateDongDropdown(sidoB.value, gugunB.value, dongB, '수내동');
+                    await updateDongDropdown(sidoB.value, gugunB.value, dongB, null);
                 }
             }
 
@@ -14895,123 +14931,102 @@ async function updateRealEstateMapMarkers(radius = 1000) {
     window.updateSimRegionSubInfo = updateSimRegionSubInfo;
 
     async function updateDongDropdown(sido, gugun, dongSelectEl, targetDongToSelect = null) {
-        if (schoolsDatabase.length === 0 && schoolsLoadPromise) {
-            await schoolsLoadPromise;
-        }
-        const simSchoolTypeVal = document.getElementById('simSchoolType') ? document.getElementById('simSchoolType').value : 'all';
-        const cacheKey = `${sido} ${gugun} ${simSchoolTypeVal}`;
-
-        // 이미 캐시된 데이터가 있다면 즉시 로딩 후 반환
-        if (simDongCache[cacheKey]) {
+        if (!dongSelectEl) return;
+        if (!sido || !gugun) {
             dongSelectEl.innerHTML = '<option value="">동 선택</option>';
-            simDongCache[cacheKey].forEach(dong => {
+            if (typeof updateSimRegionSubInfo === 'function') updateSimRegionSubInfo();
+            return;
+        }
+
+        const cleanGu = gugun.replace(/^└\s*/, '').trim();
+        const cacheKey = `${sido} ${cleanGu}`;
+
+        const populateOptions = (dongList, selectValue) => {
+            dongSelectEl.innerHTML = '<option value="">동 선택</option>';
+            if (!Array.isArray(dongList) || dongList.length === 0) {
+                if (selectValue) {
+                    const opt = document.createElement('option');
+                    opt.value = selectValue;
+                    opt.innerText = selectValue;
+                    dongSelectEl.appendChild(opt);
+                    dongSelectEl.value = selectValue;
+                }
+                return;
+            }
+            dongList.forEach(dong => {
                 const opt = document.createElement('option');
                 opt.value = dong;
                 opt.innerText = dong;
                 dongSelectEl.appendChild(opt);
             });
-            if (targetDongToSelect) {
-                if (dongSelectEl.querySelector(`option[value="${targetDongToSelect}"]`)) {
-                    dongSelectEl.value = targetDongToSelect;
+            if (selectValue) {
+                if (dongSelectEl.querySelector(`option[value="${selectValue}"]`)) {
+                    dongSelectEl.value = selectValue;
                 } else {
                     const opt = document.createElement('option');
-                    opt.value = targetDongToSelect;
-                    opt.innerText = targetDongToSelect;
+                    opt.value = selectValue;
+                    opt.innerText = selectValue;
                     dongSelectEl.appendChild(opt);
-                    dongSelectEl.value = targetDongToSelect;
+                    dongSelectEl.value = selectValue;
                 }
             }
-            updateSimRegionSubInfo();
+        };
+
+        // 1. 이미 캐시된 동 데이터가 있다면 즉시 로딩 후 반환
+        if (simDongCache[cacheKey] && simDongCache[cacheKey].length > 0) {
+            populateOptions(simDongCache[cacheKey], targetDongToSelect);
+            if (typeof updateSimRegionSubInfo === 'function') updateSimRegionSubInfo();
             return;
         }
 
-        dongSelectEl.innerHTML = '<option value="">동 로딩 중...</option>';
+        dongSelectEl.innerHTML = '<option value="">동 목록 로딩 중...</option>';
 
-        // 해당 구군 및 학교급에 속하는 학교들만 추출
-        let filteredSchools = schoolsDatabase.filter(s => {
+        let dongs = [];
+
+        // 2. 서버의 /api/realestate/dongs API를 호출하여 해당 구군의 전체 법정동/행정동 전수 조회 (학교 유무와 무관)
+        try {
+            const url = `/api/realestate/dongs?sido=${encodeURIComponent(sido)}&gu=${encodeURIComponent(cleanGu)}&sigungu=${encodeURIComponent(cleanGu)}`;
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    dongs = data;
+                }
+            }
+        } catch (err) {
+            console.warn('Failed to fetch dongs from /api/realestate/dongs:', err);
+        }
+
+        // 3. 만약 API 응답이 없거나 비어있는 경우 fallback: schoolsDatabase에서 해당 구군 전체 주소의 동 수집
+        if (dongs.length === 0) {
+            if (schoolsDatabase.length === 0 && schoolsLoadPromise) {
+                await schoolsLoadPromise;
+            }
+            const dongSet = new Set();
             const shortSido = sido ? sido.substring(0, 2) : '';
-            const matchSido = !sido || (s.region && s.region.includes(shortSido)) || (s.address && s.address.includes(shortSido));
-            const matchGugun = !gugun || checkGugunMatch(s.address, gugun);
-            if (!matchSido || !matchGugun) return false;
 
-            if (simSchoolTypeVal !== 'all' && s.school_type !== simSchoolTypeVal) {
-                return false;
-            }
-            return true;
-        });
-
-        if (filteredSchools.length === 0) {
-            dongSelectEl.innerHTML = '<option value="">학교 없음</option>';
-            if (targetDongToSelect) {
-                const opt = document.createElement('option');
-                opt.value = targetDongToSelect;
-                opt.innerText = targetDongToSelect;
-                dongSelectEl.appendChild(opt);
-                dongSelectEl.value = targetDongToSelect;
-            }
-            updateSimRegionSubInfo();
-            return;
-        }
-
-        // 전체 학교를 대상으로 법정동 역지오코딩 수행 (누락 동 방지)
-        const dongSet = new Set();
-
-        const promises = filteredSchools.map(school => {
-            return new Promise((resolve) => {
-                if (!geocoder || !school.lat || !school.lng) {
-                    resolve();
-                    return;
-                }
-                geocoder.coord2RegionCode(school.lng, school.lat, (result, status) => {
-                    if (status === kakao.maps.services.Status.OK) {
-                        const bRegion = result.find(r => r.region_type === 'B'); // 법정동
-                        if (bRegion && bRegion.region_3depth_name) {
-                            dongSet.add(bRegion.region_3depth_name);
-                        }
+            (schoolsDatabase || []).forEach(s => {
+                const matchSido = !sido || (s.region && s.region.includes(shortSido)) || (s.address && s.address.includes(shortSido));
+                const matchGu = !cleanGu || (s.address && s.address.includes(cleanGu));
+                if (matchSido && matchGu) {
+                    if (s.dong) dongSet.add(s.dong);
+                    else if (s.address) {
+                        const m = s.address.match(/([가-힣]{2,5}(?:동|읍|면))(?:\s|$|[0-9])/);
+                        if (m && !['가동', '나동', '동구', '마을동'].includes(m[1])) dongSet.add(m[1]);
                     }
-                    resolve();
-                });
-            });
-        });
-
-        await Promise.all(promises);
-
-        const sortedDongs = Array.from(dongSet).sort((a, b) => a.localeCompare(b, 'ko'));
-
-        if (sortedDongs.length === 0) {
-            dongSelectEl.innerHTML = '<option value="all">전체</option>';
-            if (targetDongToSelect) {
-                const opt = document.createElement('option');
-                opt.value = targetDongToSelect;
-                opt.innerText = targetDongToSelect;
-                dongSelectEl.appendChild(opt);
-                dongSelectEl.value = targetDongToSelect;
-            }
-        } else {
-            // 캐시 데이터 저장
-            simDongCache[cacheKey] = sortedDongs;
-
-            dongSelectEl.innerHTML = '<option value="">동 선택</option>';
-            sortedDongs.forEach(dong => {
-                const opt = document.createElement('option');
-                opt.value = dong;
-                opt.innerText = dong;
-                dongSelectEl.appendChild(opt);
-            });
-
-            if (targetDongToSelect) {
-                if (dongSelectEl.querySelector(`option[value="${targetDongToSelect}"]`)) {
-                    dongSelectEl.value = targetDongToSelect;
-                } else {
-                    const opt = document.createElement('option');
-                    opt.value = targetDongToSelect;
-                    opt.innerText = targetDongToSelect;
-                    dongSelectEl.appendChild(opt);
-                    dongSelectEl.value = targetDongToSelect;
                 }
-            }
+            });
+            dongs = Array.from(dongSet).sort((a, b) => a.localeCompare(b, 'ko'));
         }
-        updateSimRegionSubInfo();
+
+        // 4. 캐시 저장 및 옵션 렌더링
+        if (dongs.length > 0) {
+            simDongCache[cacheKey] = dongs;
+            populateOptions(dongs, targetDongToSelect);
+        } else {
+            populateOptions([], targetDongToSelect);
+        }
+        if (typeof updateSimRegionSubInfo === 'function') updateSimRegionSubInfo();
     }
 
     window.runMovingSimulation = runMovingSimulation;
@@ -15062,6 +15077,17 @@ async function updateRealEstateMapMarkers(radius = 1000) {
             dongBVal = domDongB;
             sidoBVal = document.getElementById('simSidoB')?.value || sidoBVal;
             gugunBVal = document.getElementById('simGugunB')?.value || gugunBVal;
+        }
+
+        // 후보지역 B의 동까지 선택되었는지 엄격히 검증
+        if (!dongBVal || dongBVal === 'all' || !dongBVal.trim()) {
+            alert("후보지역 B(이사 희망지)의 읍·면·동을 선택한 후 시뮬레이션 실행 버튼을 클릭해 주세요.");
+            const resPanel = document.getElementById('simulationResultPanel');
+            if (resPanel) {
+                resPanel.style.display = 'none';
+                resPanel.innerHTML = '';
+            }
+            return;
         }
 
         const buildCanonical = (sido, gugun, dong, rawRegion) => {
@@ -21375,6 +21401,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span style="font-size: 15px;">🚌</span>
                     <div><strong>통학·교통 팁:</strong> ${directionTip}</div>
                 </div>
+
+                <!-- 학원 1:1 상담 문의 접수 버튼 (통학·교통 팁 카드 밑 배치) -->
+                <div style="margin-top: 10px;">
+                    <button type="button" id="btnOpenAcademyInquiry" onclick="window.openAcademyInquiryModal('${safeAcadName}', '${partnerProf ? ((matchedPartner && matchedPartner.id) || '') : ''}')"
+                        style="width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.2s ease;"
+                        onmouseover="this.style.opacity='0.92'" onmouseout="this.style.opacity='1'">
+                        <span style="font-size: 15px;">💬</span>
+                        <span>학원 1:1 상담 문의 접수</span>
+                        <span style="font-size: 11px; background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 6px; font-weight: 600; margin-left: 2px;">빠른 응답</span>
+                    </button>
+                </div>
             </div>
         `;
 
@@ -21394,8 +21431,17 @@ document.addEventListener('DOMContentLoaded', () => {
                                 정보 미등록
                             </span>
                         </div>
-                        <div style="text-align: center; padding: 20px 10px; color: #64748b; font-size: 13.5px; font-weight: 600;">
+                        <div style="text-align: center; padding: 16px 10px; color: #64748b; font-size: 13.5px; font-weight: 600;">
                             기본 학원 정보가 없습니다.
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <button type="button" id="btnOpenAcademyInquiryFallback" onclick="window.openAcademyInquiryModal('${safeAcadName}', '${partnerProf ? ((matchedPartner && matchedPartner.id) || '') : ''}')"
+                                style="width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.2s ease;"
+                                onmouseover="this.style.opacity='0.92'" onmouseout="this.style.opacity='1'">
+                                <span style="font-size: 15px;">💬</span>
+                                <span>학원 1:1 상담 문의 접수</span>
+                                <span style="font-size: 11px; background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 6px; font-weight: 600; margin-left: 2px;">빠른 응답</span>
+                            </button>
                         </div>
                     </div>
                 `;
@@ -24482,10 +24528,12 @@ const initMobileAndZoneModules = () => {
 
             if (!acadName) return;
 
-            // 🌟 학원 좌표 기준 학교급 필터(초/중/고)에 부합하는 최근접 학교 자동 연동
+            // 🌟 학원 좌표 기준 학교급 필터(초/중/고)에 부합하는 최근접 학교 자동 연동 (리스트 탐색 중에는 기존 학교 및 리스트 완전 고정)
+            const isAcaSideOpen = Boolean(document.getElementById('academySidebar')?.style.display === 'flex');
+            const isFromAcaList = Boolean(window.__openingAcademyFromList || isAcaSideOpen);
             const aLng = place ? (place.x || place.lng) : '';
             const aLat = place ? (place.y || place.lat) : '';
-            if (aLng && aLat && typeof window.ensureNearestSchoolSelectedForAcademy === 'function') {
+            if (!isFromAcaList && aLng && aLat && typeof window.ensureNearestSchoolSelectedForAcademy === 'function') {
                 window.ensureNearestSchoolSelectedForAcademy(aLng, aLat);
             }
 
@@ -24665,7 +24713,7 @@ const initMobileAndZoneModules = () => {
                 }, 2000);
             }
 
-            // 6) 클릭한 학원 핀 위치 노출
+            // 6) 클릭한 학원 핀 위치 노출 및 플로팅 라벨 표시
             // 🌟 학원 리스트에서 학원 선택 시에는 선택한 학교의 위치가 왼쪽으로 밀리지 않도록 지도 위치를 절대 변경하지 않음!
             // (지도 위의 학원 핀을 직접 클릭하여 상세를 연 경우에만 지도 중앙 정렬 수행)
             const isFromList = Boolean(window.__openingAcademyFromList || isAcaSideAlreadyOpen);
@@ -24673,6 +24721,21 @@ const initMobileAndZoneModules = () => {
                 setTimeout(() => {
                     window.checkAndAdjustMapForAcademyPin(xCoord, yCoord);
                 }, 60);
+            }
+
+            // 🌟 학원 상세가 노출되어 있을 때 해당 학원 핀의 플로팅 라벨 자동 노출 (지도는 고정)
+            if (typeof window.showAcademyHoverFloatingOnMap === 'function') {
+                window.showAcademyHoverFloatingOnMap(acadName, xCoord, yCoord, true);
+                setTimeout(() => {
+                    if (typeof window.showAcademyHoverFloatingOnMap === 'function') {
+                        window.showAcademyHoverFloatingOnMap(acadName, xCoord, yCoord, true);
+                    }
+                }, 120);
+                setTimeout(() => {
+                    if (typeof window.showAcademyHoverFloatingOnMap === 'function') {
+                        window.showAcademyHoverFloatingOnMap(acadName, xCoord, yCoord, true);
+                    }
+                }, 300);
             }
         };
 
@@ -24732,6 +24795,122 @@ const initMobileAndZoneModules = () => {
 
             if (typeof window.recenterActivePinOnMap === 'function') {
                 setTimeout(() => window.recenterActivePinOnMap(), 100);
+            }
+        };
+
+        // 🌟 학원 1:1 상담 문의 모달 제어 시스템
+        window.openAcademyInquiryModal = function (targetName, targetBizId) {
+            const acadName = targetName || window.currentAcademyForCommunity || '학원';
+            window.__currentInquiryAcademyName = acadName;
+            
+            // 파트너 매칭 ID 조회
+            let bizId = targetBizId || '';
+            if (!bizId && typeof window.findMatchedPartnerAcademy === 'function') {
+                const matched = window.findMatchedPartnerAcademy(acadName, window.currentAcademyAddress || '');
+                if (matched && matched.id) bizId = matched.id;
+            }
+            window.__currentInquiryBizId = bizId || `acad_${encodeURIComponent(acadName)}`;
+
+            const nameEl = document.getElementById('inquiryModalAcademyName');
+            if (nameEl) nameEl.innerText = acadName;
+
+            const modal = document.getElementById('academyInquiryModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                // 기존 로그인된 회원이면 성함/연락처 자동 입력 지원
+                const user = (typeof window.getCurrentUser === 'function') ? window.getCurrentUser() : null;
+                const phoneInput = document.getElementById('inquiryParentPhone');
+                const nameInput = document.getElementById('inquiryParentName');
+                if (user) {
+                    if (phoneInput && !phoneInput.value && user.phone) phoneInput.value = user.phone;
+                    if (nameInput && !nameInput.value && (user.name || user.nickname)) nameInput.value = user.name || user.nickname;
+                }
+            }
+        };
+
+        window.closeAcademyInquiryModal = function () {
+            const modal = document.getElementById('academyInquiryModal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        window.submitAcademyInquiry = async function () {
+            const acadName = window.__currentInquiryAcademyName || window.currentAcademyForCommunity || '학원';
+            const bizId = window.__currentInquiryBizId || `acad_${encodeURIComponent(acadName)}`;
+
+            const gradeEl = document.getElementById('inquiryStudentGrade');
+            const phoneEl = document.getElementById('inquiryParentPhone');
+            const nameEl = document.getElementById('inquiryParentName');
+            const timeEl = document.getElementById('inquiryPreferredTime');
+            const contentEl = document.getElementById('inquiryContent');
+            const consentEl = document.getElementById('inquiryConsent');
+            const btnSubmit = document.getElementById('btnSubmitAcademyInquiry');
+
+            const studentGrade = gradeEl ? gradeEl.value.trim() : '';
+            const parentPhone = phoneEl ? phoneEl.value.trim() : '';
+            const parentName = nameEl ? nameEl.value.trim() : '';
+            const preferredTime = timeEl ? timeEl.value.trim() : '';
+            const inquiryContent = contentEl ? contentEl.value.trim() : '';
+            const consentAgreed = consentEl ? consentEl.checked : true;
+
+            if (!studentGrade) {
+                alert('자녀 학년을 선택해 주세요.');
+                if (gradeEl) gradeEl.focus();
+                return;
+            }
+            if (!parentPhone || parentPhone.length < 9) {
+                alert('연락받으실 휴대폰 번호를 올바르게 입력해 주세요.');
+                if (phoneEl) phoneEl.focus();
+                return;
+            }
+            if (!inquiryContent) {
+                alert('상담 문의 내용을 입력해 주세요.');
+                if (contentEl) contentEl.focus();
+                return;
+            }
+            if (!consentAgreed) {
+                alert('개인정보 수집 및 제공 동의가 필요합니다.');
+                if (consentEl) consentEl.focus();
+                return;
+            }
+
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.innerText = '문의 전송 중...';
+            }
+
+            try {
+                const res = await fetch('/api/inquiries', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        targetBusinessId: bizId,
+                        businessId: bizId,
+                        targetAcademyName: acadName,
+                        parentName: parentName || '학부모',
+                        parentPhone: parentPhone,
+                        studentGrade: studentGrade,
+                        preferredTime: preferredTime,
+                        inquiryContent: inquiryContent,
+                        consentAgreed: true
+                    })
+                });
+
+                const data = await res.json().catch(() => null);
+                if (res.ok && data && (data.success || data.inquiry)) {
+                    alert(`[접수 완료] ${acadName}에 1:1 상담 문의가 성공적으로 접수되었습니다.\n원장님/담당자가 확인 후 연락드립니다.`);
+                    if (contentEl) contentEl.value = '';
+                    window.closeAcademyInquiryModal();
+                } else {
+                    alert((data && data.error) || '상담 문의 접수 중 오류가 발생했습니다. 다시 시도해 주세요.');
+                }
+            } catch (err) {
+                console.error('Submit inquiry error:', err);
+                alert('서버와의 통신에 실패했습니다. 네트워크 연결을 확인해 주세요.');
+            } finally {
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerText = '상담 문의 전송하기';
+                }
             }
         };
 
@@ -24851,10 +25030,12 @@ const initMobileAndZoneModules = () => {
 
             if (!propName) return;
 
-            // 🌟 학교핀이 선택되지 않은 상태에서 주택 선택 시, 해당 주택 위치에서 가장 가까운 학교 자동 선택
+            // 🌟 학교핀이 선택되지 않은 상태에서 주택 선택 시, 해당 주택 위치에서 가장 가까운 학교 자동 선택 (리스트 탐색 중에는 기존 학교 및 리스트 완전 고정)
+            const isHousingSideOpen = Boolean(document.getElementById('housingSidebar')?.style.display === 'flex');
+            const isFromHousingList = Boolean(window.__openingHousingFromList || isHousingSideOpen);
             const hLng = place ? (place.x || place.lng) : '';
             const hLat = place ? (place.y || place.lat) : '';
-            if (hLng && hLat && typeof window.ensureNearestSchoolSelectedForAcademy === 'function') {
+            if (!isFromHousingList && hLng && hLat && typeof window.ensureNearestSchoolSelectedForAcademy === 'function') {
                 window.ensureNearestSchoolSelectedForAcademy(hLng, hLat);
             }
 
@@ -24883,7 +25064,7 @@ const initMobileAndZoneModules = () => {
                 sbSection.classList.remove('active-educulture');
             }
 
-            // 2) 메인 사이드바 & 주택 목록 사이드바 열기
+            // 2) 메인 사이드바 & 주택 목록 사이드바 열기 (이미 열려있다면 재오픈 없이 그대로 고정)
             if (sbSection && sbSection.style.display === 'none') {
                 sbSection.style.display = 'flex';
             }
@@ -24891,12 +25072,15 @@ const initMobileAndZoneModules = () => {
                 container.classList.add('sidebar-open');
             }
 
-            if (typeof window.toggleHousingSidebar === 'function') {
-                window.toggleHousingSidebar(true);
-            } else {
-                const housingSidebar = document.getElementById('housingSidebar');
-                if (housingSidebar) housingSidebar.style.display = 'flex';
-                if (container) container.classList.add('housing-open');
+            const hSide = document.getElementById('housingSidebar');
+            const isHousingSideAlreadyOpen = hSide && (hSide.style.display === 'flex' || hSide.offsetWidth > 0);
+            if (!isHousingSideAlreadyOpen) {
+                if (typeof window.toggleHousingSidebar === 'function') {
+                    window.toggleHousingSidebar(true);
+                } else {
+                    if (hSide) hSide.style.display = 'flex';
+                    if (container) container.classList.add('housing-open');
+                }
             }
 
             // 메인 사이드바 내부 학교 정보 숨기고 주택 상세 모달 표시
@@ -25018,35 +25202,6 @@ const initMobileAndZoneModules = () => {
                         📍 도보 ${walkMin}분 (${distText})
                     </span>
                 </div>
-                ${(() => {
-                        const zInfo = (latVal && lngVal && typeof window.resolveSchoolZoneByCoords === "function")
-                            ? window.resolveSchoolZoneByCoords(latVal, lngVal, address || propName, null)
-                            : null;
-                        const elSchool = zInfo && zInfo.elementary ? zInfo.elementary.assigned_school : null;
-                        const midGrp = zInfo && zInfo.middle ? zInfo.middle.district_group_name : "";
-                        if (!elSchool) return "";
-                        return `
-                <div style="border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 2px; display: flex; flex-direction: column; gap: 6px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11.5px; color: #1d4ed8; font-weight: 800;">🏫 배정 초등(통학구역)</span>
-                        <strong style="font-size: 12.5px; color: #0f172a; font-weight: 800;">${elSchool.school_name} <span style="font-size: 11px; color: #2563eb;">(도보 ${elSchool.walk_minutes}분)</span></strong>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11.5px; color: #475569; font-weight: 600;">🎓 중학교군</span>
-                        <span style="font-size: 11.5px; color: #334155; font-weight: 700;">${midGrp}</span>
-                    </div>
-                    <div style="display: flex; gap: 6px; margin-top: 2px;">
-                        <button class="btn-school-zone-toggle" onclick="window.toggleHousingSchoolZoneOnMap(${latVal}, ${lngVal}, '${safePropName}', '${safeAddress}')"
-                                style="flex: 1; padding: 6px 8px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 7px; color: #1d4ed8; font-size: 11px; font-weight: 700; cursor: pointer;">
-                            🗺️ 통학구역 경계 표시
-                        </button>
-                        <button onclick="window.openSimulationWithHousing(${latVal}, ${lngVal}, '${safePropName}', '${safeAddress}')"
-                                style="flex: 1; padding: 6px 8px; background: #0f172a; border: none; border-radius: 7px; color: #ffffff; font-size: 11px; font-weight: 700; cursor: pointer;">
-                            ⚖️ 현재 집과 배정 비교
-                        </button>
-                    </div>
-                </div>`;
-                    })()}
             </div>
         `;
             }
@@ -25098,36 +25253,31 @@ const initMobileAndZoneModules = () => {
                 }, 2000);
             }
 
-            // 5) 클릭한 주택 핀 위치를 사이드바를 제외한 지도의 가시 영역 정중앙에 노출 (학원 핀과 동일)
+            // 5) 클릭한 주택 핀 위치 노출 (리스트에서 클릭 시에는 지도 위치를 변경하지 않고 고정)
+            const isFromHList = Boolean(window.__openingHousingFromList || isHousingSideAlreadyOpen);
             const xCoord = place ? (place.x || place.lng) : '';
             const yCoord = place ? (place.y || place.lat) : '';
-            if (xCoord && yCoord && typeof window.checkAndAdjustMapForHousingPin === 'function') {
+            if (!isFromHList && window.isOpeningFromHousingPin && xCoord && yCoord && typeof window.checkAndAdjustMapForHousingPin === 'function') {
                 setTimeout(() => {
                     window.checkAndAdjustMapForHousingPin(xCoord, yCoord);
                 }, 60);
-                setTimeout(() => {
-                    window.checkAndAdjustMapForHousingPin(xCoord, yCoord);
-                }, 160);
-                setTimeout(() => {
-                    window.checkAndAdjustMapForHousingPin(xCoord, yCoord);
-                }, 250);
             }
 
-            // 6) 🌟 주택 상세가 노출되어 있을 때 해당 주택 핀의 마우스 오버 플로팅 라벨 자동 노출 (학원 핀과 동일)
+            // 6) 🌟 주택 상세가 노출되어 있을 때 해당 주택 핀의 플로팅 라벨 자동 노출 (지도는 고정)
             if (typeof window.showHousingHoverFloatingOnMap === 'function') {
-                window.showHousingHoverFloatingOnMap(propName, xCoord, yCoord, false);
+                window.showHousingHoverFloatingOnMap(propName, xCoord, yCoord, true);
                 setTimeout(() => {
                     const curName = window.currentSelectedHousing?.name || propName;
                     if (typeof window.showHousingHoverFloatingOnMap === 'function') {
-                        window.showHousingHoverFloatingOnMap(curName, xCoord, yCoord, false);
+                        window.showHousingHoverFloatingOnMap(curName, xCoord, yCoord, true);
                     }
                 }, 120);
                 setTimeout(() => {
                     const curName = window.currentSelectedHousing?.name || propName;
                     if (typeof window.showHousingHoverFloatingOnMap === 'function') {
-                        window.showHousingHoverFloatingOnMap(curName, xCoord, yCoord, false);
+                        window.showHousingHoverFloatingOnMap(curName, xCoord, yCoord, true);
                     }
-                }, 350);
+                }, 300);
             }
         };
 
@@ -26679,31 +26829,46 @@ const initMobileAndZoneModules = () => {
                 }
             }
 
-            // 4. 현재 거주지 (A): 기존 선택값 또는 자녀 학교 정보 기반 추출
-            let sidoA = document.getElementById("simSidoA")?.value || "";
-            let gugunA = document.getElementById("simGugunA")?.value || "";
-            let dongA = document.getElementById("simDongA")?.value || "";
+            // 4. 후보지역 A (현재 거주): 현재 해당 학교 정보 기반 시도/구군/동 자동 선택
+            const activeSchoolA = sch || window.currentSelectedSchool || window.selectedTargetSchool || (window.orchestrator && window.orchestrator.state && window.orchestrator.state.selectedSchool);
+            const sidoAEl = document.getElementById("simSidoA");
+            const gugunAEl = document.getElementById("simGugunA");
+            const dongAEl = document.getElementById("simDongA");
 
-            if (!sidoA || !gugunA || !dongA) {
-                if (typeof getActiveChildSchoolInfo === "function" && typeof resolveSchoolRegionData === "function") {
-                    const { school: childSchool } = getActiveChildSchoolInfo();
-                    const childReg = await resolveSchoolRegionData(childSchool);
-                    if (childReg) {
-                        sidoA = sidoA || childReg.sido;
-                        gugunA = gugunA || childReg.gugun;
-                        dongA = dongA || childReg.dong;
+            if (activeSchoolA && typeof resolveSchoolRegionData === "function") {
+                const regA = await resolveSchoolRegionData(activeSchoolA);
+                if (regA && sidoAEl && gugunAEl && dongAEl) {
+                    if (regA.sido) {
+                        sidoAEl.value = regA.sido;
+                        sidoAEl.dispatchEvent(new Event('change'));
+                    }
+                    if (regA.gugun) {
+                        const gugunOpts = Array.from(gugunAEl.options).map(o => o.value);
+                        let matched = gugunOpts.find(v => v === regA.gugun) ||
+                            gugunOpts.find(v => v && regA.gugun && (v.includes(regA.gugun) || regA.gugun.includes(v))) ||
+                            (gugunOpts.length > 1 ? gugunOpts[1] : '');
+                        if (matched) {
+                            gugunAEl.value = matched;
+                        }
+                    }
+                    if (typeof updateDongDropdown === "function") {
+                        await updateDongDropdown(sidoAEl.value, gugunAEl.value, dongAEl, regA.dong);
+                        if (regA.dong && dongAEl) {
+                            let matchedDongOpt = Array.from(dongAEl.options).find(o => o.value === regA.dong) ||
+                                Array.from(dongAEl.options).find(o => o.value && (o.value.includes(regA.dong) || regA.dong.includes(o.value)));
+                            if (matchedDongOpt) {
+                                dongAEl.value = matchedDongOpt.value;
+                            } else {
+                                const opt = document.createElement('option');
+                                opt.value = regA.dong;
+                                opt.innerText = regA.dong;
+                                dongAEl.appendChild(opt);
+                                dongAEl.value = regA.dong;
+                            }
+                        }
                     }
                 }
             }
-            sidoA = sidoA || "경기도";
-            gugunA = gugunA || "고양시 덕양구";
-            dongA = dongA || "신원동";
-
-            const valA = `${sidoA} ${gugunA} ${dongA}`.trim();
-            const labelA = dongA || gugunA || "현재 거주지";
-
-            const targetAddr = (addressStr && addressStr.trim()) ? addressStr.trim() : (propName || "이사 후보지");
-            const labelB = propName || targetAddr;
 
             // 5. 학교급 자동 동기화 (초/중/고)
             const sType = (sch && sch.school_type) || (propName && propName.includes("고등") ? "고등학교" : (propName && propName.includes("초등") ? "초등학교" : "중학교"));
@@ -26743,16 +26908,17 @@ const initMobileAndZoneModules = () => {
                     }
                 }
                 if (dongBEl && typeof updateDongDropdown === "function") {
-                    await updateDongDropdown(sidoBEl ? sidoBEl.value : "", gugunBEl ? gugunBEl.value : "", dongBEl, foundDong);
+                    await updateDongDropdown(sidoBEl ? sidoBEl.value : "", gugunBEl ? gugunBEl.value : "", dongBEl, null);
                 }
                 if (typeof updateSimRegionSubInfo === "function") {
                     updateSimRegionSubInfo();
                 }
             }
 
-            // 7. 시뮬레이션 연산 즉시 실행
-            if (typeof window.runMovingSimulation === "function") {
-                window.runMovingSimulation(valA, targetAddr, labelA, labelB);
+            // 7. 시뮬레이션 결과 패널 초기화 (후보지역 B를 동까지 선택하고 [2개 지역 학군 비교 시뮬레이션 실행] 버튼 클릭 시에만 노출)
+            if (resPanel) {
+                resPanel.style.display = "none";
+                resPanel.innerHTML = "";
             }
         };
 
@@ -26970,16 +27136,13 @@ const initMobileAndZoneModules = () => {
     `;
 
             card.onclick = () => {
-                const targetX = place.x || place.lng;
-                const targetY = place.y || place.lat;
-                if (targetX && targetY && typeof window.checkAndAdjustMapForHousingPin === 'function') {
-                    window.checkAndAdjustMapForHousingPin(targetX, targetY);
-                }
                 window.__expandingMobileItemDetailExplicitly = true;
+                window.__openingHousingFromList = true;
                 if (typeof window.openHousingDetailModal === 'function') {
                     window.openHousingDetailModal(place);
                 }
                 window.__expandingMobileItemDetailExplicitly = false;
+                window.__openingHousingFromList = false;
             };
 
             return card;

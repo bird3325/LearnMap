@@ -2293,7 +2293,7 @@ function isItemMatchingLocation(item, selectedRegion, selectedSigungu, selectedG
     return true;
 }
 
-function updateRealEstateDongDropdown(reset = false) {
+async function updateRealEstateDongDropdown(reset = false) {
     if (!realEstateDongFilter) return;
     const selectedRegion = realEstateRegionFilter ? realEstateRegionFilter.value : 'all';
     const selectedSigungu = realEstateSigunguFilter ? realEstateSigunguFilter.value : 'all';
@@ -2318,19 +2318,43 @@ function updateRealEstateDongDropdown(reset = false) {
 
     // 상위 조건 충족 시 활성화
     realEstateDongFilter.disabled = false;
+    const prevVal = realEstateDongFilter.value;
+
+    try {
+        const params = new URLSearchParams();
+        if (selectedRegion !== 'all') params.set('sido', selectedRegion);
+        if (selectedSigungu !== 'all') params.set('sigungu', selectedSigungu);
+        if (selectedGu !== 'all') params.set('gu', selectedGu);
+
+        const res = await fetch(`/api/realestate/dongs?${params.toString()}`);
+        if (res.ok) {
+            const serverDongs = await res.json();
+            if (Array.isArray(serverDongs) && serverDongs.length > 0) {
+                realEstateDongFilter.innerHTML = '<option value="all">읍/면/동 전체</option>' +
+                    serverDongs.map(d => `<option value="${d}">${d}</option>`).join('');
+                if (!reset && serverDongs.includes(prevVal)) {
+                    realEstateDongFilter.value = prevVal;
+                } else {
+                    realEstateDongFilter.value = 'all';
+                }
+                return;
+            }
+        }
+    } catch (e) {
+        console.warn('Failed to fetch dongs from server, falling back to local memory:', e);
+    }
 
     const items = allStoredRealEstates.filter(item => 
         isItemMatchingLocation(item, selectedRegion, selectedSigungu, selectedGu)
     );
 
-        const dongSet = new Set();
+    const dongSet = new Set();
     items.forEach(item => {
         const d = extractDongName(item);
         if (d && isValidBjdong(d)) dongSet.add(d);
     });
 
     const dongs = Array.from(dongSet).sort((a, b) => a.localeCompare(b, 'ko'));
-    const prevVal = realEstateDongFilter.value;
     realEstateDongFilter.innerHTML = '<option value="all">읍/면/동 전체</option>' +
         dongs.map(d => `<option value="${d}">${d}</option>`).join('');
     
@@ -2382,22 +2406,23 @@ function formatEstateDisplayName(item) {
 }
 
 function getTypeName(type, name = '') {
+    if (type === 'apt') return '🏢 아파트';
+    if (type === 'offi') return '🏙️ 오피스텔';
+    if (type === 'rh') return '🏡 연립·다세대';
+    if (type === 'sh') return '🏠 단독·다가구';
+
     const cleanN = (name || '').trim();
     if (cleanN) {
-        if (cleanN.includes('맨션') || cleanN.includes('빌라') || cleanN.includes('연립') || cleanN.includes('다세대') || cleanN.includes('하우스')) {
+        if (cleanN.includes('오피스텔')) return '🏙️ 오피스텔';
+        if (cleanN.includes('아파트') || cleanN.includes('APT')) return '🏢 아파트';
+        if (cleanN.includes('빌라') || cleanN.includes('연립') || cleanN.includes('다세대') || cleanN.includes('타운하우스')) {
             return '🏡 연립·다세대';
         }
         if (cleanN.includes('주택') || cleanN.includes('번지') || cleanN.includes('단독') || cleanN.includes('다가구') || /^\(?\d+(?:-\d+)?\)?$/.test(cleanN) || !/[가-힣A-Za-z]/.test(cleanN)) {
             return '🏠 단독·다가구';
         }
     }
-    switch (type) {
-        case 'apt': return '🏢 아파트';
-        case 'rh': return '🏡 연립·다세대';
-        case 'sh': return '🏠 단독·다가구';
-        case 'offi': return '🏙️ 오피스텔';
-        default: return '주택';
-    }
+    return '주택';
 }
 
 function getFilteredRealEstates() {
@@ -2527,6 +2552,39 @@ let currentStoredRealEstateLimit = 50;
 
 function renderStoredRealEstateList() {
     if (!storedRealEstateListContainer || !storedRealEstateCount) return;
+
+    const currentSido = realEstateRegionFilter ? realEstateRegionFilter.value : 'all';
+    const currentSigungu = realEstateSigunguFilter ? realEstateSigunguFilter.value : 'all';
+    const currentGu = realEstateGuFilter ? realEstateGuFilter.value : 'all';
+    const currentDong = realEstateDongFilter ? realEstateDongFilter.value : 'all';
+    const searchQuery = realEstateSearchInput ? realEstateSearchInput.value.trim() : '';
+
+    // 🌟 [요구사항] 리스트는 읍·면·동 클릭 시에만 노출 (읍면동 미선택 및 검색어 부재 시 단계별 안내 표시)
+    if (currentDong === 'all' && !searchQuery) {
+        storedRealEstateCount.innerText = '0';
+        let guideTitle = '시·도를 선택해 주세요';
+        let guideSub = '위의 [시·도] 버튼을 클릭하시면 해당 시·도의 시·구 목록이 나타납니다.';
+
+        if (currentSido !== 'all') {
+            if (currentSigungu === 'all') {
+                guideTitle = `[${currentSido}] 시·구를 선택해 주세요`;
+                guideSub = `위의 2번째 줄에서 <strong>시·구</strong> 버튼을 클릭하시면 세부 읍·면·동 목록이 나타납니다.`;
+            } else {
+                const targetSigName = (currentGu !== 'all' ? currentGu : currentSigungu);
+                guideTitle = `[${targetSigName}] 읍·면·동을 선택해 주세요`;
+                guideSub = `위의 3번째 줄에서 <strong>읍·면·동</strong> 버튼을 클릭하시면 해당 동의 주택 목록이 노출됩니다.`;
+            }
+        }
+
+        storedRealEstateListContainer.innerHTML = `
+            <div style="text-align: center; color: var(--adm-text-muted); padding: 48px 20px; background: #f8fafc; border-radius: 12px; border: 1.5px dashed #cbd5e1; margin-top: 8px;">
+                <div style="font-size: 32px; margin-bottom: 10px;">🏘️</div>
+                <div style="font-size: 15px; font-weight: 800; color: #1e293b; margin-bottom: 6px;">${guideTitle}</div>
+                <div style="font-size: 12.5px; color: #64748b; line-height: 1.5;">${guideSub}</div>
+            </div>
+        `;
+        return;
+    }
 
     const filtered = getFilteredRealEstates();
     const isFiltered = (realEstateRegionFilter && realEstateRegionFilter.value !== 'all') ||
@@ -2699,122 +2757,139 @@ function renderStoredRealEstateList() {
     }
 }
 
-// --- 지역별 수집된 실거래/주택 카운트 분석 및 렌더링 ---
-function renderRealEstateRegionStats() {
+// --- 지역별 수집된 실거래/주택 카운트 분석 및 렌더링 (전국 모든 시·군·구·동 전수 노출) ---
+async function renderRealEstateRegionStats() {
     const container = document.getElementById('realEstateRegionStatsContainer');
     const summaryBadge = document.getElementById('realEstateRegionStatsSummaryBadge');
     const resetBtn = document.getElementById('btnResetRegionFilter');
     if (!container) return;
 
-    if (!allStoredRealEstates || allStoredRealEstates.length === 0) {
-        container.innerHTML = '<div style="color: var(--adm-text-muted); font-size: 12px; padding: 6px 0;">수집된 주택 실거래 데이터가 없습니다.</div>';
-        if (summaryBadge) summaryBadge.innerText = '0개 지역 / 0건';
-        if (resetBtn) resetBtn.style.display = 'none';
-        return;
-    }
-
-    // 1. 시/도 및 시/군/구별 건수 집계
-    const totalCount = allStoredRealEstates.length;
-    const sidoStats = {};
-    let totalHasTrade = 0;
-
-    allStoredRealEstates.forEach(item => {
-        const sido = item.sido || '미분류';
-        let rawSigungu = item.sigungu || '';
-        if (!rawSigungu && item.address) {
-            const parts = item.address.split(' ');
-            if (parts.length >= 2) rawSigungu = parts[1];
+    // 1. 전국 96개 시·군·구 메타데이터(/api/realestate/regions) 우선 로드 및 캐시
+    let regionsMeta = window.realEstateRegionsMeta || null;
+    if (!regionsMeta) {
+        try {
+            const rRes = await fetch('/api/realestate/regions');
+            if (rRes.ok) {
+                regionsMeta = await rRes.json();
+                window.realEstateRegionsMeta = regionsMeta;
+            }
+        } catch (rErr) {
+            console.warn('Failed to fetch /api/realestate/regions:', rErr.message);
         }
-        if (!rawSigungu) rawSigungu = '기타';
-
-        // '고양시 덕양구' 같은 복합 주소 표준화
-        const cleanSigungu = rawSigungu.replace(/^[가-힣]+시\s+/, '');
-        const parentCity = getParentCity(cleanSigungu, sido);
-        const displayName = (parentCity && parentCity !== cleanSigungu) ? `${parentCity} ${cleanSigungu}` : cleanSigungu;
-
-        const hasTrade = !isMissingTradeRealEstate(item);
-        if (hasTrade) totalHasTrade++;
-
-        if (!sidoStats[sido]) {
-            sidoStats[sido] = { total: 0, hasTrade: 0, sigungus: {} };
-        }
-        sidoStats[sido].total++;
-        if (hasTrade) sidoStats[sido].hasTrade++;
-
-        if (!sidoStats[sido].sigungus[displayName]) {
-            sidoStats[sido].sigungus[displayName] = {
-                name: displayName,
-                rawSigungu: cleanSigungu,
-                parentCity: parentCity,
-                sido: sido,
-                total: 0,
-                hasTrade: 0
-            };
-        }
-        sidoStats[sido].sigungus[displayName].total++;
-        if (hasTrade) sidoStats[sido].sigungus[displayName].hasTrade++;
-    });
-
-    // 1-1. 시/도 목록 지역명(가나다) 오름차순 정렬
-    const sidos = Object.keys(sidoStats).sort((a, b) => a.localeCompare(b, 'ko'));
-    let totalSigunguCount = 0;
-    sidos.forEach(s => totalSigunguCount += Object.keys(sidoStats[s].sigungus).length);
-
-    if (summaryBadge) {
-        summaryBadge.innerHTML = `총 <strong>${sidos.length}</strong>개 시·도 / <strong>${totalSigunguCount}</strong>개 지역 (총 <strong>${totalCount.toLocaleString()}</strong>건 | 실거래 매핑 <strong>${totalHasTrade.toLocaleString()}</strong>건)`;
     }
 
     const currentSido = realEstateRegionFilter ? realEstateRegionFilter.value : 'all';
     const currentSigungu = realEstateSigunguFilter ? realEstateSigunguFilter.value : 'all';
     const currentGu = realEstateGuFilter ? realEstateGuFilter.value : 'all';
+    const currentDong = realEstateDongFilter ? realEstateDongFilter.value : 'all';
 
     if (resetBtn) {
-        resetBtn.style.display = (currentSido !== 'all' || currentSigungu !== 'all' || currentGu !== 'all') ? 'inline-block' : 'none';
+        resetBtn.style.display = (currentSido !== 'all' || currentSigungu !== 'all' || currentGu !== 'all' || currentDong !== 'all') ? 'inline-block' : 'none';
+    }
+
+    const sidoStats = {};
+
+    if (Array.isArray(regionsMeta) && regionsMeta.length > 0) {
+        // 공공 메타데이터 기반 전수 집계 (전국 96개 지역)
+        regionsMeta.forEach(rm => {
+            const sido = rm.sido || '기타';
+            const rawSigungu = rm.sigungu || '';
+            const cleanSigungu = rawSigungu.replace(/^[가-힣]+시\s+/, '');
+            const parentCity = getParentCity(cleanSigungu, sido);
+            const displayName = (parentCity && parentCity !== cleanSigungu) ? `${parentCity} ${cleanSigungu}` : cleanSigungu;
+
+            if (!sidoStats[sido]) {
+                sidoStats[sido] = { sigungus: {} };
+            }
+            sidoStats[sido].sigungus[displayName] = {
+                name: displayName,
+                rawSigungu: cleanSigungu,
+                parentCity: parentCity,
+                sido: sido,
+                dongs: Array.isArray(rm.dongs) ? rm.dongs : []
+            };
+        });
+    } else if (Array.isArray(allStoredRealEstates) && allStoredRealEstates.length > 0) {
+        // 로컬 fallback 집계
+        allStoredRealEstates.forEach(item => {
+            const sido = item.sido || '미분류';
+            let rawSigungu = item.sigungu || '';
+            if (!rawSigungu && item.address) {
+                const parts = item.address.split(' ');
+                if (parts.length >= 2) rawSigungu = parts[1];
+            }
+            if (!rawSigungu) rawSigungu = '기타';
+
+            const cleanSigungu = rawSigungu.replace(/^[가-힣]+시\s+/, '');
+            const parentCity = getParentCity(cleanSigungu, sido);
+            const displayName = (parentCity && parentCity !== cleanSigungu) ? `${parentCity} ${cleanSigungu}` : cleanSigungu;
+
+            if (!sidoStats[sido]) {
+                sidoStats[sido] = { sigungus: {} };
+            }
+            if (!sidoStats[sido].sigungus[displayName]) {
+                sidoStats[sido].sigungus[displayName] = {
+                    name: displayName,
+                    rawSigungu: cleanSigungu,
+                    parentCity: parentCity,
+                    sido: sido,
+                    dongs: []
+                };
+            }
+            if (item.dong && !sidoStats[sido].sigungus[displayName].dongs.includes(item.dong)) {
+                sidoStats[sido].sigungus[displayName].dongs.push(item.dong);
+            }
+        });
+    } else {
+        container.innerHTML = '<div style="color: var(--adm-text-muted); font-size: 12px; padding: 6px 0;">수집된 주택 지역 데이터가 없습니다.</div>';
+        if (summaryBadge) summaryBadge.innerText = '0개 지역';
+        return;
+    }
+
+    const sidos = Object.keys(sidoStats).sort((a, b) => a.localeCompare(b, 'ko'));
+    let totalSigunguCount = 0;
+    sidos.forEach(s => totalSigunguCount += Object.keys(sidoStats[s].sigungus).length);
+
+    if (summaryBadge) {
+        summaryBadge.innerHTML = `총 <strong>${sidos.length}</strong>개 시·도 / <strong>${totalSigunguCount}</strong>개 지역`;
     }
 
     let html = '';
 
-    // '전체' 칩
+    // 1행: '전체' 및 시/도 칩들 (항상 노출)
+    html += `<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%;">`;
     const isAllActive = currentSido === 'all';
     html += `
         <button type="button" class="region-stat-chip ${isAllActive ? 'active' : ''}" data-sido="all"
-            style="background: ${isAllActive ? '#1e40af' : '#ffffff'}; color: ${isAllActive ? '#ffffff' : '#1e293b'}; border: 1px solid ${isAllActive ? '#1e40af' : '#cbd5e1'}; border-radius: 6px; padding: 5px 11px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.15s ease;">
+            style="background: ${isAllActive ? '#1e40af' : '#ffffff'}; color: ${isAllActive ? '#ffffff' : '#1e293b'}; border: 1px solid ${isAllActive ? '#1e40af' : '#cbd5e1'}; border-radius: 6px; padding: 5px 12px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; transition: all 0.15s ease;">
             <span>전체</span>
-            <span style="background: ${isAllActive ? 'rgba(255,255,255,0.25)' : '#f1f5f9'}; color: ${isAllActive ? '#ffffff' : '#047857'}; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;">${totalCount.toLocaleString()}건</span>
         </button>
     `;
 
-    // 시/도 칩들
     sidos.forEach(sido => {
-        const stat = sidoStats[sido];
-        const isSidoActive = currentSido === sido && currentSigungu === 'all';
+        const isSidoActive = currentSido === sido;
         html += `
             <button type="button" class="region-stat-chip ${isSidoActive ? 'active' : ''}" data-sido="${sido}" data-sigungu="all"
-                style="background: ${isSidoActive ? '#2563eb' : '#ffffff'}; color: ${isSidoActive ? '#ffffff' : '#334155'}; border: 1px solid ${isSidoActive ? '#2563eb' : '#cbd5e1'}; border-radius: 6px; padding: 5px 11px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.15s ease;">
+                style="background: ${isSidoActive ? '#2563eb' : '#ffffff'}; color: ${isSidoActive ? '#ffffff' : '#334155'}; border: 1px solid ${isSidoActive ? '#2563eb' : '#cbd5e1'}; border-radius: 6px; padding: 5px 12px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; transition: all 0.15s ease;">
                 <span>🏢 ${sido}</span>
-                <span style="background: ${isSidoActive ? 'rgba(255,255,255,0.25)' : '#ecfdf5'}; color: ${isSidoActive ? '#ffffff' : '#065f46'}; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;">${stat.total.toLocaleString()}건</span>
             </button>
         `;
     });
+    html += `</div>`;
 
-    // 구분선
-    html += `<div style="width: 100%; height: 1px; background: #e2e8f0; margin: 3px 0;"></div>`;
+    // 🌟 [요구사항] '전체' 선택 시에는 시도만 노출하고, 시도 클릭 시에만 해당 시도의 시구가 나오도록 함
+    if (currentSido !== 'all' && sidoStats[currentSido]) {
+        html += `<div style="width: 100%; height: 1px; background: #e2e8f0; margin: 4px 0;"></div>`;
 
-    // 세부 시/군/구 칩들
-    const allSigunguList = [];
-    sidos.forEach(sido => {
-        if (currentSido === 'all' || currentSido === sido) {
-            const sigungus = sidoStats[sido].sigungus;
-            Object.values(sigungus).forEach(sig => allSigunguList.push(sig));
-        }
-    });
+        // 2행: 선택된 시/도에 속한 세부 시/군/구 칩들만 노출
+        const sigungus = sidoStats[currentSido].sigungus || {};
+        const sigunguList = Object.values(sigungus).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
 
-    // 1-2. 세부 시/군/구 목록 지역명(가나다) 오름차순 정렬
-    allSigunguList.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+        html += `<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%;">`;
+        let activeSigObject = null;
 
-    allSigunguList.forEach(sig => {
-        let isChipActive = false;
-        if (currentSido === sig.sido) {
+        sigunguList.forEach(sig => {
+            let isChipActive = false;
             if (sig.parentCity && sig.parentCity !== sig.rawSigungu) {
                 if (currentSigungu === sig.parentCity && currentGu === sig.rawSigungu) {
                     isChipActive = true;
@@ -2824,32 +2899,49 @@ function renderRealEstateRegionStats() {
                     isChipActive = true;
                 }
             }
+            if (isChipActive) {
+                activeSigObject = sig;
+            }
+
+            html += `
+                <button type="button" class="region-stat-chip ${isChipActive ? 'active' : ''}" 
+                    data-sido="${sig.sido}" 
+                    data-parent="${sig.parentCity || ''}" 
+                    data-sigungu="${sig.rawSigungu}"
+                    style="background: ${isChipActive ? '#eff6ff' : '#ffffff'}; color: ${isChipActive ? '#1d4ed8' : '#1e293b'}; border: 1px solid ${isChipActive ? '#2563eb' : '#cbd5e1'}; border-radius: 6px; padding: 4.5px 10px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease; box-shadow: ${isChipActive ? '0 0 0 1px #2563eb' : 'none'};">
+                    <span style="font-weight: 600;">${sig.name}</span>
+                </button>
+            `;
+        });
+        html += `</div>`;
+
+        // 🌟 [요구사항] 시구 클릭 시에만 해당 시구의 읍면동이 나오도록 함
+        if (currentSigungu !== 'all' && activeSigObject && Array.isArray(activeSigObject.dongs) && activeSigObject.dongs.length > 0) {
+            html += `<div style="width: 100%; height: 1px; background: #bfdbfe; margin: 4px 0;"></div>`;
+            html += `<div style="display: flex; flex-wrap: wrap; gap: 5px; align-items: center; width: 100%; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 10px;">`;
+            html += `<span style="font-size: 11.5px; font-weight: 800; color: #166534; margin-right: 4px;">📍 ${activeSigObject.name} 읍·면·동:</span>`;
+            
+            activeSigObject.dongs.sort((a, b) => a.localeCompare(b, 'ko')).forEach(dongName => {
+                const isDongActive = currentDong === dongName;
+                html += `
+                    <button type="button" class="region-stat-chip ${isDongActive ? 'active' : ''}" 
+                        data-sido="${activeSigObject.sido}" 
+                        data-parent="${activeSigObject.parentCity || ''}" 
+                        data-sigungu="${activeSigObject.rawSigungu}"
+                        data-dong="${dongName}"
+                        style="background: ${isDongActive ? '#16a34a' : '#ffffff'}; color: ${isDongActive ? '#ffffff' : '#1e293b'}; border: 1px solid ${isDongActive ? '#16a34a' : '#cbd5e1'}; border-radius: 5px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; font-weight: 600; transition: all 0.15s ease;">
+                        ${dongName}
+                    </button>
+                `;
+            });
+            html += `</div>`;
         }
-
-        const tradePercent = sig.total > 0 ? Math.round((sig.hasTrade / sig.total) * 100) : 0;
-        const tradeBadgeColor = tradePercent >= 50 ? '#059669' : (tradePercent > 0 ? '#d97706' : '#64748b');
-
-        html += `
-            <button type="button" class="region-stat-chip ${isChipActive ? 'active' : ''}" 
-                data-sido="${sig.sido}" 
-                data-parent="${sig.parentCity || ''}" 
-                data-sigungu="${sig.rawSigungu}"
-                style="background: ${isChipActive ? '#eff6ff' : '#ffffff'}; color: ${isChipActive ? '#1d4ed8' : '#1e293b'}; border: 1px solid ${isChipActive ? '#2563eb' : '#e2e8f0'}; border-radius: 6px; padding: 5px 10px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: ${isChipActive ? '0 0 0 1px #2563eb' : 'none'};">
-                <span style="font-weight: 600;">${sig.name}</span>
-                <span style="background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 11px;">
-                    ${sig.total.toLocaleString()}건
-                </span>
-                <span style="font-size: 10px; color: ${tradeBadgeColor}; font-weight: 600;" title="실거래가 매핑 ${sig.hasTrade.toLocaleString()}건 (${tradePercent}%)">
-                    (${tradePercent}%)
-                </span>
-            </button>
-        `;
-    });
+    }
 
     container.innerHTML = html;
 }
 
-// 칩 클릭 시 해당 지역 자동 필터링 핸들러
+// 칩 클릭 시 해당 지역 단계별 선택 및 필터링 핸들러
 const realEstateRegionStatsContainer = document.getElementById('realEstateRegionStatsContainer');
 if (realEstateRegionStatsContainer) {
     realEstateRegionStatsContainer.addEventListener('click', (e) => {
@@ -2858,49 +2950,67 @@ if (realEstateRegionStatsContainer) {
         const sido = btn.getAttribute('data-sido');
         const parentCity = btn.getAttribute('data-parent');
         const sigungu = btn.getAttribute('data-sigungu');
+        const dong = btn.getAttribute('data-dong');
 
-        if (!sido || sido === 'all') {
+        // 1. '전체' 칩 클릭 시 -> 모든 선택 초기화 및 시도만 표시, 리스트 미노출
+        if (sido === 'all') {
             if (realEstateRegionFilter) realEstateRegionFilter.value = 'all';
+            if (realEstateSigunguFilter) realEstateSigunguFilter.value = 'all';
+            if (realEstateGuFilter) realEstateGuFilter.value = 'all';
+            if (realEstateDongFilter) realEstateDongFilter.value = 'all';
+            allStoredRealEstates = [];
+            storedRealEstateTotalCount = 0;
+            updateRealEstateSigunguDropdown(true);
+            updateRealEstateGuDropdown(true);
+            updateRealEstateDongDropdown(true);
+            renderRealEstateRegionStats();
+            renderStoredRealEstateList();
+            return;
+        }
+
+        // 2. [읍·면·동] 칩 클릭 시 -> 🌟 이때 비로소 해당 동의 주택 목록(리스트) 로드 & 노출!
+        if (dong) {
+            if (realEstateDongFilter) realEstateDongFilter.value = dong;
+            renderRealEstateRegionStats();
+            loadStoredRealEstate(false);
+            return;
+        }
+
+        // 3. [시·구] 칩 클릭 시 -> 해당 시구의 읍·면·동 목록이 나오도록 하고, 리스트는 아직 미노출
+        if (sigungu && sigungu !== 'all') {
+            if (parentCity && parentCity !== sigungu) {
+                if (realEstateSigunguFilter) realEstateSigunguFilter.value = parentCity;
+                updateRealEstateGuDropdown(true);
+                if (realEstateGuFilter) realEstateGuFilter.value = sigungu;
+            } else {
+                if (realEstateSigunguFilter) realEstateSigunguFilter.value = sigungu;
+                updateRealEstateGuDropdown(true);
+                if (realEstateGuFilter) realEstateGuFilter.value = 'all';
+            }
+            if (realEstateDongFilter) realEstateDongFilter.value = 'all';
+            updateRealEstateDongDropdown(true);
+            allStoredRealEstates = [];
+            storedRealEstateTotalCount = 0;
+            renderRealEstateRegionStats();
+            renderStoredRealEstateList();
+            return;
+        }
+
+        // 4. [시·도] 칩 클릭 시 -> 해당 시도의 시·구 목록이 나오도록 하고, 리스트는 아직 미노출
+        if (sido && sido !== 'all') {
+            if (realEstateRegionFilter) realEstateRegionFilter.value = sido;
             if (realEstateSigunguFilter) realEstateSigunguFilter.value = 'all';
             if (realEstateGuFilter) realEstateGuFilter.value = 'all';
             if (realEstateDongFilter) realEstateDongFilter.value = 'all';
             updateRealEstateSigunguDropdown(true);
             updateRealEstateGuDropdown(true);
             updateRealEstateDongDropdown(true);
-            triggerRealEstateFilterRender();
+            allStoredRealEstates = [];
+            storedRealEstateTotalCount = 0;
             renderRealEstateRegionStats();
+            renderStoredRealEstateList();
             return;
         }
-
-        if (realEstateRegionFilter) realEstateRegionFilter.value = sido;
-        updateRealEstateSigunguDropdown(true);
-
-        if (!sigungu || sigungu === 'all') {
-            if (realEstateSigunguFilter) realEstateSigunguFilter.value = 'all';
-            if (realEstateGuFilter) realEstateGuFilter.value = 'all';
-            if (realEstateDongFilter) realEstateDongFilter.value = 'all';
-            updateRealEstateGuDropdown(true);
-            updateRealEstateDongDropdown(true);
-            triggerRealEstateFilterRender();
-            renderRealEstateRegionStats();
-            return;
-        }
-
-        if (parentCity && parentCity !== sigungu) {
-            if (realEstateSigunguFilter) realEstateSigunguFilter.value = parentCity;
-            updateRealEstateGuDropdown(true);
-            if (realEstateGuFilter) realEstateGuFilter.value = sigungu;
-            updateRealEstateDongDropdown(true);
-        } else {
-            if (realEstateSigunguFilter) realEstateSigunguFilter.value = sigungu;
-            updateRealEstateGuDropdown(true);
-            if (realEstateGuFilter) realEstateGuFilter.value = 'all';
-            updateRealEstateDongDropdown(true);
-        }
-
-        if (realEstateDongFilter) realEstateDongFilter.value = 'all';
-        triggerRealEstateFilterRender();
-        renderRealEstateRegionStats();
     });
 }
 
@@ -2912,11 +3022,14 @@ if (btnResetRegionFilter) {
         if (realEstateSigunguFilter) realEstateSigunguFilter.value = 'all';
         if (realEstateGuFilter) realEstateGuFilter.value = 'all';
         if (realEstateDongFilter) realEstateDongFilter.value = 'all';
+        if (realEstateSearchInput) realEstateSearchInput.value = '';
+        allStoredRealEstates = [];
+        storedRealEstateTotalCount = 0;
         updateRealEstateSigunguDropdown(true);
         updateRealEstateGuDropdown(true);
         updateRealEstateDongDropdown(true);
-        triggerRealEstateFilterRender();
         renderRealEstateRegionStats();
+        renderStoredRealEstateList();
     });
 }
 
@@ -2924,7 +3037,41 @@ async function loadStoredRealEstate(append = false) {
     if (!token) return;
     try {
         const offset = append ? allStoredRealEstates.length : 0;
-        const res = await fetch(`/api/realestate/stored?limit=${storedRealEstatePageSize}&offset=${offset}`, {
+        const selectedRegion = realEstateRegionFilter ? realEstateRegionFilter.value : 'all';
+        const selectedSigungu = realEstateSigunguFilter ? realEstateSigunguFilter.value : 'all';
+        const selectedGu = realEstateGuFilter ? realEstateGuFilter.value : 'all';
+        const selectedDong = realEstateDongFilter ? realEstateDongFilter.value : 'all';
+        const searchQuery = realEstateSearchInput ? realEstateSearchInput.value.trim() : '';
+
+        // 🌟 [요구사항] 읍·면·동이 선택되지 않았고 검색어도 없는 경우 리스트 로드를 생략하여 안내문 유지
+        if (selectedDong === 'all' && !searchQuery) {
+            allStoredRealEstates = [];
+            storedRealEstateTotalCount = 0;
+            renderStoredRealEstateList();
+            renderRealEstateRegionStats();
+            return;
+        }
+
+        const params = new URLSearchParams();
+        params.set('limit', String(storedRealEstatePageSize));
+        params.set('offset', String(offset));
+        if (selectedRegion && selectedRegion !== 'all') {
+            params.set('sido', selectedRegion);
+        }
+        if (selectedSigungu && selectedSigungu !== 'all') {
+            params.set('sigungu', selectedSigungu);
+        }
+        if (selectedGu && selectedGu !== 'all') {
+            params.set('gu', selectedGu);
+        }
+        if (selectedDong && selectedDong !== 'all') {
+            params.set('dong', selectedDong);
+        }
+        if (searchQuery) {
+            params.set('search', searchQuery);
+        }
+
+        const res = await fetch(`/api/realestate/stored?${params.toString()}`, {
             headers: { 'Authorization': token }
         });
         if (res.ok) {
@@ -3000,7 +3147,7 @@ const triggerRealEstateFilterRender = () => {
     renderStoredRealEstateList();
 };
 
-// Attach filter listeners (상위 카테고리 선택 시 하위 카테고리 초기화)
+// Attach filter listeners (상위 카테고리 선택 시 하위 카테고리 초기화 및 서버 실시간 연동)
 if (realEstateRegionFilter) {
     realEstateRegionFilter.addEventListener('change', () => {
         // 상위 카테고리(시/도) 변경 시 하위 카테고리(시/군, 구, 읍/면/동) 모두 초기화
@@ -3011,8 +3158,7 @@ if (realEstateRegionFilter) {
         updateRealEstateSigunguDropdown(true);
         updateRealEstateGuDropdown(true);
         updateRealEstateDongDropdown(true);
-        triggerRealEstateFilterRender();
-        renderRealEstateRegionStats();
+        loadStoredRealEstate(false);
     });
 }
 if (realEstateSigunguFilter) {
@@ -3023,8 +3169,7 @@ if (realEstateSigunguFilter) {
 
         updateRealEstateGuDropdown(true);
         updateRealEstateDongDropdown(true);
-        triggerRealEstateFilterRender();
-        renderRealEstateRegionStats();
+        loadStoredRealEstate(false);
     });
 }
 if (realEstateGuFilter) {
@@ -3033,12 +3178,14 @@ if (realEstateGuFilter) {
         if (realEstateDongFilter) realEstateDongFilter.value = 'all';
 
         updateRealEstateDongDropdown(true);
-        triggerRealEstateFilterRender();
-        renderRealEstateRegionStats();
+        loadStoredRealEstate(false);
     });
 }
 if (realEstateDongFilter) {
-    realEstateDongFilter.addEventListener('change', triggerRealEstateFilterRender);
+    realEstateDongFilter.addEventListener('change', () => {
+        triggerRealEstateFilterRender();
+        loadStoredRealEstate(false);
+    });
 }
 if (realEstateTypeFilter) {
     realEstateTypeFilter.addEventListener('change', triggerRealEstateFilterRender);
@@ -3052,8 +3199,17 @@ if (realEstateTradeFilter) {
 if (realEstateCoordFilter) {
     realEstateCoordFilter.addEventListener('change', triggerRealEstateFilterRender);
 }
+let realEstateSearchDebounceTimer = null;
 if (realEstateSearchInput) {
-    realEstateSearchInput.addEventListener('input', triggerRealEstateFilterRender);
+    realEstateSearchInput.addEventListener('input', () => {
+        // 즉시 로컬 렌더링
+        triggerRealEstateFilterRender();
+        // 350ms 디바운스로 서버 전체 DB(경기도 등 타지역) 실시간 조회 연동
+        if (realEstateSearchDebounceTimer) clearTimeout(realEstateSearchDebounceTimer);
+        realEstateSearchDebounceTimer = setTimeout(() => {
+            loadStoredRealEstate(false);
+        }, 350);
+    });
 }
 
 // Single item delete & retry area event handler via event delegation
@@ -6117,7 +6273,6 @@ window.openAdminSubChangeModal = function(bizId, bizName, bizType, curProductId)
                 <option value="prod_academy_basic" ${curProductId === 'prod_academy_basic' ? 'selected' : ''}>학원 BASIC (월 29,000원 - 상세페이지 & 소개글 활성, 시설 사진 3장, 1:1 상담)</option>
                 <option value="prod_academy_pro" ${curProductId === 'prod_academy_pro' || isFree ? 'selected' : ''}>학원 PRO (월 59,000원 - BEST 주력 추천 / 상단 프리미엄 노출, 시설 사진 최대 10장, 상권분석)</option>
                 <option value="prod_academy_premium" ${curProductId === 'prod_academy_premium' ? 'selected' : ''}>학원 PREMIUM (월 99,000원 - 골드 인증 배지 & 최상단 고정 노출, 타깃 학교 2개교 확장)</option>
-                <option value="prod_academy_team" ${curProductId === 'prod_academy_team' ? 'selected' : ''}>학원 TEAM (월 199,000원 - 다수 지점 통합 프로필 & 관리, 시설 사진 최대 10장)</option>
             `;
         }
     }

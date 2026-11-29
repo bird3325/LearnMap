@@ -216,77 +216,73 @@ function classifyHousingType(item) {
     const kapt = item.kaptCode || item.kapt_code || '';
     const hCnt = parseInt(item.householdCount || item.households, 10) || 0;
     const dCnt = parseInt(item.totalDongCnt || item.dongs, 10) || 0;
+    const itemId = String(item.id || '');
 
-    // 1. 오피스텔 (최우선)
-    if (cleanN.includes('오피스텔') || rawN.includes('오피스텔') || purps.includes('오피스텔') || item.type === 'offi') {
-        return 'offi';
-    }
-
-    // 2. [공식 검증 1] 한국부동산원 공식 공동주택(아파트) 단지코드(kaptCode)가 있는 경우 무조건 아파트!
-    if (kapt) {
-        return 'apt';
-    }
-
-    // 3. [공식 검증 2] 대단지 아파트 구조 (세대수 100세대 이상 또는 2개 동 이상)
-    if (hCnt >= 100 || dCnt >= 2) {
-        return 'apt';
-    }
-
-    // 4. [공식 검증 3] 아파트 명시 키워드 및 대한민국 주요 아파트 브랜드
-    const isAptExplicit = cleanN.includes('아파트') || rawN.includes('아파트') || cleanN.includes('APT') || cleanN.includes('apt') || cleanN.endsWith('단지');
-    const isMajorAptBrand = /(?:동일스위트|동일하이빌|스위첸|kcc스위첸|베르디움|호반베르디움|호반써밋|호반|푸르지오|자이|래미안|힐스테이트|아이파크|롯데캐슬|더샵|e편한세상|이편한세상|위브|두산위브|센트레빌|우미린|중흥|중흥s클래스|대방|대방디엠시티|포레나|SK뷰|skview|휴먼시아|주공|브라운스톤|하늘채|어울림|금호어울림|꿈에그린|한화꿈에그린|데시앙|반도유보라|유보라|모아미래도|골드클래스|대원칸타빌|칸타빌|한라비발디|비발디|쌍용예가|풍림아이원|아이원|루첸|서희스타힐스|스타힐스|한양수자인|수자인|이안|동문굿모닝힐|굿모닝힐|파밀리에|신동아파밀리에|리가|코아루|센트럴파크|더퍼스트|센트럴단지|마을|타운)/i.test(cleanN);
-
-    // 단지명 끝이 차수(예: 1차, 2차)인 경우 (예: '고양삼송 동일스위트 1차', '대성센트레빌 2차')
-    const isNumberedApart = /(?:\d+차|\d+단지)$/.test(cleanN);
-
-    // 순수 지번/괄호 지번 형태의 명칭(예: (1617-21), 1617-21, 185-5)은 대단지 아파트가 아닌 단독·다가구/지번 주택
-    if (/^\(?\d+(?:-\d+)?\)?$/.test(cleanN) || /^\d+(?:-\d+)?번지?$/.test(cleanN) || !/[가-힣A-Za-z]/.test(cleanN)) {
+    // 1. 순수 지번 형태 (예: (1617-21), 185-5, 123번지) -> 단독·다가구 (kaptCode가 없는 경우)
+    if (!kapt && (/^\(?\d+(?:-\d+)?\)?$/.test(cleanN) || /^\d+(?:-\d+)?번지?$/.test(cleanN) || !/[가-힣A-Za-z]/.test(cleanN))) {
         return 'sh';
     }
 
+    // 2. [공식 검증 1] 한국부동산원 공식 공동주택(아파트) 단지식별코드(kaptCode)가 있는 경우 무조건 아파트!
+    if (kapt) return 'apt';
+
+    // 3. [공식 검증 2] 대단지 아파트 구조 (세대수 100세대 이상 또는 2개 동 이상)
+    if (hCnt >= 100 || dCnt >= 2) return 'apt';
+
+    // 4. [오피스텔 검증]
+    if (cleanN.includes('오피스텔') || rawN.includes('오피스텔') || purps.includes('오피스텔') || item.type === 'offi' || itemId.startsWith('trade-offi-')) {
+        if (!cleanN.includes('아파트')) return 'offi';
+    }
+
+    // 5. [빌라/연립/다세대 전용 키워드 판별]
+    const isVillaEnding = /(?:빌|빌라|연립|다세대|타운하우스|아트빌|그린빌|노블리안|하임|스테이|캐슬빌|팰리체|벨리체)$/i.test(cleanN);
+    const hasVillaKeyword = /(?:빌라|연립|다세대|타운하우스|아트빌|에스빌|베스트타운|그린빌|노블리안|하임|홈스|스테이|캐슬빌|샤인빌|골드빌|파인하우스|포근애|베르네|여림채|라비앙|팰리체|벨리체|아우름|리안|골드스톤|모던하우스|드림하우스|뷰테크|다빈치|솔베이|오스카|아델|팰리|노블|더홈|예다움|라움|에이원|소산|대하|행복아름|대림아트|보원|부민|도양|인화|두리)/i.test(cleanN);
+
+    // 빌라 키워드 + 차수/단지 조합 (예: 벧엘타운2차, I-하우스 2차, 그린빌3차)
+    const isVillaNumbered = /(?:빌|빌라|타운|하우스|팰리체|스테이|홈|원룸)\s*(?:\d+차|\d+단지)$/i.test(cleanN);
+    if (isVillaNumbered) return 'rh';
+
+    // 6. [아파트 브랜드 및 명시 키워드]
+    const isAptExplicit = cleanN.includes('아파트') || rawN.includes('아파트') || cleanN.includes('APT') || cleanN.includes('apt');
+    const isAptBrand = /(?:동일스위트|동일하이빌|스위첸|kcc스위첸|베르디움|호반베르디움|호반써밋|호반|푸르지오|자이|래미안|힐스테이트|아이파크|롯데캐슬|더샵|e편한세상|이편한세상|위브|두산위브|센트레빌|우미린|중흥|중흥s클래스|대방|대방디엠시티|포레나|SK뷰|skview|휴먼시아|주공|브라운스톤|하늘채|어울림|금호어울림|꿈에그린|한화꿈에그린|데시앙|반도유보라|유보라|모아미래도|골드클래스|대원칸타빌|칸타빌|한라비발디|비발디|쌍용예가|풍림아이원|아이원|루첸|서희스타힐스|스타힐스|한양수자인|수자인|이안|동문굿모닝힐|굿모닝힐|파밀리에|신동아파밀리에|리가|코아루|센트럴파크|더퍼스트|센트럴단지)/i.test(cleanN);
+
+    // 국토교통부 아파트 실거래 데이터 출처인 경우
+    if (itemId.startsWith('trade-apt-')) {
+        if (!isVillaEnding && !hasVillaKeyword) return 'apt';
+    }
+
+    // 아파트 명시(아파트, APT)인 경우
     if (isAptExplicit) {
-        if (cleanN.endsWith('빌라') || cleanN.endsWith('연립') || cleanN.endsWith('다세대') || cleanN.includes('맨션')) return 'rh';
+        if (!isVillaEnding || cleanN.endsWith('아파트') || cleanN.endsWith('APT') || cleanN.endsWith('apt')) {
+            return 'apt';
+        }
+    }
+
+    if (isAptBrand) {
+        if (!isVillaEnding) return 'apt';
+    }
+
+    // 7. [건축물대장 용도]
+    if (purps) {
+        if (purps.includes('아파트') && !isVillaEnding) return 'apt';
+        if (purps.includes('다세대') || purps.includes('연립')) return 'rh';
+        if (purps.includes('단독') || purps.includes('다가구') || purps.includes('상가주택')) return 'sh';
+    }
+
+    // 8. 명칭에 '마을'이 포함된 단지 (예: '동산마을', '서정마을', '옥빛마을' 등)
+    if (cleanN.includes('마을') && !hasVillaKeyword && !isVillaEnding) {
         return 'apt';
     }
 
-    if (isMajorAptBrand || isNumberedApart) {
-        if (!/(?:빌라|연립|다세대|맨션)$/i.test(cleanN)) {
-            return 'apt';
-        }
-    }
+    // 9. 빌라 키워드
+    if (hasVillaKeyword || isVillaEnding) return 'rh';
 
-    // 5. 건축물대장 공식 주용도/기타용도가 명시된 경우
-    if (purps) {
-        if (purps.includes('다세대') || purps.includes('연립')) {
-            return 'rh';
-        }
-        if (purps.includes('단독') || purps.includes('다가구') || purps.includes('상가주택')) {
-            return 'sh';
-        }
-        if (purps.includes('아파트') && !/(?:빌라|연립|다세대|타운하우스|맨션)/i.test(cleanN)) {
-            return 'apt';
-        }
-    }
-
-    // 6. 다세대/연립/빌라 명시 키워드 (순수 빌라/연립 전용)
-    const isVillaKeyword = /(?:빌라|연립|다세대|타운하우스|맨션|아트빌|에스빌|베스트타운|그린빌|노블리안|하임|홈스|스테이|캐슬빌|샤인빌|골드빌|파인하우스|포근애|베르네|여림채|라비앙|하우스|팰리체|벨리체|아우름|리안|골드스톤|모던하우스|드림하우스|뷰테크|다빈치|솔베이|오스카|아델|팰리|노블|더홈|예다움|라움|에이원|소산|대하|행복아름|대림아트|보원|부민|도양|인화|두리|빌\b|홈\b)/i.test(cleanN);
-
-    if (isVillaKeyword) {
-        return 'rh';
-    }
-
-    // 7. 순수 지번 주택 및 단독/다가구/원룸/상가주택
+    // 10. 단독/다가구 키워드
     if (cleanN.includes('번지') || cleanN.includes('단독') || cleanN.includes('다가구') || cleanN.includes('원룸') || cleanN.includes('상가') || cleanN.endsWith('상가')) {
         return 'sh';
     }
 
-    // 8. 명칭이 있는 일반 주택
-    if (cleanN.endsWith('주택')) {
-        if (/(?:[가-힣]+(?:동|읍|면|리|\d+가)|번지)\s*주택/.test(cleanN)) return 'sh';
-        return 'rh';
-    }
-
-    // 9. 층수 기준 (5층 이상은 건축법상 아파트)
+    // 11. 층수 기준 (5층 이상은 아파트)
     if (flr >= 5) return 'apt';
     if (flr > 0 && flr <= 4) return 'rh';
 
@@ -347,6 +343,7 @@ function getRealEstateItemsForRegion(lawdCd) {
                     item._numX = parseFloat(item.x || item.lng);
                     item._numY = parseFloat(item.y || item.lat);
                     item._cleanType = item.type || classifyHousingType(item);
+                    item.type = item._cleanType;
                 }
                 if (realEstateRegionCache.size > 25) {
                     realEstateRegionCache.delete(realEstateRegionCache.keys().next().value);
@@ -687,9 +684,13 @@ function requireBusinessOrAdminAuth(req, res, next) {
 // 1-1. GET /api/realestate/stored - Serve stored real estate JSON data (관리자 인증 필수 및 페이징 지원)
 app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
     try {
-        const { lawdCd, code, sigungu } = req.query;
+        const { lawdCd, code, sigungu, gu, dong, sido, region, search, query, q } = req.query;
         const isAll = req.query.all === 'true' || req.query.limit === 'all';
         const limitParam = parseInt(req.query.limit, 10);
+        const targetSearch = (search || query || q || '').trim().toLowerCase();
+        const targetSido = (sido || region || '').trim();
+        const targetGu = (gu || '').trim();
+        const targetDong = (dong || '').trim();
         
         // 기본 페이지 크기 100건 (전체 요청 시 Vercel 4.5MB 제한 보호 위해 최대 1500건)
         const limit = isAll
@@ -702,7 +703,7 @@ app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
             offset = (pageNum - 1) * limit;
         }
 
-        // 1. 특정 지역 요청 시 해당 지역 파일만 온디맨드 로드 (초고속, 1MB 미만)
+        // 1. 특정 5자리 법정동코드 요청 시 해당 지역 파일만 온디맨드 로드 (초고속, 1MB 미만)
         const targetCode = lawdCd || code;
         if (targetCode) {
             let regionItems = getRealEstateItemsForRegion(targetCode);
@@ -710,6 +711,14 @@ app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
             if (sigungu) {
                 const sigunguQuery = String(sigungu).trim();
                 regionItems = regionItems.filter(it => it.sigungu === sigunguQuery || (it.address && it.address.includes(sigunguQuery)));
+            }
+            if (targetSearch) {
+                const cleanQ = targetSearch.replace(/\s+/g, '');
+                regionItems = regionItems.filter(it => {
+                    const n = (it.name || '').toLowerCase().replace(/\s+/g, '');
+                    const a = (it.address || '').toLowerCase().replace(/\s+/g, '');
+                    return n.includes(cleanQ) || a.includes(cleanQ);
+                });
             }
             const totalCount = regionItems.length;
             const pagedItems = isAll ? regionItems.slice(0, limit) : regionItems.slice(offset, offset + limit);
@@ -726,13 +735,79 @@ app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
             return res.json(pagedItems);
         }
 
-        // 2. 전체 요청 시 Vercel 람다 메모리/응답 페이로드(4.5MB) 안전 보호
-        let items = getCachedRealEstateItems();
-        if (!Array.isArray(items)) items = [];
+        // 2. 시/도(sido) 필터링이 들어온 경우 해당 시/도의 분할 파일만 온디맨드 스캔 (초고속 성능 최적화)
+        const SIDO_PREFIX_MAP = {
+            '서울특별시': '11', '서울': '11',
+            '부산광역시': '26', '부산': '26',
+            '대구광역시': '27', '대구': '27',
+            '인천광역시': '28', '인천': '28',
+            '광주광역시': '29', '광주': '29',
+            '대전광역시': '30', '대전': '30',
+            '울산광역시': '31', '울산': '31',
+            '세종특별자치시': '36', '세종': '36',
+            '경기도': '41', '경기': '41',
+            '강원특별자치도': '42', '강원도': '42', '강원': '42',
+            '충청북도': '43', '충북': '43',
+            '충청남도': '44', '충남': '44',
+            '전북특별자치도': '45', '전라북도': '45', '전북': '45',
+            '전라남도': '46', '전남': '46',
+            '경상북도': '47', '경북': '47',
+            '경상남도': '48', '경남': '48',
+            '제주특별자치도': '50', '제주도': '50', '제주': '50'
+        };
 
-        if (sigungu) {
+        let items = [];
+        const sidoPrefix = (targetSido && targetSido !== 'all') ? SIDO_PREFIX_MAP[targetSido] : null;
+
+        if (sidoPrefix && fs.existsSync(REAL_ESTATE_DIR)) {
+            // 해당 시/도 접두사(예: 경기도 41*.json) 파일들만 빠르게 스캔
+            const matchedFiles = fs.readdirSync(REAL_ESTATE_DIR).filter(f => f.startsWith(sidoPrefix) && f.endsWith('.json'));
+            let combined = [];
+            for (const file of matchedFiles) {
+                try {
+                    const filePath = path.join(REAL_ESTATE_DIR, file);
+                    const raw = fs.readFileSync(filePath, 'utf8');
+                    const part = JSON.parse(raw || '[]');
+                    if (Array.isArray(part)) combined = combined.concat(part);
+                } catch (readErr) { }
+            }
+            items = combined;
+        } else {
+            items = getCachedRealEstateItems();
+            if (!Array.isArray(items)) items = [];
+        }
+
+        // 시/도 이름 매칭 필터 (prefix로 못 걸렀거나 단일 파일 fallback일 때)
+        if (targetSido && targetSido !== 'all') {
+            items = items.filter(it => it.sido === targetSido || (it.address && it.address.includes(targetSido)));
+        }
+
+        // 시군구 필터링
+        if (sigungu && sigungu !== 'all') {
             const sigunguQuery = String(sigungu).trim();
             items = items.filter(it => it.sigungu === sigunguQuery || (it.address && it.address.includes(sigunguQuery)));
+        }
+
+        // 구 필터링 (복합시의 구: 덕양구, 분당구 등)
+        if (targetGu && targetGu !== 'all') {
+            items = items.filter(it => it.sigungu === targetGu || (it.address && it.address.includes(targetGu)));
+        }
+
+        // 동 필터링 (읍/면/동)
+        if (targetDong && targetDong !== 'all') {
+            items = items.filter(it => it.dong === targetDong || (it.address && it.address.includes(targetDong)));
+        }
+
+        // 검색어 필터링 (건물명, 도로명/지번 주소 등)
+        if (targetSearch) {
+            const cleanQ = targetSearch.replace(/\s+/g, '');
+            items = items.filter(it => {
+                const n = (it.name || '').toLowerCase().replace(/\s+/g, '');
+                const a = (it.address || '').toLowerCase().replace(/\s+/g, '');
+                const k = (it.kaptCode || '').toLowerCase().replace(/\s+/g, '');
+                const p = (it.pnu || '').replace(/\s+/g, '');
+                return n.includes(cleanQ) || a.includes(cleanQ) || k.includes(cleanQ) || p.includes(cleanQ);
+            });
         }
 
         const totalCount = items.length;
@@ -785,6 +860,102 @@ app.get('/api/realestate/region/:code', (req, res) => {
     } catch (e) {
         console.error(`Error reading real estate region ${req.params.code}:`, e);
         return res.status(500).json({ error: '지역 주택 데이터를 읽을 수 없습니다.' });
+    }
+});
+
+// 1-1-3. GET /api/realestate/dongs - Serve all dong names for a region/sigungu/gu (구/시군구 전체 읍면동 전수 반환)
+app.get('/api/realestate/dongs', (req, res) => {
+    try {
+        res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+        const { sido, sigungu, gu, lawdCd } = req.query;
+        let codes = [];
+
+        if (lawdCd) {
+            codes.push(lawdCd);
+        } else {
+            const targetSido = sido && sido !== 'all' ? sido : '';
+            const targetGu = gu && gu !== 'all' ? gu : '';
+            const targetSigungu = sigungu && sigungu !== 'all' ? sigungu : '';
+
+            // 1. targetGu 우선 조회 (예: 덕양구 -> 41281)
+            if (targetGu) {
+                if (targetSido && NATIONWIDE_LAWD_MAP[targetSido] && NATIONWIDE_LAWD_MAP[targetSido][targetGu]) {
+                    const c = NATIONWIDE_LAWD_MAP[targetSido][targetGu];
+                    if (Array.isArray(c)) codes.push(...c);
+                    else codes.push(c);
+                } else {
+                    for (const s of Object.keys(NATIONWIDE_LAWD_MAP)) {
+                        if (NATIONWIDE_LAWD_MAP[s] && NATIONWIDE_LAWD_MAP[s][targetGu]) {
+                            const c = NATIONWIDE_LAWD_MAP[s][targetGu];
+                            if (Array.isArray(c)) codes.push(...c);
+                            else codes.push(c);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // 2. 구가 없거나 코드를 못 찾은 경우 targetSigungu 조회 (예: 고양시 -> ['41281', '41285', '41287'])
+            if (codes.length === 0 && targetSigungu) {
+                if (targetSido && NATIONWIDE_LAWD_MAP[targetSido] && NATIONWIDE_LAWD_MAP[targetSido][targetSigungu]) {
+                    const c = NATIONWIDE_LAWD_MAP[targetSido][targetSigungu];
+                    if (Array.isArray(c)) codes.push(...c);
+                    else codes.push(c);
+                } else {
+                    for (const s of Object.keys(NATIONWIDE_LAWD_MAP)) {
+                        if (NATIONWIDE_LAWD_MAP[s] && NATIONWIDE_LAWD_MAP[s][targetSigungu]) {
+                            const c = NATIONWIDE_LAWD_MAP[s][targetSigungu];
+                            if (Array.isArray(c)) codes.push(...c);
+                            else codes.push(c);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        const dongSet = new Set();
+        const invalidList = ['가동', '나동', '다동', '라동', '마동', '바동', '극동', '동호', '동구', '마을동'];
+        function isValidDong(d) {
+            if (!d || typeof d !== 'string') return false;
+            if (!/^[가-힣]{2,5}(?:동|읍|면|리)$/.test(d)) return false;
+            return !invalidList.includes(d);
+        }
+
+        for (const code of codes) {
+            const fileName = code.endsWith('.json') ? code : `${code}.json`;
+            const filePath = path.join(REAL_ESTATE_DIR, fileName);
+            if (fs.existsSync(filePath)) {
+                try {
+                    const raw = fs.readFileSync(filePath, 'utf8');
+                    const items = JSON.parse(raw);
+                    if (Array.isArray(items)) {
+                        items.forEach(it => {
+                            let d = it.dong || it.bjdongNm;
+                            if (d && isValidDong(d)) {
+                                dongSet.add(d);
+                            } else if (it.address) {
+                                const parenMatch = it.address.match(/\(([가-힣]{2,5}(?:동|읍|면))(?:\)|,)/);
+                                if (parenMatch && isValidDong(parenMatch[1])) {
+                                    dongSet.add(parenMatch[1]);
+                                } else {
+                                    const match = it.address.match(/([가-힣]{2,5}(?:동|읍|면))(?:\s|$|[0-9])/);
+                                    if (match && isValidDong(match[1])) dongSet.add(match[1]);
+                                }
+                            }
+                        });
+                    }
+                } catch (readErr) {
+                    console.error('Error reading region file for dongs:', filePath, readErr);
+                }
+            }
+        }
+
+        const dongs = Array.from(dongSet).sort((a, b) => a.localeCompare(b, 'ko'));
+        return res.json(dongs);
+    } catch (e) {
+        console.error('Error fetching real estate dongs:', e);
+        return res.status(500).json({ error: '동 목록을 읽을 수 없습니다.' });
     }
 });
 
@@ -8103,10 +8274,18 @@ app.get('/api/business/dashboard', requireBusinessOrAdminAuth, async (req, res) 
             dailyViews.push({ date: dateStr.slice(5), views: count, pinClicks: pinCount, impressions: impCount });
         }
 
-        // 해당 사업자의 학부모 문의 내역 (businessId 또는 targetBusinessId 일치 항목)
+        // 해당 사업자의 학부모 문의 내역 (businessId, targetBusinessId 또는 학원명 일치 항목)
         const allInquiries = readJsonFileSafe(INQUIRIES_PATH, []);
         const inquiries = biz
-            ? allInquiries.filter(iq => iq.businessId === biz.id || iq.targetBusinessId === biz.id)
+            ? allInquiries.filter(iq => {
+                if (iq.businessId === biz.id || iq.targetBusinessId === biz.id) return true;
+                const iqTarget = (iq.targetAcademyName || '').trim().toLowerCase().replace(/\s+/g, '');
+                const myBizName = (bizName || '').trim().toLowerCase().replace(/\s+/g, '');
+                if (iqTarget && myBizName && (iqTarget === myBizName || iqTarget.includes(myBizName) || myBizName.includes(iqTarget))) return true;
+                const profileTarget = (biz.academyProfile?.targetAcademyName || '').trim().toLowerCase().replace(/\s+/g, '');
+                if (iqTarget && profileTarget && (iqTarget === profileTarget || iqTarget.includes(profileTarget) || profileTarget.includes(iqTarget))) return true;
+                return false;
+            })
             : [];
 
         // 🌟 해당 사업자의 관심 등록 회원 내역 (학원 또는 주택)
@@ -9714,12 +9893,20 @@ app.post('/api/inquiries', (req, res) => {
 // 10-1. 학부모 상담 문의 내역 조회 API
 app.get('/api/inquiries', (req, res) => {
     try {
-        const { businessId, bizId } = req.query;
+        const { businessId, bizId, academyName, targetName } = req.query;
         const targetId = (businessId || bizId || '').trim();
+        const targetAca = (academyName || targetName || '').trim().toLowerCase().replace(/\s+/g, '');
         const inquiries = readJsonFileSafe(INQUIRIES_PATH, []);
 
-        if (targetId) {
-            const filtered = inquiries.filter(iq => iq.businessId === targetId || iq.targetBusinessId === targetId);
+        if (targetId || targetAca) {
+            const filtered = inquiries.filter(iq => {
+                if (targetId && (iq.businessId === targetId || iq.targetBusinessId === targetId)) return true;
+                if (targetAca) {
+                    const iqAca = (iq.targetAcademyName || '').trim().toLowerCase().replace(/\s+/g, '');
+                    if (iqAca && (iqAca === targetAca || iqAca.includes(targetAca) || targetAca.includes(iqAca))) return true;
+                }
+                return false;
+            });
             return res.json({ success: true, inquiries: filtered, count: filtered.length });
         }
 
@@ -10585,35 +10772,71 @@ app.delete('/api/admin/notifications', async (req, res) => {
     }
 });
 
-// 14. 관리자용: 전체 구독 및 결제 현황 (P-10)
-app.get('/api/admin/subscriptions', (req, res) => {
+// 14. 관리자용: 전체 구독 및 결제 현황 (P-10) - 실제 승인 사업자 및 결제 상태와 100% 실시간 동기화
+app.get('/api/admin/subscriptions', async (req, res) => {
     try {
-        const subData = readJsonFileSafe(SUBSCRIPTIONS_PATH, { products: [], subscriptions: [] });
-        const businesses = readJsonFileSafe(BUSINESSES_PATH, []);
-        const bizMap = new Map(businesses.map(b => [b.id, b]));
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        const rawBusinesses = await syncBusinessesFromDB(true);
+        const subData = await syncSubscriptionsFromDB(true);
 
-        const enriched = (subData.subscriptions || []).map(s => {
+        const businesses = Array.isArray(rawBusinesses) ? rawBusinesses : [];
+        const bizMap = new Map(businesses.filter(Boolean).map(b => [b.id, b]));
+        const now = new Date();
+
+        // 1. 사업자 DB에 존재하지 않는 고아(orphan) 구독 데이터 실시간 자동 감지 및 정리
+        const allSubs = Array.isArray(subData.subscriptions) ? subData.subscriptions : [];
+        const orphanSubs = allSubs.filter(s => s && s.businessId && !bizMap.has(s.businessId));
+        if (orphanSubs.length > 0) {
+            for (const orphan of orphanSubs) {
+                try {
+                    await fetch(`${SUPABASE_URL}/rest/v1/partner_subscriptions?id=eq.${orphan.id}`, {
+                        method: 'DELETE',
+                        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+                    });
+                } catch (delErr) {
+                    console.warn('[Auto-clean orphan sub error]:', delErr.message);
+                }
+            }
+            subData.subscriptions = allSubs.filter(s => s && s.businessId && bizMap.has(s.businessId));
+            writeJsonFileSafe(SUBSCRIPTIONS_PATH, subData);
+            cachedSubData = subData;
+        }
+
+        // 2. 실제 존재하는 유효한 사업자 정보와 매핑
+        const validSubs = (subData.subscriptions || []).filter(Boolean).map(s => {
             const biz = bizMap.get(s.businessId);
+            const isApproved = biz && biz.status === 'approved';
+            const isNotExpired = !s.endDate || new Date(s.endDate) > now;
+            const isTrulyActive = Boolean(isApproved && s.status === 'active' && isNotExpired);
+
             return {
                 ...s,
+                status: isTrulyActive ? 'active' : (s.status === 'active' && !isNotExpired ? 'expired' : s.status),
                 businessName: biz?.name || '알 수 없음',
                 businessOwner: biz?.representative || '-',
-                businessType: biz?.type || 'academy'
+                businessType: biz?.type || 'academy',
+                businessStatus: biz?.status || 'unknown'
             };
-        });
+        }).filter(s => s.businessName !== '알 수 없음');
 
-        const mrr = enriched
-            .filter(s => s.status === 'active')
-            .reduce((sum, s) => sum + (s.amount || 0), 0);
+        // 3. 실제 활성(active) 상태인 유효 사업자 구독 기준 MRR 및 활성 구독 수 계산
+        const activeSubs = validSubs.filter(s => s.status === 'active' && s.businessStatus === 'approved');
+        const mrr = activeSubs.reduce((sum, s) => sum + (s.amount || 0), 0);
+        const activeCount = activeSubs.length;
 
         return res.json({
-            subscriptions: enriched,
+            subscriptions: validSubs,
             mrr,
-            activeCount: enriched.filter(s => s.status === 'active').length
+            activeCount
         });
     } catch (err) {
         console.error('Admin Subscriptions Error:', err);
-        return res.status(500).json({ error: '구독 데이터를 가져오지 못했습니다.' });
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        return res.status(200).json({
+            subscriptions: [],
+            mrr: 0,
+            activeCount: 0
+        });
     }
 });
 

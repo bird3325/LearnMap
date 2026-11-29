@@ -24,5 +24,18 @@
     "paymentMethod": "관리자 직권 수동 결제 승인 (Master Admin)",
     "paidAt": "2026-11-05T11:48:09.592Z",
     "createdAt": "2026-11-05T11:48:09.592Z"
+  },
+  {
+    "id": "pay_1795857808948_rmbk",
+    "businessId": "biz_1795693060096",
+    "businessName": "미래탐구",
+    "subscriptionId": "sub_1795857808834_adm",
+    "productId": "prod_academy_pro",
+    "productName": "학원 PRO (주력)",
+    "amount": 59000,
+    "status": "success",
+    "paymentMethod": "관리자 수동 결제 승인",
+    "paidAt": "2026-11-28T09:23:28.833Z",
+    "createdAt": "2026-11-28T09:23:28.833Z"
   }
 ]

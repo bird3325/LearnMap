@@ -2,32 +2,18 @@
   "products": [],
   "subscriptions": [
     {
-      "id": "sub_1793879289592_adm",
-      "businessId": "biz_1793878533975",
-      "productId": "prod_re_pro",
-      "productName": "부동산 PRO (주력)",
-      "amount": 59000,
-      "status": "active",
-      "startDate": "2026-11-05T11:48:09.592+00:00",
-      "endDate": "2026-12-05T11:48:09.592+00:00",
-      "paymentMethod": "관리자 직권 수동 결제 승인 (Master Admin)",
-      "lastPaymentDate": "2026-11-05T11:48:09.592+00:00",
-      "createdAt": "2026-11-05T11:48:08.448768+00:00",
-      "updatedAt": "2026-11-05T11:48:09.594+00:00"
-    },
-    {
-      "id": "sub_1793517706455_adm",
-      "businessId": "biz_1793495258331",
+      "id": "sub_1795857808834_adm",
+      "businessId": "biz_1795693060096",
       "productId": "prod_academy_pro",
       "productName": "학원 PRO (주력)",
-      "amount": 99000,
-      "status": "active",
-      "startDate": "2026-11-01T07:21:46.455+00:00",
-      "endDate": "2026-12-01T07:21:46.455+00:00",
-      "paymentMethod": "관리자 수동 결제 승인 (Master Admin)",
-      "lastPaymentDate": "2026-11-01T07:21:46.455+00:00",
-      "createdAt": "2026-11-01T07:21:45.864095+00:00",
-      "updatedAt": "2026-11-01T07:21:46.457+00:00"
+      "amount": 59000,
+      "status": "cancelled",
+      "startDate": "2026-11-28T09:23:28.833+00:00",
+      "endDate": "2026-12-28T09:23:28.833+00:00",
+      "paymentMethod": "관리자 수동 결제 승인",
+      "lastPaymentDate": "2026-11-28T09:23:28.833+00:00",
+      "createdAt": "2026-11-28T09:23:28.770929+00:00",
+      "updatedAt": "2026-11-28T09:23:36.342+00:00"
     }
   ]
 }
