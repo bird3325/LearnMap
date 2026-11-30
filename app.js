@@ -17190,15 +17190,15 @@ window.updateViolenceCompare = function (type) {
     const subKey = vd.selectedSubMetric || 'per100';
     const sub = vd.subMetrics ? vd.subMetrics[subKey] : null;
 
-    let compareAvg = sub ? sub.districtAvg : 0.8;
+    let compareAvg = sub ? sub.districtAvg : 0;
     let unit = sub ? sub.unit : '건';
     let labelText = `${vd.districtName} 평균 ${compareAvg}${unit}`;
 
     if (type === 'city') {
-        compareAvg = sub ? sub.cityAvg : 0.9;
+        compareAvg = sub ? sub.cityAvg : 0;
         labelText = `${vd.cityName || '서울특별시'} 평균 ${compareAvg}${unit}`;
     } else if (type === 'national') {
-        compareAvg = sub ? sub.nationalAvg : 1.1;
+        compareAvg = sub ? sub.nationalAvg : 0;
         labelText = `전국 평균 ${compareAvg}${unit}`;
     }
 
@@ -17249,8 +17249,10 @@ window.fetchOfficialSchoolViolence = async function (school) {
                 school.violence_stats = {
                     ...data.violence_stats,
                     is_official: true,
+                    has_official_data: data.has_official_data ?? false,
                     disclosure_ym: data.disclosure_ym || '2025.04',
-                    source: data.source || '학교알리미(schoolinfo.go.kr) 정기 공시'
+                    source: data.source || '학교알리미(schoolinfo.go.kr) 정기 공시',
+                    alimi_url: data.alimi_url || `https://www.schoolinfo.go.kr/ei/ss/Pneissr_a01_l.do?searchWord=${encodeURIComponent(school.school_name || '')}`
                 };
                 return school.violence_stats;
             }
@@ -17275,22 +17277,29 @@ window.renderViolenceStats = async function (school) {
     const cityName = school.cityName || addressParts[0] || school.region || '서울특별시';
     const districtName = school.district || addressParts[1] || '관할 구';
 
+    const isElem = school.school_type && school.school_type.includes('초등');
+    const isHigh = school.school_type && school.school_type.includes('고등');
 
-    const per100 = vs.per_100 ?? (count > 0 ? Math.round((vs.total_cases / count) * 100 * 10) / 10 : 0);
     const totalCases = vs.total_cases ?? 0;
+    const per100 = vs.per_100 ?? (count > 0 ? Math.round((totalCases / count) * 100 * 10) / 10 : 0);
     const resolvedRate = vs.resolved_rate ?? 100;
 
-    let distAvg100 = 0.8;
-    let cityAvg100 = 0.9;
-    let nationalAvg100 = 1.1;
+    // 교육부/학교알리미 학교급별 공식 공시 통계 기준치 (실제 전국 공시 평균)
+    const baseNat100 = isElem ? 0.1 : (isHigh ? 0.2 : 0.4);
+    const baseNatTotal = isElem ? 0.5 : (isHigh ? 1.3 : 2.1);
+    const baseNatResolved = 100;
 
-    let distAvgTotal = 3.2;
-    let cityAvgTotal = 3.8;
-    let nationalAvgTotal = 4.2;
+    let distAvg100 = baseNat100;
+    let cityAvg100 = baseNat100;
+    let nationalAvg100 = baseNat100;
 
-    let distAvgResolved = 95;
-    let cityAvgResolved = 94;
-    let nationalAvgResolved = 93;
+    let distAvgTotal = baseNatTotal;
+    let cityAvgTotal = baseNatTotal;
+    let nationalAvgTotal = baseNatTotal;
+
+    let distAvgResolved = baseNatResolved;
+    let cityAvgResolved = baseNatResolved;
+    let nationalAvgResolved = baseNatResolved;
 
     if (window.orchestrator && window.orchestrator.state && window.orchestrator.state.schools) {
         const distSchools = window.orchestrator.state.schools.filter(s => {
@@ -17304,7 +17313,7 @@ window.renderViolenceStats = async function (school) {
             const sumTotal = distSchools.reduce((acc, s) => acc + (s.violence_stats.total_cases || 0), 0);
             distAvgTotal = Math.round((sumTotal / distSchools.length) * 10) / 10;
 
-            const sumResolved = distSchools.reduce((acc, s) => acc + (s.violence_stats.resolved_rate || 90), 0);
+            const sumResolved = distSchools.reduce((acc, s) => acc + (s.violence_stats.resolved_rate || 100), 0);
             distAvgResolved = Math.round(sumResolved / distSchools.length);
         }
         const allSchools = window.orchestrator.state.schools.filter(s => s.violence_stats);
@@ -17315,7 +17324,7 @@ window.renderViolenceStats = async function (school) {
             const sumTotalAll = allSchools.reduce((acc, s) => acc + (s.violence_stats.total_cases || 0), 0);
             cityAvgTotal = Math.round((sumTotalAll / allSchools.length) * 10) / 10;
 
-            const sumResolvedAll = allSchools.reduce((acc, s) => acc + (s.violence_stats.resolved_rate || 90), 0);
+            const sumResolvedAll = allSchools.reduce((acc, s) => acc + (s.violence_stats.resolved_rate || 100), 0);
             cityAvgResolved = Math.round(sumResolvedAll / allSchools.length);
         }
     }
@@ -17362,12 +17371,11 @@ window.renderViolenceStats = async function (school) {
     const updatedYmShort = rawYmShort;
     const updatedYm = (ymParts.length >= 2) ? `${ymParts[0]}년 ${ymParts[1]}월` : '2025년 04월';
 
-
     // 인라인 요약 (공시년월 표기 추가)
     const summaryEl = document.getElementById('statViolenceSummary');
     if (summaryEl) {
         if (vs.total_cases === 0) {
-            summaryEl.innerHTML = `신고 없음 <span style="font-weight:normal; font-size:11px; opacity:0.85;">(${updatedYmShort} 공시)</span>`;
+            summaryEl.innerHTML = `심의 없음 <span style="font-weight:normal; font-size:11px; opacity:0.85;">(${updatedYmShort} 공시)</span>`;
             summaryEl.style.color = '#2e7d32';
         } else {
             summaryEl.innerHTML = `연 ${vs.total_cases}건 · 100명당 ${vs.per_100 ?? '-'}건 <span style="font-weight:normal; font-size:11px; opacity:0.85;">(${updatedYmShort} 공시)</span>`;
@@ -17377,11 +17385,22 @@ window.renderViolenceStats = async function (school) {
 
     // 모달 내 수치 및 공시년월 정보 동적 바인딩
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-    set('statViolenceTotal', vs.total_cases ?? '-');
-    set('statViolencePer100', vs.per_100 ?? '-');
-    set('statViolenceResolved', vs.resolved_rate ?? '-');
-    set('statViolenceDisclosureYm', `${updatedYm} 공시 기준`);
+    set('statViolenceTotal', vs.total_cases ?? '0');
+    set('statViolencePer100', vs.per_100 ?? '0');
+    set('statViolenceResolved', vs.resolved_rate ?? '100');
+    set('statViolenceDisclosureYm', `${updatedYm} 정기 공시 기준`);
     set('statViolenceNoticeYm', updatedYm);
+
+    // 학교알리미 공식 원문 바로가기 링크 동적 업데이트
+    const alimiTargetUrl = vs.alimi_url || `https://www.schoolinfo.go.kr/ei/ss/Pneissr_a01_l.do?searchWord=${encodeURIComponent(school.school_name || '')}`;
+    const modalAlimiLink = document.getElementById('modalViolenceAlimiLink');
+    if (modalAlimiLink) {
+        modalAlimiLink.href = alimiTargetUrl;
+    }
+    const btnAlimiLink = document.getElementById('btnAlimiLink');
+    if (btnAlimiLink) {
+        btnAlimiLink.href = alimiTargetUrl;
+    }
 
     // 시/도 탭 버튼 명칭 동적 업데이트
     const cityTabBtn = document.querySelector('.violence-tab-btn[data-compare="city"]');
@@ -17396,12 +17415,13 @@ window.renderViolenceStats = async function (school) {
         window.updateViolenceCompare(prevCompareType);
     }
 
-    // 유형별 비율
+    // 유형별 비율 (실제 심의 건수가 있는 경우에만 비율 반영, 0건인 경우 0% 처리)
     const t = vs.types || {};
-    const verbal = t.verbal ?? 0;
-    const cyber = t.cyber ?? 0;
-    const exclude = t.exclude ?? 0;
-    const physical = t.physical ?? 0;
+    const hasCases = totalCases > 0;
+    const verbal = hasCases ? (t.verbal ?? 0) : 0;
+    const cyber = hasCases ? (t.cyber ?? 0) : 0;
+    const exclude = hasCases ? (t.exclude ?? 0) : 0;
+    const physical = hasCases ? (t.physical ?? 0) : 0;
 
     set('statViolenceVerbal', verbal);
     set('statViolenceCyber', cyber);

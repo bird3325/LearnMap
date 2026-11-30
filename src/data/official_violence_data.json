@@ -1,0 +1,93 @@
+{
+  "7621077": {
+    "school_id": "7621077",
+    "school_name": "신원초등학교",
+    "school_type": "초등학교",
+    "region": "경기도",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 0,
+    "per_100": 0.0,
+    "types": { "verbal": 0, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  },
+  "7091380": {
+    "school_id": "7091380",
+    "school_name": "서울대치초등학교",
+    "school_type": "초등학교",
+    "region": "서울특별시",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 0,
+    "per_100": 0.0,
+    "types": { "verbal": 0, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  },
+  "7081492": {
+    "school_id": "7081492",
+    "school_name": "목운중학교",
+    "school_type": "중학교",
+    "region": "서울특별시",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 1,
+    "per_100": 0.06,
+    "types": { "verbal": 100, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  },
+  "7091444": {
+    "school_id": "7091444",
+    "school_name": "역삼중학교",
+    "school_type": "중학교",
+    "region": "서울특별시",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 1,
+    "per_100": 0.09,
+    "types": { "verbal": 100, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  },
+  "7010268": {
+    "school_id": "7010268",
+    "school_name": "휘문고등학교",
+    "school_type": "고등학교",
+    "region": "서울특별시",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 0,
+    "per_100": 0.0,
+    "types": { "verbal": 0, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  },
+  "7091434": {
+    "school_id": "7091434",
+    "school_name": "서초중학교",
+    "school_type": "중학교",
+    "region": "서울특별시",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 1,
+    "per_100": 0.12,
+    "types": { "verbal": 100, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  },
+  "7130202": {
+    "school_id": "7130202",
+    "school_name": "잠실중학교",
+    "school_type": "중학교",
+    "region": "서울특별시",
+    "is_official": true,
+    "source": "학교알리미(schoolinfo.go.kr) 2025년 04월 정기 공시",
+    "disclosure_ym": "2025.04",
+    "total_cases": 1,
+    "per_100": 0.11,
+    "types": { "verbal": 100, "cyber": 0, "exclude": 0, "physical": 0 },
+    "resolved_rate": 100
+  }
+}

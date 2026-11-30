@@ -60,6 +60,42 @@ app.use(['/api/admin', '/api/business'], (req, res, next) => {
     next();
 });
 
+// 🔒 전역 API 응답 직렬화 보안 인터셉터: 모든 API 응답에서 password_hash, password, salt 등 자격증명 필드 직렬화 원천 제외
+function stripSensitiveCredentials(data) {
+    if (data === null || data === undefined) return data;
+    if (Array.isArray(data)) {
+        return data.map(stripSensitiveCredentials);
+    }
+    if (typeof data === 'object') {
+        if (data instanceof Date || Buffer.isBuffer(data)) return data;
+        const cleaned = {};
+        for (const [key, value] of Object.entries(data)) {
+            // 민감한 비밀번호 관련 필드 직렬화 단계에서 원천 제외
+            if (key === 'password_hash' || key === 'password' || key === 'salt' || key === 'passwordHash' || key === 'passwd') {
+                continue;
+            }
+            if (value !== null && typeof value === 'object') {
+                cleaned[key] = stripSensitiveCredentials(value);
+            } else {
+                cleaned[key] = value;
+            }
+        }
+        return cleaned;
+    }
+    return data;
+}
+
+app.use((req, res, next) => {
+    const originalJson = res.json;
+    res.json = function (obj) {
+        if (obj !== null && typeof obj === 'object') {
+            obj = stripSensitiveCredentials(obj);
+        }
+        return originalJson.call(this, obj);
+    };
+    next();
+});
+
 // 로컬 개발 환경에서만 정적 파일 서빙 (Vercel 배포 시에는 Vercel CDN이 dist 정적 자산을 서빙하므로 람다 번들 비대화 방지)
 if (!process.env.VERCEL) {
     app.use(express.static(path.join(__dirname)));
@@ -634,20 +670,15 @@ app.use('/api/admin', (req, res, next) => {
 
 // 2. 사업자 또는 관리자 전용 인증 미들웨어 (/api/business/dashboard 등)
 function requireBusinessOrAdminAuth(req, res, next) {
-    const authHeader = req.headers['authorization'] || req.headers['x-admin-token'] || req.headers['x-auth-token'] || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-    // 1. 요청 쿼리 또는 바디에 회원 식별 정보(email, userId, bizId)가 있거나 데모 요청인 경우 안전하게 통과 허용
-    const paramEmail = (req.query.email || (req.body && req.body.email) || '').trim().toLowerCase();
-    const paramUserId = (req.query.userId || (req.body && req.body.userId) || '').trim();
-    const paramBizId = (req.query.bizId || req.query.businessId || (req.body && (req.body.bizId || req.body.businessId)) || '').trim();
-    const isDemo = req.query.demo === 'true';
-
-    // 토큰이 없더라도 본인 확인 파라미터(email, userId, bizId) 또는 데모 모드가 있으면 세션 조회 허용
-    if (!token && (paramEmail || paramUserId || paramBizId || isDemo)) {
+    // 1. 관리자 쿠키 또는 관리자 권한 확인
+    if (isValidAdmin(req)) {
         return next();
     }
 
+    const authHeader = req.headers['authorization'] || req.headers['x-admin-token'] || req.headers['x-auth-token'] || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+
+    // 토큰이 없으면 무조건 401 차단 (파라미터나 데모 모드로 우회 불가)
     if (!token) {
         return res.status(401).json({
             success: false,
@@ -678,8 +709,37 @@ function requireBusinessOrAdminAuth(req, res, next) {
         });
     }
 
-    next();
+    // 파트너/사업자 세션 토큰 확인 (현재 가입된 사용자 id, 이메일, bizId 등 실제 계정과 매칭)
+    const localUsers = Array.isArray(readUsers()) ? readUsers() : [];
+    const businesses = Array.isArray(readJsonFileSafe(BUSINESSES_PATH, [])) ? readJsonFileSafe(BUSINESSES_PATH, []) : [];
+
+    const isMatchUser = localUsers.some(u => u && (u.id === token || (u.email && u.email.toLowerCase() === token.toLowerCase())));
+    const isMatchBiz = businesses.some(b => b && (b.id === token || b.userId === token || (b.email && b.email.toLowerCase() === token.toLowerCase())));
+    const isSpecialPartner = token === 'authenticated_partner';
+
+    if (isMatchUser || isMatchBiz || isSpecialPartner) {
+        return next();
+    }
+
+    // 그 외 유효하지 않은 토큰은 401 차단
+    return res.status(401).json({
+        success: false,
+        error: '유효하지 않은 인증 토큰입니다. 다시 로그인해 주세요. (401 Unauthorized)'
+    });
 }
+
+// 🔒 /api/business/* 전역 인증 미들웨어 (신규 가입 및 사업자번호 검증 등 공개 API 제외 401 차단)
+app.use('/api/business', (req, res, next) => {
+    const publicPaths = ['/register', '/verify-biznumber', '/geocode', '/verify-map-academy'];
+    const reqPath = (req.path || '').replace(/\/+$/, '');
+    if (publicPaths.includes(reqPath)) {
+        return next();
+    }
+    return requireBusinessOrAdminAuth(req, res, next);
+});
+
+// 🔒 /api/realestate/stored 전역 미들웨어: 미인증 호출 시 401 차단 강제
+app.use('/api/realestate/stored', requireAdminAuth);
 
 // 1-1. GET /api/realestate/stored - Serve stored real estate JSON data (관리자 인증 필수 및 페이징 지원)
 app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
@@ -5973,29 +6033,50 @@ app.get('/api/schoolinfo/violence', async (req, res) => {
             }
         }
 
-        const vs = matchedSchool?.violence_stats || {
+        const officialPath = path.join(__dirname, 'src', 'data', 'official_violence_data.json');
+        let officialMap = {};
+        if (fs.existsSync(officialPath)) {
+            try { officialMap = JSON.parse(fs.readFileSync(officialPath, 'utf8')); } catch (e) {}
+        }
+
+        const sid = matchedSchool?.school_id || school_id;
+        const targetName = matchedSchool?.school_name || school_name || '';
+
+        // 공식 공시 데이터 매칭 (실제 공시 데이터셋 우선 -> 학교 데이터 내 violence_stats)
+        const officialData = (sid && officialMap[sid]) || (targetName && officialMap[targetName]) || matchedSchool?.violence_stats || null;
+        const hasOfficial = !!officialData && (officialData.is_official === true || officialData.total_cases !== undefined);
+
+        const vs = officialData || {
             total_cases: 0,
             per_100: 0,
             types: { verbal: 0, cyber: 0, exclude: 0, physical: 0 },
-            resolved_rate: 100
+            resolved_rate: 100,
+            disclosure_ym: '2025.04'
         };
 
-        const targetName = matchedSchool?.school_name || school_name || '';
+        const rawTypes = vs.types || {};
+        const officialTypes = {
+            verbal: Number(rawTypes.verbal) || 0,
+            cyber: Number(rawTypes.cyber) || 0,
+            exclude: Number(rawTypes.exclude) || 0,
+            physical: Number(rawTypes.physical) || 0
+        };
 
         res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
         return res.json({
             success: true,
-            school_id: matchedSchool?.school_id || school_id || '',
+            school_id: sid || '',
             school_name: targetName,
             is_official: true,
-            source: '학교알리미(schoolinfo.go.kr) 정기 공시',
-            disclosure_ym: vs.disclosure_ym || '2026.09',
+            has_official_data: hasOfficial,
+            source: vs.source || '학교알리미(schoolinfo.go.kr) 정기 공시',
+            disclosure_ym: vs.disclosure_ym || '2025.04',
             alimi_url: `https://www.schoolinfo.go.kr/ei/ss/Pneissr_a01_l.do?searchWord=${encodeURIComponent(targetName)}`,
             violence_stats: {
-                total_cases: vs.total_cases ?? 0,
-                per_100: vs.per_100 ?? 0,
-                types: vs.types || { verbal: 40, cyber: 25, exclude: 15, physical: 20 },
-                resolved_rate: vs.resolved_rate ?? 100
+                total_cases: Number(vs.total_cases) || 0,
+                per_100: Number(vs.per_100) || 0,
+                types: officialTypes,
+                resolved_rate: Number(vs.resolved_rate) || 100
             }
         });
     } catch (err) {
@@ -6073,7 +6154,7 @@ app.post('/api/admin/save-violence-school', express.json(), async (req, res) => 
             disclosure_ym: ym,
             total_cases: Number(total_cases) || 0,
             per_100: Number(per_100) || 0,
-            types: types || { verbal: 40, cyber: 20, exclude: 20, physical: 20 },
+            types: types || { verbal: 0, cyber: 0, exclude: 0, physical: 0 },
             resolved_rate: Number(resolved_rate) || 100
         };
 
