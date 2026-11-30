@@ -1077,14 +1077,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return false;
         }
 
-        // 설정 모달이 열려 있거나, 이미 학교가 선택되어 활성화된 상태라면 사용자 탐색 상태 보존 (강제 옵션이 아닐 때)
         const settingsModal = document.getElementById('settingsModal');
         const isSettingsOpen = settingsModal && (settingsModal.style.display !== 'none' && settingsModal.style.display !== '');
-        const isSchoolSelected = !!(window.selectedTargetSchool || (typeof orchestrator !== 'undefined' && orchestrator.state?.selectedSchool));
-
-        if (!force && (isSettingsOpen || isSchoolSelected)) {
-            return false;
-        }
 
         let currentProfiles = (typeof childProfiles !== 'undefined' && Array.isArray(childProfiles) && childProfiles.length > 0)
             ? childProfiles
@@ -1104,15 +1098,28 @@ document.addEventListener('DOMContentLoaded', () => {
             activeChild = orchestrator.state.childProfile;
         }
 
+        // 현재 선택된 학교가 이미 자녀 학교와 일치하는 경우 불필요한 재이동 방지
+        const curSelSchool = window.selectedTargetSchool || (typeof orchestrator !== 'undefined' && orchestrator.state?.selectedSchool);
+        const isChildSchoolAlreadyActive = Boolean(
+            curSelSchool && activeChild && (
+                (activeChild.schoolId && String(curSelSchool.school_id || curSelSchool.id) === String(activeChild.schoolId)) ||
+                (activeChild.schoolName && curSelSchool.school_name === activeChild.schoolName)
+            )
+        );
+
+        if (!force && (isSettingsOpen || isChildSchoolAlreadyActive)) {
+            return false;
+        }
+
         const dbPool = [
             ...(typeof allSchoolsCache !== 'undefined' && Array.isArray(allSchoolsCache) ? allSchoolsCache : []),
             ...(typeof schoolsDatabase !== 'undefined' && Array.isArray(schoolsDatabase) ? schoolsDatabase : []),
             ...(window.allSchoolsCache && Array.isArray(window.allSchoolsCache) ? window.allSchoolsCache : []),
             ...(window.schoolsDatabase && Array.isArray(window.schoolsDatabase) ? window.schoolsDatabase : [])
         ];
-        let targetSchool = window.selectedTargetSchool || null;
+        let targetSchool = null;
 
-        if (!targetSchool && dbPool.length > 0 && activeChild) {
+        if (dbPool.length > 0 && activeChild) {
             if (activeChild.schoolId) {
                 targetSchool = dbPool.find(s => String(s.school_id || s.id) === String(activeChild.schoolId));
             }
@@ -1122,6 +1129,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!targetSchool && activeChild.schoolName) {
                 targetSchool = dbPool.find(s => s.school_name === activeChild.schoolName);
             }
+        }
+        if (!targetSchool) {
+            targetSchool = window.selectedTargetSchool || null;
         }
 
         if (targetSchool && (targetSchool.lat || targetSchool.y || targetSchool.latitude) && (targetSchool.lng || targetSchool.x || targetSchool.longitude)) {
@@ -1176,20 +1186,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const targetId = targetSchool.school_id || targetSchool.id;
             if (!isSettingsOpen) {
-                if (window.innerWidth <= 1024) {
-                    // 모바일에서는 초기 로딩 시 학교 핀을 직접 선택하지 않았으므로 미니바를 자동 노출하지 않음
-                    window.__isSchoolPinSelectedByUser = false;
-                } else {
-                    if (typeof window.selectSchoolById === 'function') {
-                        window.selectSchoolById(targetId);
-                    } else if (typeof orchestrator !== 'undefined' && typeof orchestrator.selectSchool === 'function') {
-                        const summary = orchestrator.selectSchool(targetSchool);
-                        if (typeof showSchoolDetails === 'function') {
-                            showSchoolDetails(summary, targetSchool);
-                        }
-                        if (typeof highlightSelectedPin === 'function') {
-                            highlightSelectedPin(targetId);
-                        }
+                if (typeof window.selectSchoolById === 'function') {
+                    window.selectSchoolById(targetId);
+                } else if (typeof orchestrator !== 'undefined' && typeof orchestrator.selectSchool === 'function') {
+                    window.__isSchoolPinSelectedByUser = true;
+                    const summary = orchestrator.selectSchool(targetSchool);
+                    if (typeof showSchoolDetails === 'function') {
+                        showSchoolDetails(summary, targetSchool);
+                    }
+                    if (typeof highlightSelectedPin === 'function') {
+                        highlightSelectedPin(targetId);
                     }
                 }
             }
@@ -4823,8 +4829,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                             // 핀 터치 직후 지도 클릭 이벤트로 잘못 전파된 경우 방어
                             const now = Date.now();
-                            if ((window.__justSelectedSchoolPinTimestamp && (now - window.__justSelectedSchoolPinTimestamp < 400)) ||
-                                (window.__justSelectedItemPinTimestamp && (now - window.__justSelectedItemPinTimestamp < 400))) {
+                            if ((window.__justSelectedSchoolPinTimestamp && (now - window.__justSelectedSchoolPinTimestamp < 600)) ||
+                                (window.__justSelectedItemPinTimestamp && (now - window.__justSelectedItemPinTimestamp < 600))) {
                                 return;
                             }
 
@@ -5889,13 +5895,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 kakao.maps.event.addListener(marker, 'click', () => {
                     window.__justSelectedSchoolPinTimestamp = Date.now();
                     window.__isSchoolPinSelectedByUser = true;
-                    window.selectedTargetSchool = school;
-            window.__isSchoolPinSelectedByUser = true;
-            const summary = orchestrator.selectSchool(school);
-                    showSchoolDetails(summary, school);
-                    const sidebar = document.querySelector('.sidebar-section');
-                    if (sidebar && sidebar.style.display === 'none') {
-                        if (typeof toggleSidebar === 'function') toggleSidebar();
+                    if (typeof window.closeActiveAcademyClusterPopup === 'function') {
+                        window.closeActiveAcademyClusterPopup();
+                    }
+                    if (typeof window.closeActiveHousingClusterPopup === 'function') {
+                        window.closeActiveHousingClusterPopup();
+                    }
+                    if (typeof window.selectSchoolById === 'function') {
+                        window.selectSchoolById(school.school_id);
+                    } else {
+                        window.selectedTargetSchool = school;
+                        window.__isSchoolPinSelectedByUser = true;
+                        const summary = orchestrator.selectSchool(school);
+                        showSchoolDetails(summary, school);
                     }
                 });
                 return marker;
@@ -6512,6 +6524,26 @@ document.addEventListener('DOMContentLoaded', () => {
             ? (orchestrator.state.selectedSchool.school_id || orchestrator.state.selectedSchool.id)
             : (window.selectedTargetSchool ? (window.selectedTargetSchool.school_id || window.selectedTargetSchool.id) : null);
         highlightSelectedPin(selectedId);
+
+        if (selectedId) {
+            const selSchool = (orchestrator && orchestrator.state && orchestrator.state.selectedSchool) || window.selectedTargetSchool;
+            if (selSchool) {
+                // 선택된 학교가 있는데 지도에 반경 영역(원)이 없으면 즉시 동기화
+                if (!window.academyRadiusCircle && typeof window.updateAcademyMapMarkers === 'function') {
+                    window.updateAcademyMapMarkers(window.allFetchedAcademies || []);
+                }
+                if (typeof window.updateRealEstateMapMarkers === 'function') {
+                    window.updateRealEstateMapMarkers();
+                }
+                if (window.innerWidth <= 1024 && typeof window.showMobileSchoolPeekCard === 'function') {
+                    const peekCard = document.getElementById('mobileSchoolPeekCard');
+                    if (!peekCard || peekCard.style.display === 'none') {
+                        window.__isSchoolPinSelectedByUser = true;
+                        window.showMobileSchoolPeekCard(selSchool);
+                    }
+                }
+            }
+        }
     }
 
 
@@ -10423,12 +10455,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return true;
             };
 
-            const schoolCardEl = document.getElementById('selectedSchoolCard');
-            const curSchool = window.currentSelectedSchool || (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool) || null;
+            const schoolCardEl = document.getElementById('selectedSchoolCard') || document.getElementById('schoolCard');
+            const curSchool = window.currentSelectedSchool || (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool) || window.selectedTargetSchool || null;
+            const isMobile = window.innerWidth <= 1024;
             const isSchoolActive = Boolean(
                 window.__isSchoolPinSelectedByUser &&
                 curSchool &&
-                schoolCardEl && schoolCardEl.style.display !== 'none'
+                (isMobile ? true : (schoolCardEl && schoolCardEl.style.display !== 'none'))
             );
 
             // 현재 선택된 학교가 이미 활성화되어 있고, 목표 학교급 필터와도 일치하면 기존 선택 유지
@@ -11138,11 +11171,15 @@ document.addEventListener('DOMContentLoaded', () => {
             // 선택된 학교가 있는 경우 해당 학교 위치를 중심으로 학원 노출 반경 범위 원(Circle) 표시
             const schoolCardEl = document.getElementById('schoolCard');
             const sidebarEl = document.querySelector('.sidebar-section');
+            const isMobile = window.innerWidth <= 1024;
+            const hasSelectedSchool = Boolean(
+                window.currentSelectedSchool ||
+                (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool) ||
+                window.selectedTargetSchool
+            );
             const isSchoolActive = Boolean(
-                window.__isSchoolPinSelectedByUser &&
-                (window.currentSelectedSchool || (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool)) &&
-                schoolCardEl && schoolCardEl.style.display !== 'none' &&
-                (!sidebarEl || sidebarEl.style.display !== 'none')
+                hasSelectedSchool &&
+                (isMobile ? true : (schoolCardEl && schoolCardEl.style.display !== 'none' && (!sidebarEl || sidebarEl.style.display !== 'none')))
             );
 
             // 🌟 학교가 선택되어 있지 않거나 학교 상세가 닫혀있으면 미래탐구 등 파트너 학원을 포함한 모든 학원 핀 및 반경 영역을 일체 표시하지 않고 즉시 종료
@@ -11155,6 +11192,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 || (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool)
                 || window.selectedTargetSchool
                 || null;
+
+            // 모바일 환경에서 학교가 선택되어 활성화된 경우 미니 바텀 카드 동기화
+            if (isMobile && schoolObj && typeof window.showMobileSchoolPeekCard === 'function') {
+                const peekCard = document.getElementById('mobileSchoolPeekCard');
+                if (!peekCard || peekCard.style.display === 'none') {
+                    window.__isSchoolPinSelectedByUser = true;
+                    window.showMobileSchoolPeekCard(schoolObj);
+                }
+            }
 
             let sLat = schoolObj && (schoolObj.lat || schoolObj.y || schoolObj.latitude) ? parseFloat(schoolObj.lat || schoolObj.y || schoolObj.latitude) : null;
             let sLng = schoolObj && (schoolObj.lng || schoolObj.x || schoolObj.longitude) ? parseFloat(schoolObj.lng || schoolObj.x || schoolObj.longitude) : null;
@@ -11183,7 +11229,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const inputAcademies = Array.isArray(academiesList) ? academiesList : (Array.isArray(window.allFetchedAcademies) ? window.allFetchedAcademies : []);
             window.activeAcademyPositions = [];
 
-            // 1. 선택된 학교 및 반경 필터링 조건에 부합하는 학원 + 공식 승인 파트너 학원 추출
+            // 1. 선택된 학교 및 반경 필터링 조건에 부합하는 학원 추출 (파트너 학원도 일반 학원/주택과 동일한 반경 노출 정책 적용)
             const validAcademies = [];
             const addedIds = new Set();
 
@@ -11192,24 +11238,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 const lat = parseFloat(place.y);
                 if (isNaN(lng) || isNaN(lat)) return;
 
-                const isPartnerItem = Boolean(place._isPartner || place._partnerProfile || place._businessId || (typeof window.findMatchedPartnerAcademy === 'function' && window.findMatchedPartnerAcademy(place)));
+                if (!sLat || !sLng || isNaN(sLat) || isNaN(sLng)) return;
+                const distFromSchool = place._computedDistance || calculateAcademyDistance(sLat, sLng, lat, lng, place.distance);
+                if (distFromSchool > targetRadiusMeters) return;
 
-                if (!isPartnerItem) {
-                    if (!sLat || !sLng || isNaN(sLat) || isNaN(sLng)) return;
-                    const distFromSchool = place._computedDistance || calculateAcademyDistance(sLat, sLng, lat, lng, place.distance);
-                    if (distFromSchool > targetRadiusMeters) return;
-                }
                 const placeId = place.id || `${lat}_${lng}`;
                 if (!addedIds.has(placeId)) {
                     addedIds.add(placeId);
+                    place._computedDistance = distFromSchool;
                     validAcademies.push(place);
                 }
             });
 
-            // 2. 등록·승인된 공식 파트너 학원은 학교 선택 여부 및 반경과 관계없이 지도상 상시 노출 보장
-            if (Array.isArray(window.partnerAcademiesList) && window.partnerAcademiesList.length > 0) {
+            // 2. 등록·승인된 공식 파트너 학원 중 현재 선택된 학교의 반경 내에 위치한 학원 추출
+            if (Array.isArray(window.partnerAcademiesList) && window.partnerAcademiesList.length > 0 && sLat && sLng) {
                 window.partnerAcademiesList.forEach(part => {
                     if (part.status && part.status !== 'approved') return;
+                    const prof = part.profile || {};
+                    const bLat = parseFloat(prof.lat || part.lat);
+                    const bLng = parseFloat(prof.lng || part.lng);
+                    if (isNaN(bLat) || isNaN(bLng)) return;
+
+                    const distFromSchool = calculateAcademyDistance(sLat, sLng, bLat, bLng);
+                    if (distFromSchool > targetRadiusMeters) return; // 🌟 다른 학원/주택과 동일하게 반경 밖이면 제외
+
                     const pPlace = (typeof window.createPlaceFromPartnerAcademy === 'function')
                         ? window.createPlaceFromPartnerAcademy(part)
                         : null;
@@ -11217,6 +11269,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const pid = pPlace.id || `partner_${part.businessId}`;
                         if (!addedIds.has(pid)) {
                             addedIds.add(pid);
+                            pPlace._computedDistance = distFromSchool;
                             validAcademies.push(pPlace);
                         }
                     }
@@ -11719,11 +11772,15 @@ async function updateRealEstateMapMarkers(radius = 1000) {
             // 학교핀 선택이 해제된 경우 주택핀도 학원핀처럼 지도에 표시하지 않고 제거 후 리턴
             const schoolCardEl = document.getElementById('schoolCard');
             const sidebarEl = document.querySelector('.sidebar-section');
+            const isMobile = window.innerWidth <= 1024;
+            const hasSelectedSchool = Boolean(
+                window.currentSelectedSchool ||
+                (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool) ||
+                window.selectedTargetSchool
+            );
             const isSchoolActive = Boolean(
-                window.__isSchoolPinSelectedByUser &&
-                (window.currentSelectedSchool || (typeof orchestrator !== 'undefined' && orchestrator && orchestrator.state && orchestrator.state.selectedSchool)) &&
-                schoolCardEl && schoolCardEl.style.display !== 'none' &&
-                (!sidebarEl || sidebarEl.style.display !== 'none')
+                hasSelectedSchool &&
+                (isMobile ? true : (schoolCardEl && schoolCardEl.style.display !== 'none' && (!sidebarEl || sidebarEl.style.display !== 'none')))
             );
             const activeSchool = isSchoolActive ? (
                 window.currentSelectedSchool
@@ -21738,6 +21795,10 @@ window.onMobileNavClick = function (menu, btnEl) {
     }
 
     if (menu === 'map') {
+        // 로그인 상태이고 자녀 학교가 등록되어 있으면 자녀 학교 위치 및 영역/핀 자동 동기화
+        if (typeof window.centerMapOnChildSchool === 'function') {
+            try { window.centerMapOnChildSchool(false); } catch (e) { }
+        }
         // 상단 토글 버튼 상태도 맞춰줌
         const btnToggle = document.getElementById('btnToggleSidebarTop');
         if (btnToggle) {
@@ -28802,7 +28863,7 @@ const initMobileAndZoneModules = () => {
                 }
                 // 로그인 성공 시 환영 alert 모달 없이 즉시 UI 갱신 (알림 아이콘 등 즉각 노출)
                 window.updateAuthUI();
-                await loadChildProfilesFromSupabase();
+                await loadChildProfilesFromSupabase({ centerMap: true });
                 window.updateAuthUI();
                 if (typeof window.checkAndResumePendingDiagnosis === 'function' && window.checkAndResumePendingDiagnosis()) {
                     return;
@@ -28961,7 +29022,7 @@ const initMobileAndZoneModules = () => {
                 // 로그인 성공 시 환영 alert 모달 없이 즉시 모달 닫고 UI 즉각 갱신
                 window.closeAuthModal();
                 window.updateAuthUI();
-                await loadChildProfilesFromSupabase();
+                await loadChildProfilesFromSupabase({ centerMap: true });
                 window.updateAuthUI();
                 if (typeof window.checkAndResumePendingDiagnosis === 'function' && window.checkAndResumePendingDiagnosis()) {
                     return;
@@ -29069,7 +29130,7 @@ const initMobileAndZoneModules = () => {
                 // 로그인 성공 시 환영 alert 모달 없이 즉시 모달 닫고 UI 즉각 갱신
                 window.closeAuthModal();
                 window.updateAuthUI();
-                await loadChildProfilesFromSupabase();
+                await loadChildProfilesFromSupabase({ centerMap: true });
                 window.updateAuthUI();
                 if (typeof window.checkAndResumePendingDiagnosis === 'function' && window.checkAndResumePendingDiagnosis()) {
                     return;
