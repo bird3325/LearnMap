@@ -23581,17 +23581,23 @@ const initMobileAndZoneModules = () => {
             const regionLabel = selectedDong !== 'all' ? selectedDong : (selectedGugun !== 'all' ? selectedGugun : (selectedSido !== 'all' ? selectedSido : '전국'));
             if (countBadge) countBadge.textContent = `${processedList.length}개 학교`;
 
+            const curSortDir = sortState[currentTopic]?.dir || 'desc';
+            const isReverseOrder = (currentTopic === 'violence') ? (curSortDir === 'desc') : (curSortDir === 'asc');
+            const sortNoticeTag = isReverseOrder
+                ? ` <span style="font-size:11px; color:#e11d48; font-weight:700; background:#ffe4e6; padding:1px 6px; border-radius:4px; margin-left:4px;">▲ 낮은순 (역순)</span>`
+                : ``;
+
             if (summaryText) {
                 if (currentTopic === 'violence') {
-                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 학교폭력: 100명당 <strong>${avgViolencePer100}건</strong>`;
+                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 학교폭력: 100명당 <strong>${avgViolencePer100}건</strong>${sortNoticeTag}`;
                 } else if (currentTopic === 'composite') {
-                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 종합점수: <strong>${avgComposite}점</strong>`;
+                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 종합점수: <strong>${avgComposite}점</strong>${sortNoticeTag}`;
                 } else if (currentTopic === 'academic') {
-                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 국영수 점수: <strong>${avgSubject}점</strong>`;
+                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 국영수 점수: <strong>${avgSubject}점</strong>${sortNoticeTag}`;
                 } else if (currentTopic === 'extracurricular') {
-                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 창제활동비: 학생 1인당 <strong>${avgExtraBudget}만원</strong>`;
+                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 창제활동비: 학생 1인당 <strong>${avgExtraBudget}만원</strong>${sortNoticeTag}`;
                 } else if (currentTopic === 'transfer') {
-                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 전입 순증감: <strong>${avgNetTransfer > 0 ? '+' : ''}${avgNetTransfer}명</strong>`;
+                    summaryText.innerHTML = `📍 <strong>${regionLabel}</strong> 평균 전입 순증감: <strong>${avgNetTransfer > 0 ? '+' : ''}${avgNetTransfer}명</strong>${sortNoticeTag}`;
                 }
             }
 
@@ -23850,26 +23856,29 @@ const initMobileAndZoneModules = () => {
         // 6. 이벤트 바인딩
         window.openTopicStatsModal = function () {
             if (modal) {
-                // 🌟 [수정] 순위 모달은 메인 필터(schoolTypeFilter)의 학교급을 100% 그대로 따름
+                // 🌟 [수정] 순위 모달은 메인 필터(schoolTypeFilter)의 학교급을 100% 최우선으로 그대로 따름
                 const mainSchoolTypeEl = document.getElementById('schoolTypeFilter');
                 const orchestratorType = (typeof orchestrator !== 'undefined' && orchestrator?.state?.filters?.schoolType);
-                let mainVal = (mainSchoolTypeEl && mainSchoolTypeEl.value) || orchestratorType || 'middle';
+                const detectedType = (mainSchoolTypeEl && mainSchoolTypeEl.value) ? mainSchoolTypeEl.value : (orchestratorType || 'middle');
 
-                if (schoolTypeSelect) {
-                    if (mainVal === 'high' || mainVal === '고등학교' || String(mainVal).includes('고등')) {
-                        schoolTypeSelect.value = '고등학교';
-                    } else if (mainVal === 'middle' || mainVal === '중학교' || String(mainVal).includes('중학')) {
-                        schoolTypeSelect.value = '중학교';
-                    } else if (mainVal === 'elementary' || mainVal === '초등학교' || String(mainVal).includes('초등')) {
-                        schoolTypeSelect.value = '초등학교';
-                    } else if (mainVal === 'all') {
-                        schoolTypeSelect.value = 'all';
-                    }
+                let targetSchoolType = '중학교';
+                if (detectedType === 'high' || detectedType === '고등학교' || String(detectedType).includes('고등')) {
+                    targetSchoolType = '고등학교';
+                } else if (detectedType === 'middle' || detectedType === '중학교' || String(detectedType).includes('중학')) {
+                    targetSchoolType = '중학교';
+                } else if (detectedType === 'elementary' || detectedType === '초등학교' || String(detectedType).includes('초등')) {
+                    targetSchoolType = '초등학교';
+                } else if (detectedType === 'all') {
+                    targetSchoolType = 'all';
                 }
 
-                // 메인 지역 필터 동기화
+                if (schoolTypeSelect) {
+                    schoolTypeSelect.value = targetSchoolType;
+                }
+
+                // 메인 지역 필터 동기화 및 하위 구/동 초기화
                 const mainRegionEl = document.getElementById('regionFilter');
-                if (mainRegionEl && sidoSelect && mainRegionEl.value && mainRegionEl.value !== 'all') {
+                if (mainRegionEl && sidoSelect && mainRegionEl.value) {
                     const exists = Array.from(sidoSelect.options).some(opt => opt.value === mainRegionEl.value);
                     if (exists) {
                         sidoSelect.value = mainRegionEl.value;
@@ -24217,7 +24226,7 @@ const initMobileAndZoneModules = () => {
                     if (topic === 'violence') {
                         arrowIcon = state.dir === 'asc' ? ' ▼ 적은순 (안전)' : ' ▲ 많은순 (역순)';
                     } else {
-                        arrowIcon = state.dir === 'desc' ? ' ▼ 높은순' : ' ▲ 낮은순 (역순)';
+                        arrowIcon = state.dir === 'desc' ? ' ▼ 높은순 (1위부터)' : ' ▲ 낮은순 (역순)';
                     }
                 }
 
