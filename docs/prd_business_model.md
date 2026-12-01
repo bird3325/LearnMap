@@ -1740,3 +1740,11 @@
   3. **학원 상세 '혜택 계산기' NEIS 매칭 및 과정별 선택 계산 강화**:
      - 시/군/구 + 동 주소 일치 및 수강료 보유 행 우선 매칭으로 동명 학원 오매칭 방지.
      - 공시된 NEIS 교습과정 항목을 클릭하면 해당 과정 수강료가 기본 수강료 및 실부담금 계산기에 즉시 반영되며, 주변 평균 비교 기준 및 미등록 학원 폴백도 하드코딩(`320,000원`) 대신 실제 관할 지역 NEIS 평균 수강료로 동적 연동.
+
+
+### 블로그 발행·수정·삭제 시 sitemap.xml 자동 갱신 및 공개 글 전수 반영 정책 (2026.12.01)
+- **배경**: 정적 `sitemap.xml`이 2026-11-26 기준 블로그 6편(총 90개 URL)에 멈춰 있어 신규 발행 글이 검색엔진(Google 등)에 색인되지 않던 문제 해결.
+- **반영 정책 (`server.js`, `public/sitemap.xml`, `sitemap.xml`)**:
+  1. **이벤트 기반 자동 갱신 (`regenerateSitemapXml`)**: 크롤러 요청마다 새로 생성하지 않고, 오직 블로그 글 발행(`POST /api/admin/blog/posts`), 수정·공개 전환(`PUT /api/admin/blog/posts/:id`), 삭제(`DELETE /api/admin/blog/posts/:id`) 시점에만 `sitemap.xml`을 자동 재생성.
+  2. **로컬 정적 파일 + Vercel 영구 에셋 이중 동기화**: 갱신 시 `public/sitemap.xml` 및 루트 `sitemap.xml`과 Supabase 정적 에셋(`asset_sitemap_xml`, `category='__asset__'`, `is_published=false`)에 완성본 XML을 저장하여, 로컬과 Vercel 읽기 전용 서버리스 환경 모두에서 발행 직후 수동 갱신 없이 최신 정적 `sitemap.xml`을 서빙(`ETag` + `must-revalidate`).
+  3. **전수 반영 및 `lastmod` 정확화**: 기존 메인 5개 + 정적 랭킹 79개 URL(`https://leamap.kr`)은 그대로 유지하고, 현재 공개 블로그 글 63편 전부를 각 글의 실제 발행/수정 날짜(KST `YYYY-MM-DD`)와 함께 반영(총 147개 `<loc>`). `robots.txt` 및 기존 블로그 발행 흐름은 변경하지 않음.

@@ -126,18 +126,314 @@ app.get('/robots.txt', (req, res) => {
     res.send(ROBOTS_TXT_CONTENT);
 });
 
-app.get('/sitemap.xml', (req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
-    res.type('application/xml; charset=utf-8');
-    const sitemapPath = path.join(__dirname, 'public', 'sitemap.xml');
-    if (fs.existsSync(sitemapPath)) {
-        return res.sendFile(sitemapPath);
+// --- sitemap.xml 정적 서빙 및 블로그 발행·수정·삭제 시점 자동 갱신 ---
+const SITEMAP_ASSET_ID = 'asset_sitemap_xml';
+const SITEMAP_ORIGIN = 'https://leamap.kr';
+let cachedSitemapXml = '';
+let cachedSitemapFetchedAt = 0;
+const SITEMAP_MEM_TTL_MS = 10 * 1000;
+
+function formatSitemapDateKst(dateInput) {
+    try {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        if (isNaN(d.getTime())) throw new Error('Invalid date');
+        const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+        return kst.toISOString().slice(0, 10);
+    } catch (e) {
+        const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        return nowKst.toISOString().slice(0, 10);
+    }
+}
+
+function escapeSitemapXml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+function computeSimpleEtag(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return `"sm-${text.length}-${(hash >>> 0).toString(16)}"`;
+}
+
+function loadStaticBaseUrlBlocks() {
+    const candidates = [
+        path.join(__dirname, 'public', 'sitemap.xml'),
+        path.join(__dirname, 'sitemap.xml')
+    ];
+    let rawXml = '';
+    for (const p of candidates) {
+        if (fs.existsSync(p)) {
+            try {
+                rawXml = fs.readFileSync(p, 'utf8');
+                if (rawXml && rawXml.includes('<url>')) break;
+            } catch (e) {}
+        }
+    }
+
+    const mainBlocks = [];
+    const rankBlocks = [];
+    const seenLocs = new Set();
+
+    if (rawXml) {
+        const urlRegex = /<url>[\s\S]*?<\/url>/g;
+        let match;
+        while ((match = urlRegex.exec(rawXml)) !== null) {
+            const block = match[0];
+            const locMatch = block.match(/<loc>([\s\S]*?)<\/loc>/);
+            if (!locMatch) continue;
+            const loc = locMatch[1].trim();
+            if (!loc || seenLocs.has(loc)) continue;
+            if (loc.includes('/blog.html?id=')) continue; // 블로그 글은 DB 공개 글 기준으로 최신 갱신
+            seenLocs.add(loc);
+            if (loc.includes('/rank/')) {
+                rankBlocks.push(block);
+            } else {
+                mainBlocks.push(block);
+            }
+        }
+    }
+
+    // 만약 정적 파일이 없는 예외 상황일 때 최소 메인 5개 보장
+    if (mainBlocks.length === 0) {
+        const fallbackDate = '2026-11-26';
+        [
+            { loc: `${SITEMAP_ORIGIN}/`, freq: 'daily', pri: '1.0' },
+            { loc: `${SITEMAP_ORIGIN}/index.html`, freq: 'daily', pri: '0.9' },
+            { loc: `${SITEMAP_ORIGIN}/blog.html`, freq: 'daily', pri: '0.9' },
+            { loc: `${SITEMAP_ORIGIN}/business.html`, freq: 'weekly', pri: '0.8' },
+            { loc: `${SITEMAP_ORIGIN}/partner-auth.html`, freq: 'monthly', pri: '0.7' }
+        ].forEach(it => {
+            mainBlocks.push(
+`  <url>
+    <loc>${it.loc}</loc>
+    <lastmod>${fallbackDate}</lastmod>
+    <changefreq>${it.freq}</changefreq>
+    <priority>${it.pri}</priority>
+  </url>`
+            );
+        });
+    }
+
+    return { mainBlocks, rankBlocks };
+}
+
+async function fetchAllPublishedBlogPostsForSitemap() {
+    try {
+        const url = `${SUPABASE_URL}/rest/v1/blog_posts?select=id,slug,is_published,created_at,updated_at,category&category=neq.__asset__&is_published=eq.true&order=created_at.desc&limit=1000`;
+        const response = await fetch(url, {
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`
+            },
+            signal: AbortSignal.timeout(8000)
+        });
+        if (response.ok) {
+            const rows = await response.json();
+            if (Array.isArray(rows)) {
+                return rows.filter(r => r && r.id && !String(r.id).startsWith('asset_') && r.category !== '__asset__' && r.is_published !== false);
+            }
+        }
+    } catch (e) {
+        console.warn('[Sitemap] Supabase 공개 블로그 조회 실패, 로컬 파일 폴백:', e.message);
+    }
+    const localPosts = readJsonFileSafe(BLOG_POSTS_PATH, []);
+    return Array.isArray(localPosts)
+        ? localPosts.filter(p => p && p.id && !String(p.id).startsWith('asset_') && p.category !== '__asset__' && p.isPublished !== false && p.is_published !== false)
+        : [];
+}
+
+async function regenerateSitemapXml() {
+    try {
+        const { mainBlocks, rankBlocks } = loadStaticBaseUrlBlocks();
+        const publishedPosts = await fetchAllPublishedBlogPostsForSitemap();
+
+        const seenPostIds = new Set();
+        const blogBlocks = [];
+        let latestBlogDate = '';
+
+        publishedPosts.forEach(post => {
+            const pid = String(post.id || '').trim();
+            if (!pid || seenPostIds.has(pid)) return;
+            seenPostIds.add(pid);
+
+            const lastmod = formatSitemapDateKst(post.updated_at || post.updatedAt || post.created_at || post.createdAt);
+            if (!latestBlogDate || lastmod > latestBlogDate) {
+                latestBlogDate = lastmod;
+            }
+            const loc = `${SITEMAP_ORIGIN}/blog.html?id=${encodeURIComponent(pid)}`;
+            blogBlocks.push(
+`  <url>
+    <loc>${escapeSitemapXml(loc)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`
+            );
+        });
+
+        // /blog.html 목록 페이지의 lastmod를 최신 공개 글 날짜로 동기화 (기존 URL/구조는 유지)
+        const normalizedMainBlocks = mainBlocks.map(block => {
+            const trimmed = block.trim();
+            const indented = trimmed.split('\n').map(line => '  ' + line.trim()).join('\n')
+                .replace(/^  (<loc>|<lastmod>|<changefreq>|<priority>)/gm, '    $1');
+            if (latestBlogDate && indented.includes(`<loc>${SITEMAP_ORIGIN}/blog.html</loc>`)) {
+                return indented.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${latestBlogDate}</lastmod>`);
+            }
+            return indented;
+        });
+
+        const normalizedRankBlocks = rankBlocks.map(block => {
+            const trimmed = block.trim();
+            return trimmed.split('\n').map(line => '  ' + line.trim()).join('\n')
+                .replace(/^  (<loc>|<lastmod>|<changefreq>|<priority>)/gm, '    $1');
+        });
+
+        const xmlLines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            `  <!-- 메인 필수 서비스 페이지 (${normalizedMainBlocks.length}개) -->`,
+            ...normalizedMainBlocks,
+            '',
+            `  <!-- 교육 칼럼 및 리서치 블로그 게시글 (${blogBlocks.length}개) -->`,
+            ...blogBlocks,
+            '',
+            `  <!-- 서울 학교 순위 정적 랭킹 페이지 (${normalizedRankBlocks.length}개) -->`,
+            ...normalizedRankBlocks,
+            '</urlset>',
+            ''
+        ];
+        const finalXml = xmlLines.join('\n');
+
+        // 1) 로컬 정적 파일 갱신 (public/sitemap.xml 및 루트 sitemap.xml)
+        const targets = [
+            path.join(__dirname, 'public', 'sitemap.xml'),
+            path.join(__dirname, 'sitemap.xml')
+        ];
+        for (const targetPath of targets) {
+            try {
+                const dir = path.dirname(targetPath);
+                if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+                fs.writeFileSync(targetPath, finalXml, 'utf8');
+            } catch (fsErr) {
+                // Vercel 서버리스(읽기 전용 FS)에서는 파일 쓰기 실패를 안전하게 무시
+            }
+        }
+
+        // 2) 인메모리 정적 XML 캐시 즉시 갱신
+        cachedSitemapXml = finalXml;
+        cachedSitemapFetchedAt = Date.now();
+
+        // 3) Supabase 영구 정적 에셋 저장 (Vercel 배포 환경에서 새 글 발행 시 즉시 공유)
+        try {
+            const saveRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts`, {
+                method: 'POST',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'resolution=merge-duplicates'
+                },
+                body: JSON.stringify({
+                    id: SITEMAP_ASSET_ID,
+                    slug: SITEMAP_ASSET_ID,
+                    title: 'sitemap.xml',
+                    category: '__asset__',
+                    summary: `generated_sitemap_xml (${normalizedMainBlocks.length + blogBlocks.length + normalizedRankBlocks.length} urls)`,
+                    content: finalXml,
+                    is_published: false,
+                    updated_at: new Date().toISOString()
+                })
+            });
+            if (!saveRes.ok) {
+                console.warn('[Sitemap] Supabase 에셋 저장 응답 오류:', saveRes.status);
+            }
+        } catch (dbErr) {
+            console.warn('[Sitemap] Supabase 에셋 저장 실패:', dbErr.message);
+        }
+
+        console.log(`[Sitemap] 자동 갱신 완료 (총 ${normalizedMainBlocks.length + blogBlocks.length + normalizedRankBlocks.length}개 URL: 메인 ${normalizedMainBlocks.length} + 블로그 ${blogBlocks.length} + 랭킹 ${normalizedRankBlocks.length})`);
+        return { success: true, totalUrls: normalizedMainBlocks.length + blogBlocks.length + normalizedRankBlocks.length, blogCount: blogBlocks.length };
+    } catch (err) {
+        console.error('[Sitemap] 자동 갱신 오류:', err);
+        return { success: false, error: err.message };
+    }
+}
+
+async function loadSavedSitemapXmlForServing() {
+    // 로컬 환경에서는 발행 시 갱신된 정적 파일을 그대로 서빙 (크롤러 요청 시 재생성 안 함)
+    if (!process.env.VERCEL) {
+        const publicPath = path.join(__dirname, 'public', 'sitemap.xml');
+        if (fs.existsSync(publicPath)) {
+            return fs.readFileSync(publicPath, 'utf8');
+        }
+        const rootPath = path.join(__dirname, 'sitemap.xml');
+        if (fs.existsSync(rootPath)) {
+            return fs.readFileSync(rootPath, 'utf8');
+        }
+    }
+
+    // Vercel 서버리스 환경: 발행 시점에 생성·저장해 둔 완제품 정적 XML(asset_sitemap_xml) 1건을 그대로 서빙
+    if (cachedSitemapXml && (Date.now() - cachedSitemapFetchedAt < SITEMAP_MEM_TTL_MS)) {
+        return cachedSitemapXml;
+    }
+
+    try {
+        const assetRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${SITEMAP_ASSET_ID}&select=content`, {
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`
+            },
+            signal: AbortSignal.timeout(5000)
+        });
+        if (assetRes.ok) {
+            const rows = await assetRes.json();
+            if (Array.isArray(rows) && rows[0] && typeof rows[0].content === 'string' && rows[0].content.includes('<urlset')) {
+                cachedSitemapXml = rows[0].content;
+                cachedSitemapFetchedAt = Date.now();
+                return cachedSitemapXml;
+            }
+        }
+    } catch (e) {
+        console.warn('[Sitemap] 저장된 정적 XML 조회 실패, 번들 파일 폴백:', e.message);
+    }
+
+    const publicPath = path.join(__dirname, 'public', 'sitemap.xml');
+    if (fs.existsSync(publicPath)) {
+        return fs.readFileSync(publicPath, 'utf8');
     }
     const rootPath = path.join(__dirname, 'sitemap.xml');
     if (fs.existsSync(rootPath)) {
-        return res.sendFile(rootPath);
+        return fs.readFileSync(rootPath, 'utf8');
     }
-    return res.status(404).send('sitemap.xml not found');
+    return '';
+}
+
+app.get('/sitemap.xml', async (req, res) => {
+    try {
+        const xml = await loadSavedSitemapXmlForServing();
+        if (!xml) {
+            return res.status(404).send('sitemap.xml not found');
+        }
+        const etag = computeSimpleEtag(xml);
+        res.setHeader('ETag', etag);
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        if (req.headers['if-none-match'] === etag) {
+            return res.status(304).end();
+        }
+        res.type('application/xml; charset=utf-8');
+        return res.send(xml);
+    } catch (err) {
+        console.error('[Sitemap Serve Error]:', err);
+        return res.status(500).send('sitemap.xml error');
+    }
 });
 
 
@@ -11348,6 +11644,9 @@ app.post('/api/admin/blog/posts', async (req, res) => {
         posts.unshift(dbInserted || newPost);
         writeJsonFileSafe(BLOG_POSTS_PATH, posts);
 
+        // 3) sitemap.xml 자동 갱신 (발행 시점 반영)
+        await regenerateSitemapXml();
+
         res.json({ success: true, post: dbInserted || newPost, dbSynced: !!dbInserted });
     } catch (err) {
         console.error('[Blog API Error] POST /api/admin/blog/posts:', err);
@@ -11385,6 +11684,9 @@ app.put('/api/admin/blog/posts/:id', async (req, res) => {
             writeJsonFileSafe(BLOG_POSTS_PATH, posts);
         }
 
+        // 3) sitemap.xml 자동 갱신 (수정 및 공개/비공개 전환 반영)
+        await regenerateSitemapXml();
+
         res.json({ success: true, post: dbUpdated || (idx !== -1 ? posts[idx] : null), dbSynced: !!dbUpdated });
     } catch (err) {
         console.error('[Blog API Error] PUT /api/admin/blog/posts/:id:', err);
@@ -11404,6 +11706,9 @@ app.delete('/api/admin/blog/posts/:id', async (req, res) => {
         let posts = readJsonFileSafe(BLOG_POSTS_PATH, []);
         posts = posts.filter(p => p.id !== id);
         writeJsonFileSafe(BLOG_POSTS_PATH, posts);
+
+        // 3) sitemap.xml 자동 갱신 (삭제 글 제거 반영)
+        await regenerateSitemapXml();
 
         res.json({ success: true, message: '게시글이 삭제되었습니다.', dbSynced: dbDeleted });
     } catch (err) {
