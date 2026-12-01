@@ -7132,6 +7132,9 @@ async function saveBusinessToDB(biz) {
         }
     } catch (e) {
         console.error('[Supabase partner_businesses error]:', e);
+    } finally {
+        cachedBizList = null;
+        lastBizFetchTime = 0;
     }
 }
 
@@ -7170,6 +7173,9 @@ async function saveSubscriptionToDB(sub) {
         }
     } catch (e) {
         console.error('[Supabase partner_subscriptions error]:', e);
+    } finally {
+        cachedSubData = null;
+        lastSubFetchTime = 0;
     }
 }
 
@@ -7187,6 +7193,9 @@ async function cancelSubscriptionInDB(subId) {
         });
     } catch (e) {
         console.error('[Supabase partner_subscriptions cancel error]:', e);
+    } finally {
+        cachedSubData = null;
+        lastSubFetchTime = 0;
     }
 }
 
@@ -7354,10 +7363,33 @@ app.get('/api/business/session', requireBusinessOrAdminAuth, async (req, res) =>
             }
         }
 
-        const subData = await syncSubscriptionsFromDB();
-        const subscription = biz 
+        const subData = await syncSubscriptionsFromDB(true);
+        let subscription = biz 
             ? subData.subscriptions.find(s => s.businessId === biz.id && s.status === 'active') || null
             : null;
+
+        // 구독 레코드가 없더라도 사업자 프로필(membershipPlan)에 유료 플랜이 지정된 경우 동기화 폴백
+        if (biz && !subscription) {
+            const prof = biz.type === 'real_estate' ? biz.realEstateProfile : biz.academyProfile;
+            const pKey = (prof && prof.membershipPlan || '').toLowerCase();
+            if (pKey && pKey !== 'free') {
+                const isRe = biz.type === 'real_estate';
+                const prodIdMap = isRe
+                    ? { basic: 'prod_re_basic', pro: 'prod_re_pro', premium: 'prod_re_premium', team: 'prod_re_team' }
+                    : { basic: 'prod_academy_basic', pro: 'prod_academy_pro', premium: 'prod_academy_premium', team: 'prod_academy_team' };
+                const priceMap = { basic: 29000, pro: 59000, premium: 99000, team: 199000 };
+                subscription = {
+                    id: `sub_prof_${biz.id}`,
+                    businessId: biz.id,
+                    productId: prodIdMap[pKey] || (isRe ? 'prod_re_pro' : 'prod_academy_pro'),
+                    productName: prof.membershipPlanName || (isRe ? `부동산 ${pKey.toUpperCase()}` : `학원 ${pKey.toUpperCase()}`),
+                    amount: priceMap[pKey] || 59000,
+                    status: 'active',
+                    startDate: biz.updatedAt || biz.createdAt || new Date().toISOString(),
+                    endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+                };
+            }
+        }
 
         // 다른 사업자 정보 유출 방지: 해당 사용자 소유의 사업자 목록만 내려줌
         const allBusinesses = userBusinesses.length > 0
@@ -9573,21 +9605,21 @@ app.post('/api/admin/subscription/change', async (req, res) => {
             return res.status(400).json({ error: '변경할 productId가 필요합니다.' });
         }
 
-        const businesses = readJsonFileSafe(BUSINESSES_PATH, []);
+        const businesses = await syncBusinessesFromDB(true);
         const bizIdx = businesses.findIndex(b => b.id === businessId);
         if (bizIdx === -1) {
             return res.status(404).json({ error: '해당 사업자를 찾을 수 없습니다.' });
         }
         const biz = businesses[bizIdx];
 
-        const subData = readJsonFileSafe(SUBSCRIPTIONS_PATH, { products: [], subscriptions: [] });
+        const subData = await syncSubscriptionsFromDB(true);
         const allProducts = getMergedProducts(subData);
         const now = new Date();
 
         // 1. FREE (무료 플랜 전환 / 유료 구독 취소)
         if (productId === 'free' || productId === 'prod_academy_free') {
-            const activeSub = subData.subscriptions.find(s => s.businessId === businessId && s.status === 'active');
-            if (activeSub) {
+            const activeSubs = (subData.subscriptions || []).filter(s => s.businessId === businessId && s.status === 'active');
+            for (const activeSub of activeSubs) {
                 activeSub.status = 'cancelled';
                 activeSub.cancelledAt = now.toISOString();
                 activeSub.history = activeSub.history || [];
@@ -9671,14 +9703,15 @@ app.post('/api/admin/subscription/change', async (req, res) => {
             ]
         };
 
-        // 기존 해당 사업자의 활성 구독은 대체(replaced) 처리 후 신규 구독 푸시
-        subData.subscriptions = subData.subscriptions.map(s => {
-            if (s.businessId === businessId && s.status === 'active') {
-                return { ...s, status: 'replaced', replacedAt: now.toISOString() };
-            }
-            return s;
-        });
-        subData.subscriptions.push(newSub);
+        // 기존 해당 사업자의 활성 구독은 대체(replaced) 처리 후 신규 구독 추가
+        const prevActives = (subData.subscriptions || []).filter(s => s.businessId === businessId && s.status === 'active');
+        for (const oldSub of prevActives) {
+            oldSub.status = 'replaced';
+            oldSub.replacedAt = now.toISOString();
+            await saveSubscriptionToDB(oldSub);
+        }
+        subData.subscriptions = subData.subscriptions || [];
+        subData.subscriptions.unshift(newSub);
         writeJsonFileSafe(SUBSCRIPTIONS_PATH, subData);
 
         // Supabase DB에 실시간 구독 동기화

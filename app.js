@@ -7376,17 +7376,156 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // --- NEIS 공시 학원비 조회·파싱 공용 헬퍼 (학교 상세 & 학원 상세 혜택계산기 통합 연동) ---
+    window.__neisRegionFeeCache = window.__neisRegionFeeCache || {};
+    window.__latestNeisAcademyFees = window.__latestNeisAcademyFees || null;
+
+    window.resolveNeisAtptCode = function (addressOrRegion) {
+        const text = String(addressOrRegion || '').trim();
+        if (!text) return '';
+        if (text.includes('서울')) return 'B10';
+        if (text.includes('부산')) return 'C10';
+        if (text.includes('대구')) return 'D10';
+        if (text.includes('인천')) return 'E10';
+        if (text.includes('광주')) return 'F10';
+        if (text.includes('대전')) return 'G10';
+        if (text.includes('울산')) return 'H10';
+        if (text.includes('세종')) return 'I10';
+        if (text.includes('경기')) return 'J10';
+        if (text.includes('강원')) return 'K10';
+        if (text.includes('충북') || text.includes('충청북')) return 'M10';
+        if (text.includes('충남') || text.includes('충청남')) return 'N10';
+        if (text.includes('전북') || text.includes('전라북')) return 'P10';
+        if (text.includes('전남') || text.includes('전라남')) return 'Q10';
+        if (text.includes('경북') || text.includes('경상북')) return 'R10';
+        if (text.includes('경남') || text.includes('경상남')) return 'S10';
+        if (text.includes('제주')) return 'T10';
+        return '';
+    };
+
+    window.parseNeisFeeItems = function (feeContent) {
+        if (!feeContent || typeof feeContent !== 'string') return [];
+        const items = [];
+        const regex = /([^,:]+(?:\([^)]*\))?[^,:]*)\s*:\s*([0-9,]+)/g;
+        let match;
+        while ((match = regex.exec(feeContent)) !== null) {
+            const course = (match[1] || '').trim();
+            const amount = parseInt((match[2] || '').replace(/,/g, ''), 10);
+            if (course && !isNaN(amount) && amount >= 30000 && amount <= 3000000) {
+                items.push({ course, amount });
+            }
+        }
+        return items;
+    };
+
+    window.fetchNeisRegionFeeStats = async function (atptCode, zoneName) {
+        if (!atptCode) return null;
+        const cleanZone = String(zoneName || '').trim();
+        const cacheKey = `${atptCode}_${cleanZone || 'ALL'}`;
+        if (window.__neisRegionFeeCache[cacheKey]) {
+            return window.__neisRegionFeeCache[cacheKey];
+        }
+
+        const queryZone = async (zone) => {
+            let url = `/api/academies/fees?atpt_code=${encodeURIComponent(atptCode)}`;
+            if (zone) url += `&admst_zone_nm=${encodeURIComponent(zone)}`;
+            const res = await fetch(url);
+            if (!res.ok) return [];
+            const data = await res.json();
+            return (data && data.acaInsTiInfo && data.acaInsTiInfo[1] && Array.isArray(data.acaInsTiInfo[1].row))
+                ? data.acaInsTiInfo[1].row
+                : [];
+        };
+
+        try {
+            let academies = await queryZone(cleanZone);
+            if (academies.length === 0 && cleanZone) {
+                academies = await queryZone('');
+            }
+            if (academies.length === 0) return null;
+
+            let engSum = 0, engCount = 0;
+            let mathSum = 0, mathCount = 0;
+            let korSum = 0, korCount = 0;
+            let allSum = 0, allCount = 0;
+            let feeAcademyCount = 0;
+
+            academies.forEach(aca => {
+                const feesStr = aca.PSNBY_THCC_CNTNT || '';
+                if (!feesStr.trim()) return;
+
+                const parsedItems = window.parseNeisFeeItems(feesStr);
+                if (parsedItems.length === 0) return;
+                feeAcademyCount++;
+
+                const metaText = `${aca.ACA_NM || ''} ${aca.REALM_SC_NM || ''} ${aca.LE_CRSE_LIST_NM || ''} ${aca.LE_CRSE_NM || ''}`;
+                const isEngAca = /영어|어학|영문|잉글리|토플|토익|리딩|파닉스/.test(metaText);
+                const isMathAca = /수학|수리|연산|경시/.test(metaText);
+                const isKorAca = /국어|논술|독서|글쓰기|문학/.test(metaText);
+
+                parsedItems.forEach(({ course, amount }) => {
+                    allSum += amount;
+                    allCount++;
+
+                    if (/영어|리딩|리스닝|스피킹|문법|독해|파닉스|어학|토플|토익/.test(course) || (!/수학|국어|논술|과학|피아노|미술/.test(course) && isEngAca)) {
+                        engSum += amount;
+                        engCount++;
+                    } else if (/수학|수리|대수|기하|미적|확률|연산/.test(course) || (!/영어|국어|논술|과학|피아노|미술/.test(course) && isMathAca)) {
+                        mathSum += amount;
+                        mathCount++;
+                    } else if (/국어|논술|독서|비문학|문학|작문|글쓰기/.test(course) || (!/영어|수학|과학|피아노|미술/.test(course) && isKorAca)) {
+                        korSum += amount;
+                        korCount++;
+                    }
+                });
+            });
+
+            if (allCount === 0) return null;
+
+            const overallAvg = Math.round(allSum / allCount);
+            const result = {
+                atptCode,
+                zoneName: cleanZone || '관할 지역',
+                isRealData: true,
+                totalAcademies: academies.length,
+                feeAcademyCount,
+                sampleCount: allCount,
+                overallAvg,
+                engFee: engCount > 0 ? Math.round(engSum / engCount) : overallAvg,
+                engCount,
+                mathFee: mathCount > 0 ? Math.round(mathSum / mathCount) : overallAvg,
+                mathCount,
+                korFee: korCount > 0 ? Math.round(korSum / korCount) : Math.round(overallAvg * 0.85),
+                korCount
+            };
+
+            window.__neisRegionFeeCache[cacheKey] = result;
+            return result;
+        } catch (err) {
+            console.warn('[NEIS Region Fee Stats Error]:', err);
+            return null;
+        }
+    };
+
     window.calculateAcademyBenefits = function () {
         const engEl = document.getElementById('academyFeeEng');
         const mathEl = document.getElementById('academyFeeMath');
-        const engText = engEl ? engEl.innerText : '';
-        const mathText = mathEl ? mathEl.innerText : '';
+        const korEl = document.getElementById('academyFeeKor');
+        const neisStats = window.__latestNeisAcademyFees || null;
 
-        let engFee = parseInt(engText.replace(/[^0-9]/g, ''), 10);
-        let mathFee = parseInt(mathText.replace(/[^0-9]/g, ''), 10);
+        const parseDomFee = (el) => {
+            if (!el) return NaN;
+            const n = parseInt((el.innerText || '').replace(/[^0-9]/g, ''), 10);
+            return (!isNaN(n) && n > 0) ? n : NaN;
+        };
 
-        if (isNaN(engFee) || engFee <= 0) engFee = 380000;
-        if (isNaN(mathFee) || mathFee <= 0) mathFee = 400000;
+        let engFee = (neisStats && neisStats.engFee > 0) ? neisStats.engFee : parseDomFee(engEl);
+        let mathFee = (neisStats && neisStats.mathFee > 0) ? neisStats.mathFee : parseDomFee(mathEl);
+        let korFee = (neisStats && neisStats.korFee > 0) ? neisStats.korFee : parseDomFee(korEl);
+
+        if (isNaN(engFee) || engFee <= 0) engFee = 351163;
+        if (isNaN(mathFee) || mathFee <= 0) mathFee = 409034;
+        if (isNaN(korFee) || korFee <= 0) korFee = 285000;
 
         const subjectSelect = document.getElementById('benefitSubjectSelect');
         const siblingSelect = document.getElementById('benefitSiblingSelect');
@@ -7399,7 +7538,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let baseFee = 0;
         if (subjectVal === 1) baseFee = engFee;
         else if (subjectVal === 2) baseFee = engFee + mathFee;
-        else if (subjectVal === 3) baseFee = Math.round((engFee + mathFee) * 1.35);
+        else if (subjectVal === 3) baseFee = engFee + mathFee + korFee;
 
         let multiSubjectRate = subjectVal === 2 ? 0.05 : (subjectVal === 3 ? 0.10 : 0);
 
@@ -7409,10 +7548,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const formatNum = (num) => num.toLocaleString('ko-KR') + '원';
 
+        const stdLabelEl = document.getElementById('benefitStandardFeeLabel');
         const stdEl = document.getElementById('benefitStandardFee');
         const discEl = document.getElementById('benefitDiscountVal');
         const finalEl = document.getElementById('benefitFinalFee');
 
+        if (stdLabelEl) {
+            if (neisStats && neisStats.isRealData) {
+                stdLabelEl.innerText = `NEIS 공시 학원비 (${neisStats.zoneName} ${neisStats.feeAcademyCount}곳 평균):`;
+            } else {
+                stdLabelEl.innerText = '표준 수강료 (NEIS 기준):';
+            }
+        }
         if (stdEl) stdEl.innerText = `약 ${formatNum(baseFee)}`;
         if (discEl) discEl.innerText = `-${formatNum(totalDiscount)} (연 약 ${formatNum(totalDiscount * 12)}↓)`;
         if (finalEl) finalEl.innerText = `약 ${formatNum(finalFee)} / 월`;
@@ -9175,92 +9322,53 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // 2. NEIS 학원비 조회
-        const eduCodeMap = {
-            '서울특별시': 'B10', '부산광역시': 'C10', '대구광역시': 'D10', '인천광역시': 'E10',
-            '광주광역시': 'F10', '대전광역시': 'G10', '울산광역시': 'H10', '세종특별자치시': 'I10',
-            '경기도': 'J10', '강원특별자치도': 'K10', '충청북도': 'M10', '충청남도': 'N10',
-            '전북특별자치도': 'P10', '전라남도': 'Q10', '경상북도': 'R10', '경상남도': 'S10', '제주특별자치도': 'T10'
-        };
-        const regionParts = (fullSchool.address || '').split(' ');
-        const sidoName = regionParts[0];
-        const guName = regionParts[1];
-        const atptCode = eduCodeMap[sidoName];
+        // 2. NEIS 학원비 조회 (약칭 시도 포함 전국 지원 + 혜택계산기 실시간 연동)
+        const regionParts = (fullSchool.address || '').trim().split(/\s+/);
+        const sidoSource = regionParts[0] || fullSchool.region || '';
+        const guName = regionParts[1] || '';
+        const atptCode = (typeof window.resolveNeisAtptCode === 'function')
+            ? (window.resolveNeisAtptCode(sidoSource) || window.resolveNeisAtptCode(fullSchool.region || '') || window.resolveNeisAtptCode(fullSchool.address || ''))
+            : '';
 
-        if (atptCode) {
-            fetch(`/api/academies/fees?atpt_code=${atptCode}&admst_zone_nm=${encodeURIComponent(guName)}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.acaInsTiInfo && data.acaInsTiInfo[1] && data.acaInsTiInfo[1].row) {
-                        const academies = data.acaInsTiInfo[1].row;
-                        let engSum = 0, engCount = 0;
-                        let mathSum = 0, mathCount = 0;
-                        let korSum = 0, korCount = 0;
+        const feeReqSeq = (window.__neisFeeReqSeq = (window.__neisFeeReqSeq || 0) + 1);
+        window.__latestNeisAcademyFees = null;
 
-                        academies.forEach(aca => {
-                            const fields = aca.REALM_SC_NM || '';
-                            const lists = aca.LE_CRSE_LIST_NM || '';
-                            const feeName = aca.LE_CRSE_NM || '';
-                            const feesStr = aca.PSNBY_THCC_CNTNT || '';
+        if (atptCode && typeof window.fetchNeisRegionFeeStats === 'function') {
+            window.fetchNeisRegionFeeStats(atptCode, guName)
+                .then(stats => {
+                    if (window.__neisFeeReqSeq !== feeReqSeq) return;
+                    const acCompareText = document.getElementById('academyFeeCompareText');
+                    const acLevelBadge = document.getElementById('academyFeeLevelBadge');
 
-                            const isEngAca = fields.includes('영어') || lists.includes('영어') || feeName.includes('영어');
-                            const isMathAca = fields.includes('수학') || lists.includes('수학') || feeName.includes('수학');
-                            const isKorAca = fields.includes('국어') || lists.includes('국어') || feeName.includes('국어') || feeName.includes('논술');
+                    if (stats && stats.isRealData) {
+                        window.__latestNeisAcademyFees = stats;
+                        if (acEng) acEng.innerText = stats.engFee.toLocaleString() + '원';
+                        if (acMath) acMath.innerText = stats.mathFee.toLocaleString() + '원';
+                        if (acKor) acKor.innerText = stats.korFee.toLocaleString() + '원';
 
-                            if (feesStr) {
-                                const feeItems = feesStr.split(',');
-                                feeItems.forEach(item => {
-                                    const parts = item.split(':');
-                                    if (parts.length === 2) {
-                                        const subject = parts[0].trim();
-                                        const amount = parseInt(parts[1].trim(), 10);
-
-                                        if (!isNaN(amount) && amount > 0) {
-                                            if (subject.includes('영어') || isEngAca) {
-                                                engSum += amount;
-                                                engCount++;
-                                            } else if (subject.includes('수학') || isMathAca) {
-                                                mathSum += amount;
-                                                mathCount++;
-                                            } else if (subject.includes('국어') || subject.includes('논술') || isKorAca) {
-                                                korSum += amount;
-                                                korCount++;
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                        });
-
-                        const engFee = engCount > 0 ? Math.round(engSum / engCount) : 351163;
-                        const mathFee = mathCount > 0 ? Math.round(mathSum / mathCount) : 409034;
-                        const korFee = korCount > 0 ? Math.round(korSum / korCount) : 285000;
-
-                        if (acEng) acEng.innerText = engFee.toLocaleString() + '원';
-                        if (acMath) acMath.innerText = mathFee.toLocaleString() + '원';
-                        if (acKor) acKor.innerText = korFee.toLocaleString() + '원';
-
-                        const acCompareText = document.getElementById('academyFeeCompareText');
-                        const acLevelBadge = document.getElementById('academyFeeLevelBadge');
-                        if (acCompareText) acCompareText.innerText = `${guName || '서초구'} 중등 평균 대비 약 94% 수준`;
-                        if (acLevelBadge) acLevelBadge.innerText = '적정 구간';
-
-                        if (typeof window.calculateAcademyBenefits === 'function') window.calculateAcademyBenefits();
+                        const nationalRefAvg = 330000;
+                        const ratioPct = Math.round((stats.overallAvg / nationalRefAvg) * 100);
+                        if (acCompareText) {
+                            acCompareText.innerText = `${stats.zoneName} NEIS 등록 ${stats.feeAcademyCount}곳 평균 ${stats.overallAvg.toLocaleString()}원 (기준 대비 ${ratioPct}%)`;
+                        }
+                        if (acLevelBadge) {
+                            acLevelBadge.innerText = ratioPct >= 115 ? '상위 구간' : (ratioPct <= 90 ? '알뜰 구간' : '적정 구간');
+                        }
                     } else {
                         if (acEng) acEng.innerText = '351,163원';
                         if (acMath) acMath.innerText = '409,034원';
                         if (acKor) acKor.innerText = '285,000원';
-                        const acCompareText = document.getElementById('academyFeeCompareText');
-                        const acLevelBadge = document.getElementById('academyFeeLevelBadge');
-                        if (acCompareText) acCompareText.innerText = `${guName || '서초구'} 중등 평균 대비 약 94% 수준`;
-                        if (acLevelBadge) acLevelBadge.innerText = '적정 구간';
-
-                        if (typeof window.calculateAcademyBenefits === 'function') window.calculateAcademyBenefits();
+                        if (acCompareText) acCompareText.innerText = `${guName || '관할 지역'} NEIS 공시 수강료 표본 부족 (표준 참고치)`;
+                        if (acLevelBadge) acLevelBadge.innerText = '참고 기준';
                     }
+
+                    if (typeof window.calculateAcademyBenefits === 'function') window.calculateAcademyBenefits();
                 })
                 .catch(err => {
                     console.error(err);
                 });
+        } else {
+            if (typeof window.calculateAcademyBenefits === 'function') window.calculateAcademyBenefits();
         }
         // ------------------------------------------------
         // 학군 배정 아파트 단지 및 학원가 셔틀버스 동적 정보 업데이트
@@ -21192,67 +21300,94 @@ document.addEventListener('DOMContentLoaded', () => {
         let originalFee = 0;
         let feeReason = '';
         let isRealData = false;
+        let parsedNeisCourses = [];
 
-        let atptCode = 'B10'; // default 서울
-        if (address) {
-            if (address.includes('서울')) atptCode = 'B10';
-            else if (address.includes('부산')) atptCode = 'C10';
-            else if (address.includes('대구')) atptCode = 'D10';
-            else if (address.includes('인천')) atptCode = 'E10';
-            else if (address.includes('광주')) atptCode = 'F10';
-            else if (address.includes('대전')) atptCode = 'G10';
-            else if (address.includes('울산')) atptCode = 'H10';
-            else if (address.includes('세종')) atptCode = 'I10';
-            else if (address.includes('경기')) atptCode = 'J10';
-            else if (address.includes('강원')) atptCode = 'K10';
-            else if (address.includes('충북')) atptCode = 'M10';
-            else if (address.includes('충남')) atptCode = 'N10';
-            else if (address.includes('전북')) atptCode = 'P10';
-            else if (address.includes('전남')) atptCode = 'Q10';
-            else if (address.includes('경북')) atptCode = 'R10';
-            else if (address.includes('경남')) atptCode = 'S10';
-            else if (address.includes('제주')) atptCode = 'T10';
-        }
+        const addrTokens = String(address || '').trim().split(/\s+/);
+        const zoneName = addrTokens.length >= 2 ? addrTokens[1] : '';
+        const dongToken = addrTokens.find(t => /[동읍면가]$/.test(t)) || '';
+        const atptCode = (typeof window.resolveNeisAtptCode === 'function' && window.resolveNeisAtptCode(address)) || 'B10';
 
         // 검색어 최적화
         let searchName = acadName.replace(/\([^)]*\)/g, '').replace(/(학원|교습소|보습|전문|음악|미술|어학원|본원|지점|캠퍼스).*/g, '').trim();
         if (searchName.length < 2) searchName = acadName.replace(/\([^)]*\)/g, '').trim();
 
         let validRow = null;
+        let regionFeeStats = null;
+
+        const pickBestNeisRow = (rows) => {
+            if (!Array.isArray(rows) || rows.length === 0) return null;
+            const scored = rows.map(r => {
+                let score = 0;
+                const rAddr = `${r.FA_RDNMA || ''} ${r.FA_RDNDA || ''} ${r.ADMST_ZONE_NM || ''}`;
+                const hasFee = Boolean(r.PSNBY_THCC_CNTNT && r.PSNBY_THCC_CNTNT.trim() !== '');
+                if (hasFee) score += 100;
+                if (zoneName && rAddr.includes(zoneName)) score += 40;
+                if (dongToken && rAddr.includes(dongToken)) score += 30;
+                const rName = (r.ACA_NM || '').replace(/\s+/g, '');
+                const tName = acadName.replace(/\s+/g, '');
+                if (rName === tName) score += 50;
+                else if (rName.includes(searchName.replace(/\s+/g, ''))) score += 20;
+                return { row: r, score };
+            });
+            scored.sort((a, b) => b.score - a.score);
+            return scored[0].row;
+        };
 
         try {
-            const res = await fetch(`/api/academies/fees?atpt_code=${atptCode}&aca_nm=${encodeURIComponent(searchName)}`);
-            const data = await res.json();
+            const regionPromise = (typeof window.fetchNeisRegionFeeStats === 'function')
+                ? window.fetchNeisRegionFeeStats(atptCode, zoneName)
+                : Promise.resolve(null);
 
-            if (data.acaInsTiInfo && data.acaInsTiInfo[1] && data.acaInsTiInfo[1].row) {
-                validRow = data.acaInsTiInfo[1].row.find(r => r.PSNBY_THCC_CNTNT && r.PSNBY_THCC_CNTNT.trim() !== '') || data.acaInsTiInfo[1].row[0];
-            } else {
-                // 2차 Fallback: 원본 학원명으로 재조회
+            const queryNeisRows = async (qName, useZone) => {
+                let url = `/api/academies/fees?atpt_code=${encodeURIComponent(atptCode)}&aca_nm=${encodeURIComponent(qName)}`;
+                if (useZone && zoneName) url += `&admst_zone_nm=${encodeURIComponent(zoneName)}`;
+                const r = await fetch(url);
+                if (!r.ok) return [];
+                const d = await r.json();
+                return (d && d.acaInsTiInfo && d.acaInsTiInfo[1] && Array.isArray(d.acaInsTiInfo[1].row))
+                    ? d.acaInsTiInfo[1].row
+                    : [];
+            };
+
+            // 1차: 시/군/구 + 핵심 학원명 → 2차: 시도 전체 + 핵심 학원명 → 3차: 원본 학원명
+            let rows = zoneName ? await queryNeisRows(searchName, true) : [];
+            if (rows.length === 0) {
+                rows = await queryNeisRows(searchName, false);
+            }
+            if (rows.length === 0) {
                 const cleanFull = acadName.replace(/\([^)]*\)/g, '').trim();
                 if (cleanFull && cleanFull !== searchName) {
-                    try {
-                        const fallbackRes = await fetch(`/api/academies/fees?atpt_code=${atptCode}&aca_nm=${encodeURIComponent(cleanFull)}`);
-                        const fallbackData = await fallbackRes.json();
-                        if (fallbackData.acaInsTiInfo && fallbackData.acaInsTiInfo[1] && fallbackData.acaInsTiInfo[1].row) {
-                            validRow = fallbackData.acaInsTiInfo[1].row.find(r => r.PSNBY_THCC_CNTNT && r.PSNBY_THCC_CNTNT.trim() !== '') || fallbackData.acaInsTiInfo[1].row[0];
-                        }
-                    } catch (fbErr) {
-                        console.warn('Fallback NEIS search error:', fbErr);
-                    }
+                    rows = await queryNeisRows(cleanFull, false);
                 }
             }
 
+            validRow = pickBestNeisRow(rows);
+            regionFeeStats = await regionPromise;
+
             if (validRow) {
                 const feeContent = validRow.PSNBY_THCC_CNTNT || '';
-                if (feeContent) {
-                    const feeString = feeContent.replace(/,/g, '');
-                    const match = feeString.match(/[0-9]{4,}/);
-                    if (match && match[0]) {
-                        originalFee = parseInt(match[0], 10);
+                if (feeContent.trim()) {
+                    parsedNeisCourses = (typeof window.parseNeisFeeItems === 'function')
+                        ? window.parseNeisFeeItems(feeContent)
+                        : [];
+
+                    if (parsedNeisCourses.length > 0) {
+                        originalFee = parsedNeisCourses[0].amount;
+                        const courseListHtml = parsedNeisCourses.map((c, idx) =>
+                            `<div class="neis-course-fee-item" data-fee="${c.amount}" style="cursor: pointer; padding: 3px 4px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; ${idx === 0 ? 'background: #eff6ff; font-weight: 700;' : ''}" title="클릭하면 해당 과정 수강료가 계산기에 적용됩니다"><span>• ${c.course}</span><span>${c.amount.toLocaleString()}원</span></div>`
+                        ).join('');
+                        feeReason = `💡 <strong>출처:</strong> 나이스(NEIS) 교육정보 개방 포털 ${parsedNeisCourses.length > 1 ? '<span style="color:#64748b;">(과정 클릭 시 적용)</span>' : ''}<br><div style="margin-top: 6px; padding: 4px 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; color: var(--primary-blue); font-weight: 500; max-height: 110px; overflow-y: auto;">${courseListHtml}</div>`;
+                        isRealData = true;
+                    } else {
+                        const feeString = feeContent.replace(/,/g, '');
+                        const match = feeString.match(/[0-9]{4,}/);
+                        if (match && match[0]) {
+                            originalFee = parseInt(match[0], 10);
+                        }
+                        const formattedFees = feeContent.split(',').map(item => item.trim()).join('<br>• ');
+                        feeReason = `💡 <strong>출처:</strong> 나이스(NEIS) 교육정보 개방 포털<br><div style="margin-top: 6px; padding: 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; color: var(--primary-blue); font-weight: 500;">• ${formattedFees}</div>`;
+                        isRealData = true;
                     }
-                    const formattedFees = feeContent.split(',').map(item => item.trim()).join('<br>• ');
-                    feeReason = `💡 <strong>출처:</strong> 나이스(NEIS) 교육정보 개방 포털<br><div style="margin-top: 6px; padding: 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; color: var(--primary-blue); font-weight: 500;">• ${formattedFees}</div>`;
-                    isRealData = true;
                 }
             }
         } catch (e) {
@@ -21525,22 +21660,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const avgFee = 320000;
+        const effectiveRegionStats = regionFeeStats || window.__latestNeisAcademyFees || null;
+        let avgFee = 320000;
+        let avgFeeLabel = '주변 평균';
+        if (effectiveRegionStats && effectiveRegionStats.isRealData) {
+            const subjText = `${subject || ''} ${acadName || ''}`;
+            if (/영어|어학/.test(subjText) && effectiveRegionStats.engFee > 0) {
+                avgFee = effectiveRegionStats.engFee;
+                avgFeeLabel = `${effectiveRegionStats.zoneName} NEIS 영어 평균`;
+            } else if (/수학/.test(subjText) && effectiveRegionStats.mathFee > 0) {
+                avgFee = effectiveRegionStats.mathFee;
+                avgFeeLabel = `${effectiveRegionStats.zoneName} NEIS 수학 평균`;
+            } else if (/국어|논술|독서/.test(subjText) && effectiveRegionStats.korFee > 0) {
+                avgFee = effectiveRegionStats.korFee;
+                avgFeeLabel = `${effectiveRegionStats.zoneName} NEIS 국어 평균`;
+            } else if (effectiveRegionStats.overallAvg > 0) {
+                avgFee = effectiveRegionStats.overallAvg;
+                avgFeeLabel = `${effectiveRegionStats.zoneName} NEIS 평균`;
+            }
+        }
 
-        // 공공데이터 미등록 또는 수강료 정보가 없는 경우 평균 수강료(avgFee)로 임시 처리
+        // 공공데이터 미등록 또는 수강료 정보가 없는 경우 해당 지역 NEIS 평균 수강료로 처리
         if (!isRealData || originalFee === 0) {
             originalFee = avgFee;
-            feeReason = `💡 <strong>출처:</strong> 나이스(NEIS) 교육정보 개방 포털<br><span style="color: var(--danger-red);">⚠️ 미등록 학원이거나 수강료 정보가 없습니다. 평균 수강료로 임시 계산됩니다. (수동 입력 가능)</span>`;
+            if (effectiveRegionStats && effectiveRegionStats.isRealData) {
+                feeReason = `💡 <strong>출처:</strong> 나이스(NEIS) 교육정보 개방 포털<br><span style="color: #475569;">해당 학원 개별 수강료 미등록으로 <strong>${avgFeeLabel}(${avgFee.toLocaleString()}원, ${effectiveRegionStats.feeAcademyCount}곳 기준)</strong>이 자동 적용되었습니다. (수강료 클릭 시 수정 가능)</span>`;
+            } else {
+                feeReason = `💡 <strong>출처:</strong> 나이스(NEIS) 교육정보 개방 포털<br><span style="color: var(--danger-red);">⚠️ 미등록 학원이거나 수강료 정보가 없습니다. 평균 수강료로 임시 계산됩니다. (수동 입력 가능)</span>`;
+            }
         }
 
         const diffPercent = Math.round(((originalFee - avgFee) / avgFee) * 100);
         let comparisonMsg = '';
         if (diffPercent < 0) {
-            comparisonMsg = `<span style="color: var(--success-green); font-weight: bold;">주변 평균(${avgFee.toLocaleString()}원) 대비 ${Math.abs(diffPercent)}% 저렴</span>`;
+            comparisonMsg = `<span style="color: var(--success-green); font-weight: bold;">${avgFeeLabel}(${avgFee.toLocaleString()}원) 대비 ${Math.abs(diffPercent)}% 저렴</span>`;
         } else if (diffPercent > 0) {
-            comparisonMsg = `<span style="color: var(--danger-red); font-weight: bold;">주변 평균(${avgFee.toLocaleString()}원) 대비 ${diffPercent}% 높음</span>`;
+            comparisonMsg = `<span style="color: var(--danger-red); font-weight: bold;">${avgFeeLabel}(${avgFee.toLocaleString()}원) 대비 ${diffPercent}% 높음</span>`;
         } else {
-            comparisonMsg = `<span style="color: var(--text-muted);">주변 평균(${avgFee.toLocaleString()}원) 수준</span>`;
+            comparisonMsg = `<span style="color: var(--text-muted);">${avgFeeLabel}(${avgFee.toLocaleString()}원) 수준</span>`;
         }
 
         calculatorContent.innerHTML = `
@@ -21595,12 +21752,35 @@ document.addEventListener('DOMContentLoaded', () => {
         function getComparisonMsg(fee) {
             const diffPercent = Math.round(((fee - avgFee) / avgFee) * 100);
             if (diffPercent < 0) {
-                return `<span style="color: var(--success-green); font-weight: bold;">주변 평균(${avgFee.toLocaleString()}원) 대비 ${Math.abs(diffPercent)}% 저렴</span>`;
+                return `<span style="color: var(--success-green); font-weight: bold;">${avgFeeLabel}(${avgFee.toLocaleString()}원) 대비 ${Math.abs(diffPercent)}% 저렴</span>`;
             } else if (diffPercent > 0) {
-                return `<span style="color: var(--danger-red); font-weight: bold;">주변 평균(${avgFee.toLocaleString()}원) 대비 ${diffPercent}% 높음</span>`;
+                return `<span style="color: var(--danger-red); font-weight: bold;">${avgFeeLabel}(${avgFee.toLocaleString()}원) 대비 ${diffPercent}% 높음</span>`;
             } else {
-                return `<span style="color: var(--text-muted);">주변 평균(${avgFee.toLocaleString()}원) 수준</span>`;
+                return `<span style="color: var(--text-muted);">${avgFeeLabel}(${avgFee.toLocaleString()}원) 수준</span>`;
             }
+        }
+
+        // NEIS 공시 교습과정 항목 클릭 시 해당 과정 수강료를 혜택 계산기에 즉시 반영
+        const neisCourseItems = calculatorContent.querySelectorAll('.neis-course-fee-item');
+        if (neisCourseItems && neisCourseItems.length > 0) {
+            neisCourseItems.forEach(itemEl => {
+                itemEl.addEventListener('click', () => {
+                    const feeVal = parseInt(itemEl.getAttribute('data-fee') || '0', 10);
+                    if (isNaN(feeVal) || feeVal <= 0) return;
+                    currentOriginalFee = feeVal;
+                    if (baseFeeInput) baseFeeInput.value = feeVal;
+                    if (baseFeeText) baseFeeText.innerText = feeVal.toLocaleString();
+                    const compMsgEl = document.getElementById('calcComparisonMsg');
+                    if (compMsgEl) compMsgEl.innerHTML = getComparisonMsg(feeVal);
+                    neisCourseItems.forEach(el => {
+                        el.style.background = 'transparent';
+                        el.style.fontWeight = '500';
+                    });
+                    itemEl.style.background = '#eff6ff';
+                    itemEl.style.fontWeight = '700';
+                    reCalculate();
+                });
+            });
         }
 
         if (baseFeeText && baseFeeInput) {
