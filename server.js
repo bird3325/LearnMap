@@ -451,6 +451,11 @@ const ANALYTICS_PATH = path.join(DATA_DIR, 'analytics_events.json');
 const INQUIRIES_PATH = path.join(DATA_DIR, 'inquiries.json');
 const FAVORITES_PATH = path.join(DATA_DIR, 'partner_favorites.json');
 const BLOG_POSTS_PATH = path.join(DATA_DIR, 'blog_posts.json');
+const NOTIFICATION_PREFS_PATH = path.join(DATA_DIR, 'notification_prefs.json');
+const PARTNER_PROMOS_PATH = path.join(DATA_DIR, 'partner_promos.json');
+const NOTIFICATION_PREFS_ASSET_ID = 'asset_notification_prefs';
+const PARTNER_PROMOS_ASSET_ID = 'asset_partner_promos';
+const INQUIRIES_ASSET_ID = 'asset_partner_inquiries';
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -6088,8 +6093,24 @@ app.get('/api/reviews', async (req, res) => {
         }
 
         const data = await response.json();
+        let enrichedItems = Array.isArray(data) ? data : [];
+        try {
+            const businesses = await syncBusinessesFromDB(false);
+            const cleanAcad = String(academyName || '').trim().toLowerCase();
+            const matchedBiz = (businesses || []).find(b => {
+                if (!b || b.status !== 'approved' || b.type === 'real_estate') return false;
+                const names = [b.name, b.bizName, b.academyProfile?.targetAcademyName].filter(Boolean).map(x => String(x).trim().toLowerCase());
+                return names.includes(cleanAcad);
+            });
+            const repliesMap = matchedBiz?.academyProfile?.reviewReplies || {};
+            enrichedItems = enrichedItems.map(item => {
+                const reply = repliesMap[String(item.id)];
+                return reply ? { ...item, partnerReply: reply } : item;
+            });
+        } catch (repErr) {}
+
         res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=60, stale-while-revalidate=300');
-        res.json({ items: data, total: data.length });
+        res.json({ items: enrichedItems, total: enrichedItems.length });
     } catch (err) {
         console.error('Review Get Error:', err);
         res.status(500).json({ error: '리뷰 조회 중 오류가 발생했습니다.' });
@@ -8563,6 +8584,658 @@ app.put('/api/business/profile', requireBusinessOrAdminAuth, async (req, res) =>
     }
 });
 
+// =========================================================================
+// 4-2. 학원 파트너 강좌 / 반 편성 관리 CRUD API (academyProfile.courses 영속화)
+// =========================================================================
+const VALID_COURSE_STATUSES = ['recruiting', 'closing_soon', 'upcoming', 'closed'];
+const VALID_COURSE_DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+function normalizeCoursePayload(input = {}, prev = null) {
+    const cleanName = String(input.name !== undefined ? input.name : (prev?.name || '')).trim().slice(0, 60);
+    const cleanSubject = String(input.subject !== undefined ? input.subject : (prev?.subject || '')).trim().slice(0, 30);
+    const cleanTargetGrade = String(input.targetGrade !== undefined ? input.targetGrade : (prev?.targetGrade || '전학년')).trim().slice(0, 30);
+    const cleanLevel = String(input.level !== undefined ? input.level : (prev?.level || '정규반')).trim().slice(0, 30);
+    const rawDays = input.scheduleDays !== undefined ? input.scheduleDays : (prev?.scheduleDays || []);
+    const cleanDays = Array.isArray(rawDays)
+        ? [...new Set(rawDays.map(d => String(d || '').trim()).filter(d => VALID_COURSE_DAYS.includes(d)))]
+        : [];
+    const cleanTime = String(input.scheduleTime !== undefined ? input.scheduleTime : (prev?.scheduleTime || '')).trim().slice(0, 40);
+    const cleanTeacher = String(input.teacherName !== undefined ? input.teacherName : (prev?.teacherName || '')).trim().slice(0, 30);
+    const rawCap = input.capacity !== undefined ? parseInt(input.capacity, 10) : (prev ? parseInt(prev.capacity, 10) : 12);
+    const cleanCap = Math.min(Math.max(isNaN(rawCap) ? 12 : rawCap, 1), 200);
+    const rawEnrolled = input.enrolled !== undefined ? parseInt(input.enrolled, 10) : (prev ? parseInt(prev.enrolled, 10) : 0);
+    const cleanEnrolled = Math.min(Math.max(isNaN(rawEnrolled) ? 0 : rawEnrolled, 0), cleanCap);
+    const rawFee = input.monthlyFee !== undefined ? parseInt(input.monthlyFee, 10) : (prev ? parseInt(prev.monthlyFee, 10) : 0);
+    const cleanFee = Math.min(Math.max(isNaN(rawFee) ? 0 : rawFee, 0), 5000000);
+    let cleanStatus = String(input.status !== undefined ? input.status : (prev?.status || 'recruiting')).trim();
+    if (!VALID_COURSE_STATUSES.includes(cleanStatus)) cleanStatus = 'recruiting';
+    const cleanVisible = input.isVisible !== undefined ? Boolean(input.isVisible) : (prev ? prev.isVisible !== false : true);
+    const cleanDesc = String(input.description !== undefined ? input.description : (prev?.description || '')).trim().slice(0, 300);
+
+    return {
+        id: (prev && prev.id) ? prev.id : `crs_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName,
+        subject: cleanSubject,
+        targetGrade: cleanTargetGrade || '전학년',
+        level: cleanLevel || '정규반',
+        scheduleDays: cleanDays,
+        scheduleTime: cleanTime,
+        teacherName: cleanTeacher,
+        capacity: cleanCap,
+        enrolled: cleanEnrolled,
+        monthlyFee: cleanFee,
+        status: cleanStatus,
+        isVisible: cleanVisible,
+        description: cleanDesc,
+        createdAt: (prev && prev.createdAt) ? prev.createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    };
+}
+
+function buildCourseSummary(courses = []) {
+    const list = Array.isArray(courses) ? courses : [];
+    const totalCourses = list.length;
+    const recruitingCount = list.filter(c => c.status === 'recruiting' || c.status === 'closing_soon').length;
+    const totalCapacity = list.reduce((sum, c) => sum + (parseInt(c.capacity, 10) || 0), 0);
+    const totalEnrolled = list.reduce((sum, c) => sum + (parseInt(c.enrolled, 10) || 0), 0);
+    const fillRate = totalCapacity > 0 ? Math.min(100, Math.round((totalEnrolled / totalCapacity) * 100)) : 0;
+    return { totalCourses, recruitingCount, totalCapacity, totalEnrolled, fillRate };
+}
+
+app.get('/api/business/courses', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        if (!businessId) {
+            return res.status(400).json({ error: 'businessId가 필요합니다.' });
+        }
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) {
+            return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        }
+        const courses = Array.isArray(biz.academyProfile?.courses) ? biz.academyProfile.courses : [];
+        return res.json({
+            success: true,
+            courses,
+            summary: buildCourseSummary(courses)
+        });
+    } catch (err) {
+        console.error('Get Business Courses Error:', err);
+        return res.status(500).json({ error: '강좌 목록 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.post('/api/business/courses', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        if (!businessId) {
+            return res.status(400).json({ error: 'businessId가 필요합니다.' });
+        }
+
+        const businesses = await syncBusinessesFromDB(false);
+        const idx = businesses.findIndex(b => b.id === businessId);
+        if (idx === -1) {
+            return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        }
+        if (businesses[idx].status !== 'approved') {
+            return res.status(403).json({ error: '관리자 승인이 완료된 파트너만 강좌를 등록할 수 있습니다.' });
+        }
+
+        const course = normalizeCoursePayload(req.body, null);
+        if (course.name.length < 2 || course.name.length > 60) {
+            return res.status(400).json({ error: '강좌명은 2자 이상 60자 이내로 입력해 주세요.' });
+        }
+        if (!course.subject) {
+            return res.status(400).json({ error: '과목을 선택하거나 입력해 주세요.' });
+        }
+
+        const prevCourses = Array.isArray(businesses[idx].academyProfile?.courses) ? businesses[idx].academyProfile.courses : [];
+        const updatedCourses = [course, ...prevCourses].slice(0, 100);
+        businesses[idx].academyProfile = {
+            ...(businesses[idx].academyProfile || {}),
+            courses: updatedCourses,
+            updatedAt: new Date().toISOString()
+        };
+        businesses[idx].updatedAt = new Date().toISOString();
+
+        writeJsonFileSafe(BUSINESSES_PATH, businesses);
+        await saveBusinessToDB(businesses[idx]);
+        if (typeof academyListServerCache !== 'undefined' && academyListServerCache.clear) {
+            academyListServerCache.clear();
+        }
+
+        return res.json({
+            success: true,
+            course,
+            courses: updatedCourses,
+            summary: buildCourseSummary(updatedCourses)
+        });
+    } catch (err) {
+        console.error('Create Business Course Error:', err);
+        return res.status(500).json({ error: '강좌 등록 중 오류가 발생했습니다.' });
+    }
+});
+
+app.put('/api/business/courses/:courseId', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const { courseId } = req.params;
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        if (!businessId || !courseId) {
+            return res.status(400).json({ error: 'businessId와 courseId가 필요합니다.' });
+        }
+
+        const businesses = await syncBusinessesFromDB(false);
+        const idx = businesses.findIndex(b => b.id === businessId);
+        if (idx === -1) {
+            return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        }
+        if (businesses[idx].status !== 'approved') {
+            return res.status(403).json({ error: '관리자 승인이 완료된 파트너만 강좌를 수정할 수 있습니다.' });
+        }
+
+        const prevCourses = Array.isArray(businesses[idx].academyProfile?.courses) ? businesses[idx].academyProfile.courses : [];
+        const cIdx = prevCourses.findIndex(c => c.id === courseId);
+        if (cIdx === -1) {
+            return res.status(404).json({ error: '해당 강좌를 찾을 수 없습니다.' });
+        }
+
+        const updatedCourse = normalizeCoursePayload(req.body, prevCourses[cIdx]);
+        if (updatedCourse.name.length < 2 || updatedCourse.name.length > 60) {
+            return res.status(400).json({ error: '강좌명은 2자 이상 60자 이내로 입력해 주세요.' });
+        }
+        if (!updatedCourse.subject) {
+            return res.status(400).json({ error: '과목을 선택하거나 입력해 주세요.' });
+        }
+
+        const updatedCourses = [...prevCourses];
+        updatedCourses[cIdx] = updatedCourse;
+        businesses[idx].academyProfile = {
+            ...(businesses[idx].academyProfile || {}),
+            courses: updatedCourses,
+            updatedAt: new Date().toISOString()
+        };
+        businesses[idx].updatedAt = new Date().toISOString();
+
+        writeJsonFileSafe(BUSINESSES_PATH, businesses);
+        await saveBusinessToDB(businesses[idx]);
+        if (typeof academyListServerCache !== 'undefined' && academyListServerCache.clear) {
+            academyListServerCache.clear();
+        }
+
+        return res.json({
+            success: true,
+            course: updatedCourse,
+            courses: updatedCourses,
+            summary: buildCourseSummary(updatedCourses)
+        });
+    } catch (err) {
+        console.error('Update Business Course Error:', err);
+        return res.status(500).json({ error: '강좌 수정 중 오류가 발생했습니다.' });
+    }
+});
+
+app.delete('/api/business/courses/:courseId', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const { courseId } = req.params;
+        const businessId = String(req.query.businessId || req.body?.businessId || req.query.bizId || '').trim();
+        if (!businessId || !courseId) {
+            return res.status(400).json({ error: 'businessId와 courseId가 필요합니다.' });
+        }
+
+        const businesses = await syncBusinessesFromDB(false);
+        const idx = businesses.findIndex(b => b.id === businessId);
+        if (idx === -1) {
+            return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        }
+        if (businesses[idx].status !== 'approved') {
+            return res.status(403).json({ error: '관리자 승인이 완료된 파트너만 강좌를 삭제할 수 있습니다.' });
+        }
+
+        const prevCourses = Array.isArray(businesses[idx].academyProfile?.courses) ? businesses[idx].academyProfile.courses : [];
+        const updatedCourses = prevCourses.filter(c => c.id !== courseId);
+        if (updatedCourses.length === prevCourses.length) {
+            return res.status(404).json({ error: '삭제할 강좌를 찾을 수 없습니다.' });
+        }
+
+        businesses[idx].academyProfile = {
+            ...(businesses[idx].academyProfile || {}),
+            courses: updatedCourses,
+            updatedAt: new Date().toISOString()
+        };
+        businesses[idx].updatedAt = new Date().toISOString();
+
+        writeJsonFileSafe(BUSINESSES_PATH, businesses);
+        await saveBusinessToDB(businesses[idx]);
+        if (typeof academyListServerCache !== 'undefined' && academyListServerCache.clear) {
+            academyListServerCache.clear();
+        }
+
+        return res.json({
+            success: true,
+            deletedId: courseId,
+            courses: updatedCourses,
+            summary: buildCourseSummary(updatedCourses)
+        });
+    } catch (err) {
+        console.error('Delete Business Course Error:', err);
+        return res.status(500).json({ error: '강좌 삭제 중 오류가 발생했습니다.' });
+    }
+});
+
+// =========================================================================
+// 4-3. 학원 파트너 학부모 리뷰 관리 API (조회 + 공식 답글 등록/수정/삭제)
+// =========================================================================
+async function fetchPartnerAcademyReviewsFromDB(biz) {
+    const candidateNames = [...new Set([
+        biz?.name,
+        biz?.bizName,
+        biz?.academyProfile?.targetAcademyName
+    ].map(x => String(x || '').trim()).filter(Boolean))];
+    if (candidateNames.length === 0) return [];
+
+    const allRows = [];
+    const seenIds = new Set();
+    for (const aName of candidateNames) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/academy_reviews?academyName=eq.${encodeURIComponent(aName)}&order=created_at.desc`, {
+                headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+                signal: AbortSignal.timeout(4000)
+            });
+            if (res.ok) {
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    rows.forEach(r => {
+                        if (r && !seenIds.has(String(r.id))) {
+                            seenIds.add(String(r.id));
+                            allRows.push(r);
+                        }
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn('[Partner Reviews Fetch Warn]:', e.message);
+        }
+    }
+    allRows.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    return allRows;
+}
+
+app.get('/api/business/reviews', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        if (!businessId) return res.status(400).json({ error: 'businessId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+
+        const rawReviews = await fetchPartnerAcademyReviewsFromDB(biz);
+        const repliesMap = biz.academyProfile?.reviewReplies || {};
+        const items = rawReviews.map(r => ({
+            ...r,
+            partnerReply: repliesMap[String(r.id)] || null
+        }));
+
+        const totalReviews = items.length;
+        const ratingDist = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        let sumRating = 0;
+        let repliedCount = 0;
+        items.forEach(r => {
+            const val = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+            ratingDist[val] = (ratingDist[val] || 0) + 1;
+            sumRating += Number(r.rating) || 5;
+            if (r.partnerReply && r.partnerReply.replyText) repliedCount++;
+        });
+        const avgRating = totalReviews > 0 ? Number((sumRating / totalReviews).toFixed(1)) : 0;
+        const replyRate = totalReviews > 0 ? Math.round((repliedCount / totalReviews) * 100) : 0;
+
+        return res.json({
+            success: true,
+            items,
+            summary: {
+                totalReviews,
+                avgRating,
+                repliedCount,
+                unrepliedCount: Math.max(0, totalReviews - repliedCount),
+                replyRate,
+                ratingDist
+            }
+        });
+    } catch (err) {
+        console.error('Get Business Reviews Error:', err);
+        return res.status(500).json({ error: '학부모 리뷰 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.post('/api/business/reviews/:reviewId/reply', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const reviewId = String(req.params.reviewId || '').trim();
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        const replyText = String(req.body.replyText || '').trim().slice(0, 500);
+        if (!businessId || !reviewId) return res.status(400).json({ error: 'businessId와 reviewId가 필요합니다.' });
+        if (replyText.length < 2) return res.status(400).json({ error: '답글 내용은 2자 이상 입력해 주세요.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const idx = businesses.findIndex(b => b.id === businessId);
+        if (idx === -1) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        if (businesses[idx].status !== 'approved') return res.status(403).json({ error: '승인 완료된 파트너만 답글을 작성할 수 있습니다.' });
+
+        const prevReplies = (businesses[idx].academyProfile && businesses[idx].academyProfile.reviewReplies) ? { ...businesses[idx].academyProfile.reviewReplies } : {};
+        const replyObj = {
+            reviewId,
+            replyText,
+            authorName: `${businesses[idx].representative || businesses[idx].name || '학원'} 원장`,
+            updatedAt: new Date().toISOString()
+        };
+        prevReplies[reviewId] = replyObj;
+
+        businesses[idx].academyProfile = {
+            ...(businesses[idx].academyProfile || {}),
+            reviewReplies: prevReplies,
+            updatedAt: new Date().toISOString()
+        };
+        businesses[idx].updatedAt = new Date().toISOString();
+        writeJsonFileSafe(BUSINESSES_PATH, businesses);
+        await saveBusinessToDB(businesses[idx]);
+
+        return res.json({ success: true, reply: replyObj });
+    } catch (err) {
+        console.error('Save Review Reply Error:', err);
+        return res.status(500).json({ error: '리뷰 답글 저장 중 오류가 발생했습니다.' });
+    }
+});
+
+app.delete('/api/business/reviews/:reviewId/reply', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const reviewId = String(req.params.reviewId || '').trim();
+        const businessId = String(req.query.businessId || req.body?.businessId || req.query.bizId || '').trim();
+        if (!businessId || !reviewId) return res.status(400).json({ error: 'businessId와 reviewId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const idx = businesses.findIndex(b => b.id === businessId);
+        if (idx === -1) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        if (businesses[idx].status !== 'approved') return res.status(403).json({ error: '승인 완료된 파트너만 답글을 삭제할 수 있습니다.' });
+
+        const prevReplies = (businesses[idx].academyProfile && businesses[idx].academyProfile.reviewReplies) ? { ...businesses[idx].academyProfile.reviewReplies } : {};
+        delete prevReplies[reviewId];
+        businesses[idx].academyProfile = {
+            ...(businesses[idx].academyProfile || {}),
+            reviewReplies: prevReplies,
+            updatedAt: new Date().toISOString()
+        };
+        businesses[idx].updatedAt = new Date().toISOString();
+        writeJsonFileSafe(BUSINESSES_PATH, businesses);
+        await saveBusinessToDB(businesses[idx]);
+
+        return res.json({ success: true, deletedReviewId: reviewId });
+    } catch (err) {
+        console.error('Delete Review Reply Error:', err);
+        return res.status(500).json({ error: '리뷰 답글 삭제 중 오류가 발생했습니다.' });
+    }
+});
+
+// =========================================================================
+// 4-4. 학원 파트너 수강료 및 할인 설정 API
+// =========================================================================
+function normalizeTuitionSettings(input = {}) {
+    const baseNote = String(input.baseNote || '').trim().slice(0, 300);
+    const tuitionItems = (Array.isArray(input.tuitionItems) ? input.tuitionItems : []).slice(0, 50).map((it, idx) => ({
+        id: String(it.id || `tui_${Date.now()}_${idx}`),
+        title: String(it.title || '').trim().slice(0, 50),
+        subject: String(it.subject || '수학').trim().slice(0, 30),
+        targetGrade: String(it.targetGrade || '전학년').trim().slice(0, 30),
+        sessionsPerWeek: Math.min(Math.max(parseInt(it.sessionsPerWeek, 10) || 2, 1), 7),
+        monthlyFee: Math.min(Math.max(parseInt(it.monthlyFee, 10) || 0, 0), 5000000),
+        materialFee: Math.min(Math.max(parseInt(it.materialFee, 10) || 0, 0), 1000000),
+        note: String(it.note || '').trim().slice(0, 80)
+    })).filter(it => it.title.length > 0);
+
+    const discounts = (Array.isArray(input.discounts) ? input.discounts : []).slice(0, 30).map((d, idx) => {
+        const discountType = d.discountType === 'amount' ? 'amount' : 'percent';
+        const rawVal = parseInt(d.value, 10) || 0;
+        const cleanVal = discountType === 'percent' ? Math.min(Math.max(rawVal, 1), 90) : Math.min(Math.max(rawVal, 1000), 2000000);
+        return {
+            id: String(d.id || `dsc_${Date.now()}_${idx}`),
+            title: String(d.title || '').trim().slice(0, 50),
+            discountType,
+            value: cleanVal,
+            condition: String(d.condition || '').trim().slice(0, 80),
+            isActive: d.isActive !== false
+        };
+    }).filter(d => d.title.length > 0);
+
+    return { baseNote, tuitionItems, discounts, updatedAt: new Date().toISOString() };
+}
+
+app.get('/api/business/tuition', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        if (!businessId) return res.status(400).json({ error: 'businessId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+
+        const settings = biz.academyProfile?.tuitionSettings || { baseNote: '', tuitionItems: [], discounts: [], updatedAt: null };
+        const courses = Array.isArray(biz.academyProfile?.courses) ? biz.academyProfile.courses : [];
+        return res.json({ success: true, settings, courses });
+    } catch (err) {
+        console.error('Get Business Tuition Error:', err);
+        return res.status(500).json({ error: '수강료 및 할인 설정 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.put('/api/business/tuition', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        if (!businessId) return res.status(400).json({ error: 'businessId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const idx = businesses.findIndex(b => b.id === businessId);
+        if (idx === -1) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        if (businesses[idx].status !== 'approved') return res.status(403).json({ error: '승인 완료된 파트너만 수강료 설정을 저장할 수 있습니다.' });
+
+        const normalized = normalizeTuitionSettings(req.body);
+        businesses[idx].academyProfile = {
+            ...(businesses[idx].academyProfile || {}),
+            tuitionSettings: normalized,
+            updatedAt: new Date().toISOString()
+        };
+        businesses[idx].updatedAt = new Date().toISOString();
+
+        writeJsonFileSafe(BUSINESSES_PATH, businesses);
+        await saveBusinessToDB(businesses[idx]);
+        if (typeof academyListServerCache !== 'undefined' && academyListServerCache.clear) {
+            academyListServerCache.clear();
+        }
+
+        return res.json({ success: true, settings: normalized });
+    } catch (err) {
+        console.error('Save Business Tuition Error:', err);
+        return res.status(500).json({ error: '수강료 및 할인 설정 저장 중 오류가 발생했습니다.' });
+    }
+});
+
+// =========================================================================
+// 4-5. 파트너 통계 및 성과 분석 API (기간별 유입·전환 퍼널·채널 분석)
+// =========================================================================
+app.get('/api/business/analytics', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        const days = [7, 30, 90].includes(parseInt(req.query.days, 10)) ? parseInt(req.query.days, 10) : 30;
+        if (!businessId) return res.status(400).json({ error: 'businessId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+
+        const nowMs = Date.now();
+        const startMs = nowMs - days * 24 * 60 * 60 * 1000;
+        const bizNames = [biz.name, biz.bizName, biz.academyProfile?.targetAcademyName]
+            .filter(Boolean).map(s => String(s).trim().toLowerCase());
+
+        const allEvents = readJsonFileSafe(ANALYTICS_PATH, []);
+        const bizEventsAll = (Array.isArray(allEvents) ? allEvents : []).filter(e => {
+            if (!e) return false;
+            if (e.businessId === businessId) return true;
+            const eName = String(e.academyName || '').trim().toLowerCase();
+            return eName && bizNames.some(bn => eName === bn || eName.includes(bn));
+        });
+        const periodEvents = bizEventsAll.filter(e => {
+            const t = new Date(e.createdAt || 0).getTime();
+            return !isNaN(t) && t >= startMs;
+        });
+
+        const allInquiries = await loadInquiriesSafe();
+        const periodInquiries = (Array.isArray(allInquiries) ? allInquiries : []).filter(inq => {
+            if (!inq) return false;
+            const matchBiz = inq.businessId === businessId || (inq.academyName && bizNames.some(bn => String(inq.academyName).toLowerCase().includes(bn)));
+            const t = new Date(inq.createdAt || 0).getTime();
+            return matchBiz && !isNaN(t) && t >= startMs;
+        });
+
+        const allFavorites = readJsonFileSafe(FAVORITES_PATH, []);
+        const activeFavoritesCount = (Array.isArray(allFavorites) ? allFavorites : []).filter(f => {
+            if (!f || f.status === 'cancelled') return false;
+            return f.businessId === businessId || (f.targetName && bizNames.includes(String(f.targetName).trim().toLowerCase()));
+        }).length;
+
+        const allPromos = typeof loadPartnerPromos === 'function' ? await loadPartnerPromos() : readJsonFileSafe(PARTNER_PROMOS_PATH, []);
+        const periodPromos = (Array.isArray(allPromos) ? allPromos : []).filter(p => {
+            const t = new Date(p.createdAt || 0).getTime();
+            return p.businessId === businessId && !isNaN(t) && t >= startMs;
+        });
+        const promoSentCount = periodPromos.length;
+        const promoReachedParents = periodPromos.reduce((s, p) => s + (parseInt(p.recipientCount, 10) || 0), 0);
+
+        const reviews = biz.type !== 'real_estate' ? await fetchPartnerAcademyReviewsFromDB(biz) : [];
+        const reviewCount = reviews.length;
+        const avgRating = reviewCount > 0
+            ? Number((reviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / reviewCount).toFixed(1))
+            : 0;
+
+        const isImp = t => t === 'premium_impression';
+        const isClick = t => t === 'pin_click' || t === 'academy_pin_click' || t === 'housing_pin_click';
+        const isView = t => t === 'profile_view' || t === 'detail_view' || t === 'housing_view' || t === 'housing_detail_view';
+        const isContact = t => t === 'phone_click' || t === 'contact_click' || t === 'website_click';
+
+        const totalImpressions = periodEvents.filter(e => isImp(e.eventType)).length;
+        const pinClicks = periodEvents.filter(e => isClick(e.eventType)).length;
+        const profileViews = periodEvents.filter(e => isView(e.eventType)).length;
+        const contactClicks = periodEvents.filter(e => isContact(e.eventType)).length;
+        const inquiriesCount = periodInquiries.length;
+
+        const baseExposed = Math.max(totalImpressions, pinClicks + profileViews, 1);
+        const ctr = Number((((pinClicks + profileViews) / baseExposed) * 100).toFixed(1));
+        const conversionDenominator = Math.max(profileViews + pinClicks, 1);
+        const inquiryConversionRate = Number((((contactClicks + inquiriesCount) / conversionDenominator) * 100).toFixed(1));
+
+        // 일별 KST 추이 시리즈 생성 (최대 days일, 90일은 최근 일별 날짜 키로 집계)
+        const dailyMap = new Map();
+        for (let i = days - 1; i >= 0; i--) {
+            const dObj = new Date(nowMs - i * 24 * 60 * 60 * 1000);
+            const kstStr = getKstDateString(dObj);
+            dailyMap.set(kstStr, {
+                date: kstStr,
+                label: kstStr.slice(5).replace('-', '/'),
+                impressions: 0,
+                clicks: 0,
+                views: 0,
+                contacts: 0,
+                inquiries: 0
+            });
+        }
+        periodEvents.forEach(e => {
+            const k = getKstDateString(e.createdAt);
+            const bucket = dailyMap.get(k);
+            if (!bucket) return;
+            if (isImp(e.eventType)) bucket.impressions++;
+            else if (isClick(e.eventType)) bucket.clicks++;
+            else if (isView(e.eventType)) bucket.views++;
+            else if (isContact(e.eventType)) bucket.contacts++;
+        });
+        periodInquiries.forEach(inq => {
+            const k = getKstDateString(inq.createdAt);
+            const bucket = dailyMap.get(k);
+            if (bucket) bucket.inquiries++;
+        });
+
+        const funnel = [
+            { step: '지도 노출 · 배지', count: Math.max(totalImpressions, pinClicks + profileViews) },
+            { step: '지도 핀 클릭', count: pinClicks },
+            { step: '상세 프로필 열람', count: profileViews },
+            { step: '전화·상담 문의 전환', count: contactClicks + inquiriesCount }
+        ];
+
+        const channelCounts = {
+            '지도 스폰서 노출': totalImpressions,
+            '지도 핀 탐색 클릭': pinClicks,
+            '상세 정보 조회': profileViews,
+            '전화·온라인 연락': contactClicks,
+            '1:1 상담 접수': inquiriesCount,
+            '학부모 홍보 알림 도달': promoReachedParents
+        };
+        const totalChannelActions = Object.values(channelCounts).reduce((a, b) => a + b, 0) || 1;
+        const channelBreakdown = Object.entries(channelCounts).map(([label, count]) => ({
+            label,
+            count,
+            share: Math.round((count / totalChannelActions) * 100)
+        }));
+
+        const recentEvents = [...periodEvents]
+            .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+            .slice(0, 20)
+            .map(e => ({
+                id: e.id,
+                eventType: e.eventType,
+                academyName: e.academyName || biz.name,
+                createdAt: e.createdAt,
+                detail: e.metadata?.school_name || e.metadata?.schoolName || e.metadata?.address || ''
+            }));
+
+        const insights = [];
+        if (profileViews > 0 && contactClicks + inquiriesCount === 0) {
+            insights.push('상세 프로필 조회 대비 직접 문의 전환을 높이기 위해 [수강료 및 할인 설정]과 [강좌 / 반 편성] 안내를 최신화해 보세요.');
+        } else if (contactClicks + inquiriesCount > 0) {
+            insights.push(`최근 ${days}일 동안 총 ${contactClicks + inquiriesCount}건의 상담·연락 전환이 발생했습니다 (문의 전환율 ${inquiryConversionRate}%).`);
+        } else {
+            insights.push(`최근 ${days}일간 누적 유입 데이터를 모니터링하고 있습니다. 타깃 학교 반경 학부모 홍보글 발송으로 초기 노출을 늘려보세요.`);
+        }
+        if (promoSentCount > 0) {
+            insights.push(`최근 ${days}일간 학부모 홍보글 ${promoSentCount}회 발송을 통해 총 ${promoReachedParents.toLocaleString()}명의 타깃 학부모에게 도달했습니다.`);
+        } else {
+            insights.push('타깃 학교 반경 학부모 홍보글(AI 전단지)을 발송하면 인근 학부모 알림함으로 바로 도달해 유입을 크게 늘릴 수 있습니다.');
+        }
+
+        return res.json({
+            success: true,
+            days,
+            summary: {
+                totalImpressions,
+                pinClicks,
+                profileViews,
+                contactClicks,
+                inquiriesCount,
+                favoritesCount: activeFavoritesCount,
+                promoSentCount,
+                promoReachedParents,
+                ctr,
+                inquiryConversionRate,
+                reviewCount,
+                avgRating
+            },
+            dailySeries: Array.from(dailyMap.values()),
+            funnel,
+            channelBreakdown,
+            recentEvents,
+            insights
+        });
+    } catch (err) {
+        console.error('Business Analytics API Error:', err);
+        return res.status(500).json({ error: '통계 및 성과 분석 조회 중 오류가 발생했습니다.' });
+    }
+});
+
 // 5. 사업자 대시보드 통계 및 문의 조회 (P-04, P-08, 인증 필수)
 app.get('/api/business/dashboard', requireBusinessOrAdminAuth, async (req, res) => {
     try {
@@ -8684,7 +9357,7 @@ app.get('/api/business/dashboard', requireBusinessOrAdminAuth, async (req, res) 
         }
 
         // 해당 사업자의 학부모 문의 내역 (businessId, targetBusinessId 또는 학원명 일치 항목)
-        const allInquiries = readJsonFileSafe(INQUIRIES_PATH, []);
+        const allInquiries = await loadInquiriesSafe();
         const inquiries = biz
             ? allInquiries.filter(iq => {
                 if (iq.businessId === biz.id || iq.targetBusinessId === biz.id) return true;
@@ -10232,8 +10905,55 @@ app.get('/api/analytics/top-academies', async (req, res) => {
     }
 });
 
-// 10. 학부모 1:1 상담 문의 접수 API (P-09, P-11)
-app.post('/api/inquiries', (req, res) => {
+// 10. 학부모 1:1 상담 문의 영속화 헬퍼 및 접수/관리 API (P-09, P-11)
+let cachedInquiriesList = null;
+let lastInquiriesFetchTime = 0;
+
+async function loadInquiriesSafe(force = false) {
+    if (!force && Array.isArray(cachedInquiriesList) && (Date.now() - lastInquiriesFetchTime < 5 * 60 * 1000)) {
+        return cachedInquiriesList;
+    }
+    const localList = readJsonFileSafe(INQUIRIES_PATH, []);
+    const dbList = typeof fetchJsonAssetFromBlogPosts === 'function'
+        ? await fetchJsonAssetFromBlogPosts(INQUIRIES_ASSET_ID, null)
+        : null;
+    let merged = Array.isArray(localList) ? [...localList] : [];
+    if (Array.isArray(dbList)) {
+        const map = new Map();
+        merged.forEach(item => { if (item && item.id) map.set(item.id, item); });
+        dbList.forEach(item => { if (item && item.id) map.set(item.id, item); });
+        merged = Array.from(map.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    }
+    writeJsonFileSafe(INQUIRIES_PATH, merged.slice(0, 3000));
+    cachedInquiriesList = merged.slice(0, 3000);
+    lastInquiriesFetchTime = Date.now();
+    return cachedInquiriesList;
+}
+
+async function saveInquiriesSafe(list) {
+    const cleanList = (Array.isArray(list) ? list : [])
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+        .slice(0, 3000);
+    cachedInquiriesList = cleanList;
+    lastInquiriesFetchTime = Date.now();
+    writeJsonFileSafe(INQUIRIES_PATH, cleanList);
+    if (typeof saveJsonAssetToBlogPosts === 'function') {
+        await saveJsonAssetToBlogPosts(INQUIRIES_ASSET_ID, 'inquiries.json', cleanList);
+    }
+}
+
+function matchBusinessInquiry(iq, biz) {
+    if (!iq || !biz) return false;
+    if (iq.businessId === biz.id || iq.targetBusinessId === biz.id) return true;
+    const iqTarget = (iq.targetAcademyName || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!iqTarget) return false;
+    const candidateNames = [biz.name, biz.bizName, biz.academyProfile?.targetAcademyName]
+        .filter(Boolean)
+        .map(s => String(s).trim().toLowerCase().replace(/\s+/g, ''));
+    return candidateNames.some(c => c && (iqTarget === c || iqTarget.includes(c) || c.includes(iqTarget)));
+}
+
+app.post('/api/inquiries', async (req, res) => {
     try {
         const {
             targetBusinessId,
@@ -10241,6 +10961,8 @@ app.post('/api/inquiries', (req, res) => {
             targetAcademyName,
             parentName,
             parentPhone,
+            parentEmail = '',
+            userId = '',
             studentGrade = '',
             inquiryContent,
             preferredTime = '',
@@ -10259,35 +10981,41 @@ app.post('/api/inquiries', (req, res) => {
             return res.status(400).json({ error: '개인정보 수집 및 상담 전달 동의가 필요합니다.' });
         }
 
-        const inquiries = readJsonFileSafe(INQUIRIES_PATH, []);
+        const inquiries = await loadInquiriesSafe();
         const newInquiry = {
-            id: `inq_${Date.now()}`,
+            id: `inq_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
             businessId: effectiveBizId,
             targetBusinessId: effectiveBizId,
             targetAcademyName: targetAcademyName || '해당 파트너 기관',
             parentName: (parentName || '학부모').trim(),
             parentPhone: parentPhone.trim(),
+            parentEmail: String(parentEmail || '').trim().toLowerCase(),
+            userId: String(userId || '').trim(),
             studentGrade: (studentGrade || '').trim(),
             inquiryContent: inquiryContent.trim(),
             preferredTime: (preferredTime || '').trim(),
             consentAgreed: true,
             status: 'new', // new -> contacted -> resolved
+            partnerMemo: '',
+            replyText: '',
+            repliedAt: null,
             createdAt: new Date().toISOString()
         };
 
-        inquiries.push(newInquiry);
-        writeJsonFileSafe(INQUIRIES_PATH, inquiries);
+        const updatedInquiries = [newInquiry, ...inquiries];
+        await saveInquiriesSafe(updatedInquiries);
 
         // 이벤트 기록
         const events = readJsonFileSafe(ANALYTICS_PATH, []);
         events.push({
             id: `evt_${Date.now()}`,
             businessId: effectiveBizId,
+            academyName: newInquiry.targetAcademyName,
             eventType: 'inquiry_submitted',
             metadata: { studentGrade },
             createdAt: new Date().toISOString()
         });
-        writeJsonFileSafe(ANALYTICS_PATH, events.slice(-5000));
+        writeJsonFileSafe(ANALYTICS_PATH, events.slice(-10000));
 
         return res.json({
             success: true,
@@ -10301,12 +11029,12 @@ app.post('/api/inquiries', (req, res) => {
 });
 
 // 10-1. 학부모 상담 문의 내역 조회 API
-app.get('/api/inquiries', (req, res) => {
+app.get('/api/inquiries', async (req, res) => {
     try {
         const { businessId, bizId, academyName, targetName } = req.query;
         const targetId = (businessId || bizId || '').trim();
         const targetAca = (academyName || targetName || '').trim().toLowerCase().replace(/\s+/g, '');
-        const inquiries = readJsonFileSafe(INQUIRIES_PATH, []);
+        const inquiries = await loadInquiriesSafe();
 
         if (targetId || targetAca) {
             const filtered = inquiries.filter(iq => {
@@ -10324,6 +11052,161 @@ app.get('/api/inquiries', (req, res) => {
     } catch (err) {
         console.error('Get Inquiries Error:', err);
         return res.status(200).json({ success: false, inquiries: [], count: 0 });
+    }
+});
+
+// 10-1b. 파트너 전용 1:1 상담 문의 목록·상태·메모·답변 알림 관리 API
+app.get('/api/business/inquiries', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        if (!businessId) return res.status(400).json({ error: 'businessId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+
+        const allInquiries = await loadInquiriesSafe();
+        const myInquiries = allInquiries.filter(iq => matchBusinessInquiry(iq, biz));
+
+        const summary = {
+            total: myInquiries.length,
+            newCount: myInquiries.filter(i => (i.status || 'new') === 'new').length,
+            contactedCount: myInquiries.filter(i => i.status === 'contacted').length,
+            resolvedCount: myInquiries.filter(i => i.status === 'resolved').length,
+            repliedCount: myInquiries.filter(i => Boolean(i.replyText && String(i.replyText).trim())).length
+        };
+
+        return res.json({ success: true, inquiries: myInquiries, summary });
+    } catch (err) {
+        console.error('Get Business Inquiries Error:', err);
+        return res.status(500).json({ error: '1:1 상담 문의 목록 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.put('/api/business/inquiries/:inquiryId', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const inquiryId = String(req.params.inquiryId || '').trim();
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        if (!businessId || !inquiryId) {
+            return res.status(400).json({ error: 'businessId와 inquiryId가 필요합니다.' });
+        }
+
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+        if (biz.status !== 'approved') return res.status(403).json({ error: '승인 완료된 파트너만 문의를 관리할 수 있습니다.' });
+
+        const inquiries = await loadInquiriesSafe();
+        const idx = inquiries.findIndex(iq => iq.id === inquiryId);
+        if (idx === -1) return res.status(404).json({ error: '해당 상담 문의를 찾을 수 없습니다.' });
+        if (!matchBusinessInquiry(inquiries[idx], biz)) {
+            return res.status(403).json({ error: '본인 사업자 문의만 수정할 수 있습니다.' });
+        }
+
+        const validStatuses = ['new', 'contacted', 'resolved'];
+        const prev = inquiries[idx];
+        const nextStatus = req.body.status && validStatuses.includes(req.body.status) ? req.body.status : (prev.status || 'new');
+        const nextMemo = req.body.partnerMemo !== undefined ? String(req.body.partnerMemo || '').trim().slice(0, 500) : (prev.partnerMemo || '');
+        const nextReply = req.body.replyText !== undefined ? String(req.body.replyText || '').trim().slice(0, 500) : (prev.replyText || '');
+        const shouldAutoResolve = nextReply.length >= 2 && nextStatus === 'new';
+
+        const updatedItem = {
+            ...prev,
+            status: shouldAutoResolve ? 'resolved' : nextStatus,
+            partnerMemo: nextMemo,
+            replyText: nextReply,
+            repliedAt: nextReply.length >= 2 ? (prev.repliedAt || new Date().toISOString()) : prev.repliedAt,
+            updatedAt: new Date().toISOString()
+        };
+        inquiries[idx] = updatedItem;
+        await saveInquiriesSafe(inquiries);
+
+        // 학부모 답변 알림 발송
+        let notifiedParent = false;
+        const sendNotification = req.body.sendNotification !== false;
+        if (sendNotification && req.body.replyText !== undefined && nextReply.length >= 2) {
+            try {
+                let targetEmail = String(updatedItem.parentEmail || '').trim().toLowerCase();
+                let targetUserId = String(updatedItem.userId || '').trim();
+                const cleanPhone = String(updatedItem.parentPhone || '').replace(/\D/g, '');
+
+                if (!targetEmail && cleanPhone.length >= 9) {
+                    const uRes = await fetch(`${SUPABASE_URL}/rest/v1/users?select=id,email,phone&limit=5000`, {
+                        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+                        signal: AbortSignal.timeout(4000)
+                    });
+                    if (uRes.ok) {
+                        const rows = await uRes.json();
+                        const matchedUser = (Array.isArray(rows) ? rows : []).find(u =>
+                            String(u.phone || '').replace(/\D/g, '') === cleanPhone
+                        );
+                        if (matchedUser) {
+                            targetEmail = String(matchedUser.email || '').trim().toLowerCase();
+                            targetUserId = String(matchedUser.id || '').trim();
+                        }
+                    }
+                }
+
+                if (targetEmail || targetUserId) {
+                    const bizDisplayName = String(biz.bizName || biz.name || '파트너').trim();
+                    const prof = biz.type === 'real_estate' ? (biz.realEstateProfile || {}) : (biz.academyProfile || {});
+                    const lat = parseFloat(prof.lat || biz.lat) || '';
+                    const lng = parseFloat(prof.lng || biz.lng) || '';
+                    const lp = new URLSearchParams();
+                    if (lat && lng) { lp.set('lat', String(lat)); lp.set('lng', String(lng)); }
+                    lp.set('name', bizDisplayName);
+                    if (biz.type !== 'real_estate') lp.set('academy', bizDisplayName);
+                    lp.set('autoClick', '1');
+
+                    const savedNoti = await saveNotificationToDB({
+                        userId: targetUserId,
+                        email: targetEmail,
+                        type: 'inquiry_reply',
+                        title: `[${bizDisplayName}] 1:1 상담 문의 답변이 도착했습니다`,
+                        message: nextReply,
+                        reason: String(updatedItem.inquiryContent || '').slice(0, 120),
+                        link: `/?${lp.toString()}`,
+                        isRead: false
+                    });
+                    notifiedParent = Boolean(savedNoti);
+                }
+            } catch (notiErr) {
+                console.warn('[Inquiry Reply Notification Warn]:', notiErr.message);
+            }
+        }
+
+        return res.json({
+            success: true,
+            inquiry: updatedItem,
+            notifiedParent
+        });
+    } catch (err) {
+        console.error('Update Business Inquiry Error:', err);
+        return res.status(500).json({ error: '문의 정보 저장 중 오류가 발생했습니다.' });
+    }
+});
+
+app.delete('/api/business/inquiries/:inquiryId', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const inquiryId = String(req.params.inquiryId || '').trim();
+        const businessId = String(req.query.businessId || req.body?.businessId || req.query.bizId || '').trim();
+        if (!businessId || !inquiryId) return res.status(400).json({ error: 'businessId와 inquiryId가 필요합니다.' });
+
+        const businesses = await syncBusinessesFromDB(false);
+        const biz = businesses.find(b => b.id === businessId);
+        if (!biz) return res.status(404).json({ error: '사업자 정보를 찾을 수 없습니다.' });
+
+        const inquiries = await loadInquiriesSafe();
+        const target = inquiries.find(iq => iq.id === inquiryId);
+        if (!target) return res.status(404).json({ error: '삭제할 문의를 찾을 수 없습니다.' });
+        if (!matchBusinessInquiry(target, biz)) return res.status(403).json({ error: '본인 사업자 문의만 삭제할 수 있습니다.' });
+
+        const remaining = inquiries.filter(iq => iq.id !== inquiryId);
+        await saveInquiriesSafe(remaining);
+        return res.json({ success: true, deletedId: inquiryId });
+    } catch (err) {
+        console.error('Delete Business Inquiry Error:', err);
+        return res.status(500).json({ error: '문의 삭제 중 오류가 발생했습니다.' });
     }
 });
 
@@ -10441,6 +11324,863 @@ app.post('/api/favorites/track', async (req, res) => {
     } catch (err) {
         console.error('Favorite Track Error:', err);
         return res.status(500).json({ error: '관심 등록 추적 중 오류가 발생했습니다.' });
+    }
+});
+
+// =========================================================================
+// 📣 파트너 지정 학교 반경 내 학부모 홍보글 발송 & 학부모 수신 설정 API
+// =========================================================================
+let cachedNotificationPrefs = null;
+let lastNotiPrefsFetchTime = 0;
+let cachedPartnerPromos = null;
+let lastPartnerPromosFetchTime = 0;
+const PROMO_ASSET_CACHE_TTL = 5 * 60 * 1000;
+const DAILY_PROMO_SEND_LIMIT = 3;
+
+async function fetchJsonAssetFromBlogPosts(assetId, fallbackValue) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${encodeURIComponent(assetId)}&select=content`, {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+            signal: AbortSignal.timeout(4000)
+        });
+        if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows[0] && rows[0].content) {
+                const parsed = JSON.parse(rows[0].content);
+                return parsed;
+            }
+        }
+    } catch (e) {
+        console.warn(`[Asset Fetch Error: ${assetId}]`, e.message);
+    }
+    return fallbackValue;
+}
+
+async function saveJsonAssetToBlogPosts(assetId, title, dataObj) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify({
+                id: assetId,
+                slug: assetId,
+                title,
+                category: '__asset__',
+                summary: `system_json_asset_${assetId}`,
+                content: JSON.stringify(dataObj),
+                is_published: false,
+                updated_at: new Date().toISOString()
+            }),
+            signal: AbortSignal.timeout(4000)
+        });
+        if (!res.ok) {
+            console.warn(`[Asset Save Error: ${assetId}]`, res.status);
+        }
+    } catch (e) {
+        console.warn(`[Asset Save Error: ${assetId}]`, e.message);
+    }
+}
+
+async function loadNotificationPrefs(force = false) {
+    if (!force && cachedNotificationPrefs && (Date.now() - lastNotiPrefsFetchTime < PROMO_ASSET_CACHE_TTL)) {
+        return cachedNotificationPrefs;
+    }
+    const localData = readJsonFileSafe(NOTIFICATION_PREFS_PATH, {});
+    const dbData = await fetchJsonAssetFromBlogPosts(NOTIFICATION_PREFS_ASSET_ID, null);
+    const merged = (dbData && typeof dbData === 'object' && !Array.isArray(dbData))
+        ? { ...(localData || {}), ...dbData }
+        : (localData && typeof localData === 'object' ? localData : {});
+    writeJsonFileSafe(NOTIFICATION_PREFS_PATH, merged);
+    cachedNotificationPrefs = merged;
+    lastNotiPrefsFetchTime = Date.now();
+    return merged;
+}
+
+async function saveNotificationPrefs(prefsObj) {
+    const cleanObj = (prefsObj && typeof prefsObj === 'object') ? prefsObj : {};
+    cachedNotificationPrefs = cleanObj;
+    lastNotiPrefsFetchTime = Date.now();
+    writeJsonFileSafe(NOTIFICATION_PREFS_PATH, cleanObj);
+    await saveJsonAssetToBlogPosts(NOTIFICATION_PREFS_ASSET_ID, 'notification_prefs.json', cleanObj);
+}
+
+async function loadPartnerPromos(force = false) {
+    if (!force && Array.isArray(cachedPartnerPromos) && (Date.now() - lastPartnerPromosFetchTime < PROMO_ASSET_CACHE_TTL)) {
+        return cachedPartnerPromos;
+    }
+    const localList = readJsonFileSafe(PARTNER_PROMOS_PATH, []);
+    const dbList = await fetchJsonAssetFromBlogPosts(PARTNER_PROMOS_ASSET_ID, null);
+    let merged = Array.isArray(dbList) ? dbList : (Array.isArray(localList) ? localList : []);
+    if (Array.isArray(dbList) && Array.isArray(localList)) {
+        const map = new Map();
+        [...localList, ...dbList].forEach(item => {
+            if (item && item.id) map.set(item.id, item);
+        });
+        merged = Array.from(map.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    }
+    writeJsonFileSafe(PARTNER_PROMOS_PATH, merged.slice(0, 1000));
+    cachedPartnerPromos = merged.slice(0, 1000);
+    lastPartnerPromosFetchTime = Date.now();
+    return cachedPartnerPromos;
+}
+
+async function savePartnerPromos(promoList) {
+    const cleanList = Array.isArray(promoList) ? promoList.slice(0, 1000) : [];
+    cachedPartnerPromos = cleanList;
+    lastPartnerPromosFetchTime = Date.now();
+    writeJsonFileSafe(PARTNER_PROMOS_PATH, cleanList);
+    await saveJsonAssetToBlogPosts(PARTNER_PROMOS_ASSET_ID, 'partner_promos.json', cleanList);
+}
+
+// 학부모 알림 수신 설정 조회/저장 API
+app.get('/api/notifications/preferences', async (req, res) => {
+    try {
+        const email = String(req.query.email || '').trim().toLowerCase();
+        if (!email) {
+            return res.status(400).json({ error: '이메일 정보가 필요합니다.' });
+        }
+        const prefsMap = await loadNotificationPrefs();
+        const userPref = prefsMap[email] || {};
+        return res.json({
+            success: true,
+            email,
+            preferences: {
+                schoolNoticeEnabled: userPref.schoolNoticeEnabled !== false,
+                academyPromoEnabled: userPref.academyPromoEnabled !== false,
+                updatedAt: userPref.updatedAt || null
+            }
+        });
+    } catch (err) {
+        console.error('Get Notification Preferences Error:', err);
+        return res.status(500).json({ error: '알림 수신 설정 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.post('/api/notifications/preferences', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+        if (!email) {
+            return res.status(400).json({ error: '이메일 정보가 필요합니다.' });
+        }
+        const prefsMap = await loadNotificationPrefs();
+        const prev = prefsMap[email] || {};
+        const nextPref = {
+            schoolNoticeEnabled: typeof req.body.schoolNoticeEnabled === 'boolean'
+                ? req.body.schoolNoticeEnabled
+                : (prev.schoolNoticeEnabled !== false),
+            academyPromoEnabled: typeof req.body.academyPromoEnabled === 'boolean'
+                ? req.body.academyPromoEnabled
+                : (prev.academyPromoEnabled !== false),
+            updatedAt: new Date().toISOString()
+        };
+        prefsMap[email] = nextPref;
+        await saveNotificationPrefs(prefsMap);
+        return res.json({ success: true, email, preferences: nextPref });
+    } catch (err) {
+        console.error('Save Notification Preferences Error:', err);
+        return res.status(500).json({ error: '알림 수신 설정 저장 중 오류가 발생했습니다.' });
+    }
+});
+
+function getKstDateString(dateInput = new Date()) {
+    const d = new Date(dateInput);
+    const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    return kst.toISOString().slice(0, 10);
+}
+
+function getBusinessPlanTierForPromo(biz, subData) {
+    if (!biz) return 'free';
+    const now = new Date();
+    const activeSub = ((subData && subData.subscriptions) || []).find(s =>
+        s.businessId === biz.id && s.status === 'active' && new Date(s.endDate) > now
+    );
+    if (activeSub && activeSub.productId) {
+        const pid = String(activeSub.productId).toLowerCase();
+        if (pid.includes('team')) return 'team';
+        if (pid.includes('premium')) return 'premium';
+        if (pid.includes('pro')) return 'pro';
+        if (pid.includes('basic')) return 'basic';
+    }
+    const prof = biz.type === 'real_estate' ? (biz.realEstateProfile || {}) : (biz.academyProfile || {});
+    const planKey = String(prof.membershipPlan || '').trim().toLowerCase();
+    if (['team', 'premium', 'pro', 'basic'].includes(planKey)) return planKey;
+    if (prof.isPremium) return 'premium';
+    return 'free';
+}
+
+function verifyPartnerPromoPermission(biz, subData) {
+    if (!biz) {
+        return { ok: false, status: 404, error: '사업자 정보를 찾을 수 없습니다.' };
+    }
+    if (biz.status !== 'approved') {
+        return { ok: false, status: 403, error: '관리자 승인이 완료된 파트너만 학부모 홍보글을 발송할 수 있습니다.' };
+    }
+    const tier = getBusinessPlanTierForPromo(biz, subData);
+    if (!['pro', 'premium', 'team'].includes(tier)) {
+        return { ok: false, status: 403, error: '지정 학교 반경 학부모 홍보글 발송은 PRO 이상 멤버십 파트너 전용 기능입니다.' };
+    }
+    return { ok: true, tier };
+}
+
+function getPartnerTargetSchoolsForPromo(biz, allSchools = []) {
+    if (!biz) return [];
+    if (biz.type === 'real_estate') {
+        const reProf = biz.realEstateProfile || {};
+        if (Array.isArray(reProf.targetSchools) && reProf.targetSchools.length > 0) {
+            return [...new Set(reProf.targetSchools.map(normalizeSchoolSlotName).filter(Boolean))];
+        }
+        const bLat = parseFloat(reProf.lat || biz.lat);
+        const bLng = parseFloat(reProf.lng || biz.lng);
+        if (!isNaN(bLat) && !isNaN(bLng) && Array.isArray(allSchools)) {
+            let closestName = '';
+            let minDist = Infinity;
+            for (const sch of allSchools) {
+                if (!sch.lat || !sch.lng || !sch.school_name) continue;
+                const d = calcDistanceMeters(bLat, bLng, parseFloat(sch.lat), parseFloat(sch.lng));
+                if (d < minDist) {
+                    minDist = d;
+                    closestName = normalizeSchoolSlotName(sch.school_name);
+                }
+            }
+            if (closestName && minDist <= 3000) return [closestName];
+        }
+        return [];
+    }
+    return getBusinessTargetSchools(biz, allSchools);
+}
+
+function extractAddressRegionTokens(addrStr = '') {
+    const raw = String(addrStr || '').trim();
+    if (!raw) return { sigungu: '', dong: '', road: '' };
+    const clean = raw.replace(/\(.*?\)/g, ' ').trim();
+    const tokens = clean.split(/\s+/).filter(Boolean);
+    const sigungu = tokens.find(t => /(구|시|군)$/.test(t) && !/특별시$|광역시$|특별자치시$|도$/.test(t)) || '';
+    const dongMatch = raw.match(/([가-힣0-9]+(?:동|읍|면))\b/) || raw.match(/\(([가-힣0-9]+(?:동|읍|면))[^)]*\)/);
+    const dong = (dongMatch && dongMatch[1]) ? dongMatch[1] : (tokens.find(t => /(동|읍|면)$/.test(t)) || '');
+    const road = tokens.find(t => /^[가-힣0-9]+(?:로|길)$/.test(t)) || '';
+    return { sigungu, dong, road };
+}
+
+function parseNeisTargetMajorSchoolId(targetMajor = '') {
+    const str = String(targetMajor || '').trim();
+    if (!str) return '';
+    const parts = str.split(':::');
+    for (const p of parts) {
+        const trimmed = String(p || '').trim();
+        if (/^\d{7}$/.test(trimmed)) return trimmed;
+    }
+    return '';
+}
+
+async function fetchUsersAndNeisProfilesForPromo() {
+    let dbUsers = [];
+    let neisProfiles = [];
+    try {
+        const [uRes, nRes] = await Promise.all([
+            fetch(`${SUPABASE_URL}/rest/v1/users?select=id,email,name,role,address,is_active&limit=5000`, {
+                headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+                signal: AbortSignal.timeout(5000)
+            }),
+            fetch(`${SUPABASE_URL}/rest/v1/user_neis_profiles?select=user_id,school_name,target_major&limit=5000`, {
+                headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+                signal: AbortSignal.timeout(5000)
+            })
+        ]);
+        if (uRes.ok) {
+            const rows = await uRes.json();
+            if (Array.isArray(rows)) dbUsers = rows;
+        }
+        if (nRes.ok) {
+            const rows = await nRes.json();
+            if (Array.isArray(rows)) neisProfiles = rows;
+        }
+    } catch (e) {
+        console.warn('[Promo Parent Fetch Error]:', e.message);
+    }
+
+    const localUsers = typeof readUsers === 'function' ? readUsers() : readJsonFileSafe(USERS_PATH, []);
+    const userMap = new Map();
+    (Array.isArray(localUsers) ? localUsers : []).forEach(u => {
+        const email = String(u.email || '').trim().toLowerCase();
+        if (!email) return;
+        userMap.set(email, {
+            id: u.id || '',
+            email,
+            role: u.role || 'parent',
+            address: u.address || '',
+            is_active: u.is_active !== false
+        });
+    });
+    dbUsers.forEach(u => {
+        const email = String(u.email || '').trim().toLowerCase();
+        if (!email) return;
+        const prev = userMap.get(email) || {};
+        userMap.set(email, {
+            id: u.id || prev.id || '',
+            email,
+            role: u.role || prev.role || 'parent',
+            address: u.address || prev.address || '',
+            is_active: u.is_active !== false
+        });
+    });
+
+    const neisByUserId = new Map();
+    neisProfiles.forEach(np => {
+        if (!np || !np.user_id) return;
+        const list = neisByUserId.get(np.user_id) || [];
+        list.push({
+            schoolName: normalizeSchoolSlotName(np.school_name),
+            schoolId: parseNeisTargetMajorSchoolId(np.target_major)
+        });
+        neisByUserId.set(np.user_id, list);
+    });
+
+    return { users: Array.from(userMap.values()), neisByUserId };
+}
+
+async function findParentsInSchoolRadius({ biz, selectedSchoolName = 'all', radiusMeters = 1000, allSchools = [] }) {
+    const cleanRadius = Math.min(Math.max(parseInt(radiusMeters, 10) || 1000, 300), 3000);
+    const myTargetSchools = getPartnerTargetSchoolsForPromo(biz, allSchools);
+    const reqSchool = normalizeSchoolSlotName(selectedSchoolName);
+
+    let activeTargetNames = myTargetSchools;
+    if (reqSchool && reqSchool !== 'all') {
+        activeTargetNames = [reqSchool];
+    }
+
+    // 타깃 학교 객체 매핑 (동명이교 시 파트너 좌표와 가장 가까운 학교 우선 선택)
+    const profLatLng = biz.type === 'real_estate' ? (biz.realEstateProfile || {}) : (biz.academyProfile || {});
+    const bLat = parseFloat(profLatLng.lat || biz.lat);
+    const bLng = parseFloat(profLatLng.lng || biz.lng);
+    const hasBizCoords = !isNaN(bLat) && !isNaN(bLng);
+
+    const targetSchoolObjs = [];
+    activeTargetNames.forEach(tName => {
+        const candidates = allSchools.filter(s => normalizeSchoolSlotName(s.school_name) === tName && s.lat && s.lng);
+        if (candidates.length === 0) return;
+        let chosen = candidates[0];
+        if (candidates.length > 1 && hasBizCoords) {
+            chosen = candidates.reduce((best, cur) => {
+                const bestD = calcDistanceMeters(bLat, bLng, parseFloat(best.lat), parseFloat(best.lng));
+                const curD = calcDistanceMeters(bLat, bLng, parseFloat(cur.lat), parseFloat(cur.lng));
+                return curD < bestD ? cur : best;
+            });
+        }
+        targetSchoolObjs.push(chosen);
+    });
+
+    // 반경 내 학교 ID / 학교명 / 생활권 동·도로명 토큰 수집
+    const schoolIdsInRadius = new Set();
+    const schoolNamesInRadius = new Set();
+    const regionTokens = [];
+
+    targetSchoolObjs.forEach(tSch => {
+        const tLat = parseFloat(tSch.lat);
+        const tLng = parseFloat(tSch.lng);
+        if (tSch.school_id) schoolIdsInRadius.add(String(tSch.school_id).trim());
+        if (tSch.school_name) schoolNamesInRadius.add(normalizeSchoolSlotName(tSch.school_name));
+        const baseTok = extractAddressRegionTokens(tSch.address || '');
+        if (baseTok.dong || baseTok.road) regionTokens.push(baseTok);
+
+        allSchools.forEach(sch => {
+            if (!sch.lat || !sch.lng) return;
+            const d = calcDistanceMeters(tLat, tLng, parseFloat(sch.lat), parseFloat(sch.lng));
+            if (d <= cleanRadius) {
+                if (sch.school_id) schoolIdsInRadius.add(String(sch.school_id).trim());
+                if (sch.school_name) schoolNamesInRadius.add(normalizeSchoolSlotName(sch.school_name));
+                const tok = extractAddressRegionTokens(sch.address || '');
+                if (tok.dong || tok.road) regionTokens.push(tok);
+            }
+        });
+    });
+
+    const [{ users, neisByUserId }, prefsMap] = await Promise.all([
+        fetchUsersAndNeisProfilesForPromo(),
+        loadNotificationPrefs()
+    ]);
+
+    const allFavorites = readJsonFileSafe(FAVORITES_PATH, []);
+    const bizDisplayName = String(biz.bizName || biz.name || '').trim();
+    const favEmails = new Set();
+    (Array.isArray(allFavorites) ? allFavorites : []).forEach(fav => {
+        const fBizId = String(fav.businessId || '').trim();
+        const fTargetName = String(fav.targetName || '').trim();
+        const fEmail = String(fav.userEmail || '').trim().toLowerCase();
+        if (!fEmail) return;
+        if ((biz.id && fBizId === biz.id) || (bizDisplayName && fTargetName === bizDisplayName)) {
+            favEmails.add(fEmail);
+        }
+    });
+
+    const senderEmail = String(biz.email || '').trim().toLowerCase();
+    const recipients = [];
+    const seenEmails = new Set();
+    let byChildSchool = 0;
+    let byAddress = 0;
+    let byFavorite = 0;
+
+    users.forEach(u => {
+        if (!u || !u.email || u.is_active === false) return;
+        const email = u.email.toLowerCase();
+        if (seenEmails.has(email)) return;
+        if (email === senderEmail) return;
+        if (u.role === 'admin' || u.role === 'business') return;
+
+        // 학부모 수신 거부 여부 확인
+        const pref = prefsMap[email];
+        if (pref && pref.academyPromoEnabled === false) return;
+
+        let matchedChild = false;
+        let matchedAddr = false;
+        let matchedFav = favEmails.has(email);
+
+        // 1) 자녀 학교(NEIS 프로필)가 타깃 학교 또는 반경 내 학교에 해당하는지 검사
+        const childProfiles = u.id ? (neisByUserId.get(u.id) || []) : [];
+        for (const cp of childProfiles) {
+            if ((cp.schoolId && schoolIdsInRadius.has(cp.schoolId)) ||
+                (cp.schoolName && schoolNamesInRadius.has(cp.schoolName))) {
+                matchedChild = true;
+                break;
+            }
+        }
+
+        // 2) 회원 주소가 타깃 학교 반경 생활권(시군구 + 동 또는 도로명)에 해당하는지 검사
+        if (!matchedChild && u.address && regionTokens.length > 0) {
+            const addr = String(u.address);
+            matchedAddr = regionTokens.some(tok => {
+                if (!tok.dong && !tok.road) return false;
+                const matchDetail = (tok.dong && addr.includes(tok.dong)) || (tok.road && addr.includes(tok.road));
+                if (tok.sigungu) {
+                    return addr.includes(tok.sigungu) && matchDetail;
+                }
+                return matchDetail;
+            });
+        }
+
+        if (matchedChild || matchedAddr || matchedFav) {
+            seenEmails.add(email);
+            if (matchedChild) byChildSchool++;
+            else if (matchedAddr) byAddress++;
+            else if (matchedFav) byFavorite++;
+
+            recipients.push({
+                userId: u.id || '',
+                email
+            });
+        }
+    });
+
+    return {
+        targetSchools: myTargetSchools,
+        selectedSchool: reqSchool || 'all',
+        resolvedTargetSchools: targetSchoolObjs.map(s => s.school_name),
+        radius: cleanRadius,
+        recipientCount: recipients.length,
+        breakdown: { byChildSchool, byAddress, byFavorite },
+        recipients
+    };
+}
+
+// 10-4. 지정 학교 반경 내 예상 수신 학부모 수 조회 API (개인정보 비노출)
+app.get('/api/business/promo-target-count', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        const schoolName = String(req.query.schoolName || 'all').trim();
+        const radius = parseInt(req.query.radius, 10) || 1000;
+
+        if (!businessId) {
+            return res.status(400).json({ error: 'businessId가 필요합니다.' });
+        }
+
+        const [businesses, subData] = await Promise.all([
+            syncBusinessesFromDB(false),
+            syncSubscriptionsFromDB(false)
+        ]);
+        const biz = businesses.find(b => b.id === businessId);
+        const perm = verifyPartnerPromoPermission(biz, subData);
+        if (!perm.ok) {
+            return res.status(perm.status).json({ error: perm.error });
+        }
+
+        const allSchools = typeof getSchoolsData === 'function' ? getSchoolsData() : readJsonFileSafe(SCHOOLS_PATH, []);
+        const matchResult = await findParentsInSchoolRadius({
+            biz,
+            selectedSchoolName: schoolName,
+            radiusMeters: radius,
+            allSchools
+        });
+
+        const promos = await loadPartnerPromos();
+        const todayStr = getKstDateString();
+        const todaySentCount = promos.filter(p => p.businessId === businessId && getKstDateString(p.createdAt) === todayStr).length;
+
+        return res.json({
+            success: true,
+            businessId,
+            tier: perm.tier,
+            targetSchools: matchResult.targetSchools,
+            selectedSchool: matchResult.selectedSchool,
+            resolvedTargetSchools: matchResult.resolvedTargetSchools,
+            radius: matchResult.radius,
+            recipientCount: matchResult.recipientCount,
+            breakdown: matchResult.breakdown,
+            todaySentCount,
+            dailyLimit: DAILY_PROMO_SEND_LIMIT,
+            remainingToday: Math.max(0, DAILY_PROMO_SEND_LIMIT - todaySentCount)
+        });
+    } catch (err) {
+        console.error('Promo Target Count Error:', err);
+        return res.status(500).json({ error: '수신 대상 학부모 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+// 10-5. 지정 학교 반경 내 학부모 홍보글 발송 API
+app.post('/api/business/send-promo', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        const schoolName = String(req.body.schoolName || 'all').trim();
+        const radius = Math.min(Math.max(parseInt(req.body.radius, 10) || 1000, 300), 3000);
+        const cleanTitle = String(req.body.title || '').trim();
+        const cleanMessage = String(req.body.message || '').trim();
+        const cleanBenefitTag = String(req.body.benefitTag || '').trim().slice(0, 80);
+        const rawFlyerUrl = String(req.body.flyerImageUrl || '').trim().slice(0, 300);
+        const cleanFlyerUrl = (/^(\/uploads\/|https:\/\/)/i.test(rawFlyerUrl) && !rawFlyerUrl.includes('||FLYER:'))
+            ? rawFlyerUrl
+            : '';
+
+        if (!businessId) {
+            return res.status(400).json({ error: 'businessId가 필요합니다.' });
+        }
+        if (cleanTitle.length < 2 || cleanTitle.length > 60) {
+            return res.status(400).json({ error: '홍보 제목은 2자 이상 60자 이내로 입력해 주세요.' });
+        }
+        if (cleanMessage.length < 5 || cleanMessage.length > 500) {
+            return res.status(400).json({ error: '홍보 본문은 5자 이상 500자 이내로 입력해 주세요.' });
+        }
+
+        const [businesses, subData] = await Promise.all([
+            syncBusinessesFromDB(false),
+            syncSubscriptionsFromDB(false)
+        ]);
+        const biz = businesses.find(b => b.id === businessId);
+        const perm = verifyPartnerPromoPermission(biz, subData);
+        if (!perm.ok) {
+            return res.status(perm.status).json({ error: perm.error });
+        }
+
+        const promos = await loadPartnerPromos();
+        const todayStr = getKstDateString();
+        const todaySentCount = promos.filter(p => p.businessId === businessId && getKstDateString(p.createdAt) === todayStr).length;
+        if (todaySentCount >= DAILY_PROMO_SEND_LIMIT) {
+            return res.status(429).json({
+                error: `학부모 알림 피로도 방지를 위해 하루 최대 ${DAILY_PROMO_SEND_LIMIT}회까지 발송할 수 있습니다. (금일 발송 한도 초과)`
+            });
+        }
+
+        const allSchools = typeof getSchoolsData === 'function' ? getSchoolsData() : readJsonFileSafe(SCHOOLS_PATH, []);
+        const matchResult = await findParentsInSchoolRadius({
+            biz,
+            selectedSchoolName: schoolName,
+            radiusMeters: radius,
+            allSchools
+        });
+
+        if (matchResult.recipientCount === 0) {
+            return res.status(400).json({
+                error: '선택하신 학교 반경 내 수신 가능한 학부모 회원이 없습니다. 반경을 넓히거나 타깃 학교를 확인해 주세요.'
+            });
+        }
+
+        const bizDisplayName = String(biz.bizName || biz.name || '파트너 학원').trim();
+        const prof = biz.type === 'real_estate' ? (biz.realEstateProfile || {}) : (biz.academyProfile || {});
+        const lat = parseFloat(prof.lat || biz.lat) || '';
+        const lng = parseFloat(prof.lng || biz.lng) || '';
+        const targetLabel = (schoolName && schoolName !== 'all')
+            ? schoolName
+            : (matchResult.resolvedTargetSchools.length > 0 ? matchResult.resolvedTargetSchools.join('·') : '지정 학교');
+        const radiusLabel = radius >= 1000 ? `${(radius / 1000).toFixed(radius % 1000 === 0 ? 0 : 1)}km` : `${radius}m`;
+        const fullTitle = cleanTitle.includes(bizDisplayName) ? cleanTitle : `[${bizDisplayName}] ${cleanTitle}`;
+        const reasonText = cleanBenefitTag || `${targetLabel} 반경 ${radiusLabel} 학부모 맞춤 안내`;
+        const serializedReason = cleanFlyerUrl ? `${reasonText}||FLYER:${cleanFlyerUrl}` : reasonText;
+        const linkParams = new URLSearchParams();
+        if (lat && lng) {
+            linkParams.set('lat', String(lat));
+            linkParams.set('lng', String(lng));
+        }
+        linkParams.set('name', bizDisplayName);
+        if (biz.type !== 'real_estate') {
+            linkParams.set('academy', bizDisplayName);
+        }
+        linkParams.set('autoClick', '1');
+        const deepLink = `/?${linkParams.toString()}`;
+
+        const sendResults = await Promise.allSettled(
+            matchResult.recipients.map(r => saveNotificationToDB({
+                userId: r.userId,
+                email: r.email,
+                type: 'partner_promo',
+                title: fullTitle,
+                message: cleanMessage,
+                reason: serializedReason,
+                link: deepLink,
+                isRead: false
+            }))
+        );
+
+        const sentCount = sendResults.filter(r => r.status === 'fulfilled' && r.value).length;
+        const promoRecord = {
+            id: `promo_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            businessId,
+            businessName: bizDisplayName,
+            schoolName: targetLabel,
+            radius,
+            title: cleanTitle,
+            message: cleanMessage,
+            benefitTag: reasonText,
+            flyerImageUrl: cleanFlyerUrl,
+            recipientCount: sentCount,
+            breakdown: matchResult.breakdown,
+            createdAt: new Date().toISOString()
+        };
+
+        const updatedPromos = [promoRecord, ...promos];
+        await savePartnerPromos(updatedPromos);
+
+        // 분석 이벤트 기록
+        const events = readJsonFileSafe(ANALYTICS_PATH, []);
+        events.push({
+            id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            businessId,
+            academyName: bizDisplayName,
+            eventType: 'promo_sent',
+            metadata: { schoolName: targetLabel, radius, recipientCount: sentCount, promoId: promoRecord.id },
+            createdAt: promoRecord.createdAt
+        });
+        writeJsonFileSafe(ANALYTICS_PATH, events.slice(-10000));
+
+        return res.json({
+            success: true,
+            promo: promoRecord,
+            recipientCount: sentCount,
+            todaySentCount: todaySentCount + 1,
+            dailyLimit: DAILY_PROMO_SEND_LIMIT,
+            remainingToday: Math.max(0, DAILY_PROMO_SEND_LIMIT - (todaySentCount + 1))
+        });
+    } catch (err) {
+        console.error('Send Partner Promo Error:', err);
+        return res.status(500).json({ error: '학부모 홍보글 발송 중 오류가 발생했습니다.' });
+    }
+});
+
+// 10-5b. AI 학부모 홍보 전단지 기획·문구 생성 API
+function buildRuleBasedAiFlyerSpec({ biz, schoolName, radius, campaignType, theme, customKeyword, allSchools }) {
+    const bizDisplayName = String(biz.bizName || biz.name || '우리 학원').trim();
+    const isRe = biz.type === 'real_estate';
+    const prof = isRe ? (biz.realEstateProfile || {}) : (biz.academyProfile || {});
+    const subjectsList = Array.isArray(prof.subjects) && prof.subjects.length > 0
+        ? prof.subjects
+        : (Array.isArray(biz.subjects) && biz.subjects.length > 0 ? biz.subjects : (isRe ? ['학군 전문 중개', '실거래 분석'] : ['수학', '영어']));
+    const subjectsText = subjectsList.slice(0, 3).join(' · ');
+    const gradesText = Array.isArray(prof.grades) && prof.grades.length > 0
+        ? prof.grades.slice(0, 3).join('·')
+        : '초·중·고 맞춤반';
+    const phone = String(prof.contactPhone || biz.phone || '상담 전화 문의').trim();
+    const addrShort = String(biz.address || prof.address || '').replace(/\([^)]*\)/g, '').trim().split(/\s+/).slice(0, 4).join(' ');
+    const eduOffice = String(prof.eduOffice || '').trim();
+
+    const targetLabel = (schoolName && schoolName !== 'all')
+        ? schoolName
+        : (getPartnerTargetSchoolsForPromo(biz, allSchools)[0] || '인근 학교');
+    const shortSchool = targetLabel.replace(/(초등학교|중학교|고등학교)$/, (m) => m === '초등학교' ? '초' : (m === '중학교' ? '중' : '고'));
+    const matchedSchool = (allSchools || []).find(s => normalizeSchoolSlotName(s.school_name) === targetLabel);
+    const schoolType = (matchedSchool && matchedSchool.school_type) || '';
+    const radiusLabel = radius >= 1000 ? `${(radius / 1000).toFixed(radius % 1000 === 0 ? 0 : 1)}km` : `${radius}m`;
+    const kw = String(customKeyword || '').trim();
+
+    const campaignMap = {
+        exam: {
+            headline: `${shortSchool} 내신·시험 완벽 대비\n${subjectsText} 집중 완성반`,
+            subheadline: `${targetLabel} 출제 경향 맞춤 분석 · 개념부터 킬러문항까지 1:1 밀착 관리`,
+            bullets: [
+                `${shortSchool} 기출·단원별 핵심 유형 정밀 대비`,
+                `오답 원인 분석 + 1:1 맞춤 클리닉으로 빈틈 제거`,
+                kw ? kw : `소수정예 반 편성 및 주간 학습 리포트 학부모 발송`
+            ],
+            benefitTag: `방문 상담 시 ${shortSchool} 시험 대비 진단평가 & 오답 분석표 무료 증정`,
+            promoTitle: `${shortSchool} 내신 집중 대비 ${subjectsList[0]} 반 모집 안내`,
+            promoMessage: `안녕하세요, ${bizDisplayName}입니다.\n${targetLabel} 반경 ${radiusLabel} 학부모님을 위해 ${shortSchool} 시험 출제 경향에 맞춘 ${subjectsText} 내신 집중반을 개강합니다.\n개인별 취약 단원 진단부터 주간 밀착 피드백까지 책임 지도해 드립니다.`
+        },
+        new_term: {
+            headline: `${shortSchool} 학부모님이 선택한\n${subjectsText} 새 학기 특별 모집`,
+            subheadline: `체계적인 커리큘럼과 안정된 학습 루틴으로 새 학기 성적을 한 단계 끌어올립니다`,
+            bullets: [
+                `${gradesText} 수준별 맞춤 반 편성 & 선행/심화 균형 설계`,
+                `${prof.classMethod || '소수정예 밀착 코칭'}으로 스스로 푸는 힘 완성`,
+                kw ? kw : `등하원 안심 알림 및 정기 학부모 1:1 학습 상담`
+            ],
+            benefitTag: `신규 원생 사전 등록 시 무료 레벨테스트 & 첫 달 교재 패키지 혜택`,
+            promoTitle: `${shortSchool} 학생 대상 ${subjectsText} 새 학기 원생 모집`,
+            promoMessage: `안녕하세요, ${bizDisplayName}입니다.\n${targetLabel} 반경 ${radiusLabel} 내 새 학기를 준비하는 학부모님께 ${subjectsText} 맞춤 커리큘럼을 안내드립니다.\n학생 수준에 꼭 맞춘 반 편성과 꼼꼼한 과제 관리로 탄탄한 실력을 만들어 드립니다.`
+        },
+        clinic: {
+            headline: `빈틈은 채우고 자신감은 키우는\n${shortSchool} 1:1 맞춤 클리닉`,
+            subheadline: `${schoolType || '학령기'} 핵심 개념 재정립부터 심화 응용까지 개인별 처방 프로그램`,
+            bullets: [
+                `1:1 정밀 학습 진단으로 취약 단원·풀이 습관 즉시 파악`,
+                `전담 강사 직접 첨삭 & 자기주도 오답노트 완성`,
+                kw ? kw : `학부모 전용 주간 성취도·출결 피드백 리포트 제공`
+            ],
+            benefitTag: `선착순 무료 1:1 학습 진단 테스트 + 취약 단원 보충 특강 1회 지원`,
+            promoTitle: `${shortSchool} 1:1 맞춤 클리닉 · 무료 학습 진단 안내`,
+            promoMessage: `안녕하세요, ${bizDisplayName}입니다.\n${targetLabel} 반경 ${radiusLabel} 학부모님께 자녀별 학습 약점을 정확히 짚어드리는 1:1 진단 및 맞춤 클리닉을 안내드립니다.\n부담 없이 방문하셔서 현재 학습 상태를 점검받아 보세요.`
+        },
+        seminar: {
+            headline: `${shortSchool} 학부모 초청\n맞춤형 진학·학습 전략 설명회`,
+            subheadline: `${targetLabel} 학생에게 꼭 필요한 과목별 학습 로드맵과 실전 입시 인사이트 공개`,
+            bullets: [
+                `${shortSchool} 최근 내신/학업 성취도 흐름과 학습 전략 분석`,
+                `${subjectsText} 학년별 필수 선행 및 심화 로드맵 제시`,
+                kw ? kw : `설명회 참석 학부모님 1:1 개별 학습 컨설팅 우선 예약`
+            ],
+            benefitTag: `설명회 참석 학부모 전원 진학·학습 가이드북 및 무료 상담권 증정`,
+            promoTitle: `${shortSchool} 학부모 맞춤 학습·진학 전략 설명회 초대`,
+            promoMessage: `안녕하세요, ${bizDisplayName}입니다.\n${targetLabel} 반경 ${radiusLabel} 학부모님을 모시고 변화하는 입시와 내신에 대비하는 학습 전략 설명회를 진행합니다.\n우리 아이 학년에 맞는 구체적인 학습 로드맵을 얻어가실 수 있습니다.`
+        }
+    };
+
+    const selected = campaignMap[campaignType] || campaignMap.exam;
+    return {
+        badge: `${targetLabel} 반경 ${radiusLabel} 학부모 맞춤 전단지`,
+        headline: selected.headline,
+        subheadline: selected.subheadline,
+        bullets: selected.bullets,
+        benefitTag: selected.benefitTag.slice(0, 80),
+        promoTitle: selected.promoTitle.slice(0, 60),
+        promoMessage: selected.promoMessage.slice(0, 500),
+        theme: ['royal_blue', 'emerald', 'amber_gold', 'violet'].includes(theme) ? theme : 'royal_blue',
+        academyInfo: {
+            name: bizDisplayName,
+            subjectsText,
+            gradesText,
+            phone,
+            addressShort: addrShort,
+            eduOffice
+        }
+    };
+}
+
+app.post('/api/business/generate-ai-flyer', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.body.businessId || req.body.bizId || '').trim();
+        const schoolName = String(req.body.schoolName || 'all').trim();
+        const radius = Math.min(Math.max(parseInt(req.body.radius, 10) || 1000, 300), 3000);
+        const campaignType = String(req.body.campaignType || 'exam').trim();
+        const theme = String(req.body.theme || 'royal_blue').trim();
+        const customKeyword = String(req.body.customKeyword || '').trim().slice(0, 80);
+
+        if (!businessId) {
+            return res.status(400).json({ error: 'businessId가 필요합니다.' });
+        }
+
+        const [businesses, subData] = await Promise.all([
+            syncBusinessesFromDB(false),
+            syncSubscriptionsFromDB(false)
+        ]);
+        const biz = businesses.find(b => b.id === businessId);
+        const perm = verifyPartnerPromoPermission(biz, subData);
+        if (!perm.ok) {
+            return res.status(perm.status).json({ error: perm.error });
+        }
+
+        const allSchools = typeof getSchoolsData === 'function' ? getSchoolsData() : readJsonFileSafe(SCHOOLS_PATH, []);
+        let spec = buildRuleBasedAiFlyerSpec({
+            biz,
+            schoolName,
+            radius,
+            campaignType,
+            theme,
+            customKeyword,
+            allSchools
+        });
+
+        // GEMINI_API_KEY가 구성된 환경에서는 Gemini 모델로 카피를 한층 고도화
+        const geminiKey = process.env.GEMINI_API_KEY || '';
+        if (geminiKey) {
+            try {
+                const prompt = [
+                    '한국 학부모 대상 학원 홍보 전단지 카피를 JSON으로 작성하세요.',
+                    `학원명: ${spec.academyInfo.name}, 과목: ${spec.academyInfo.subjectsText}, 대상: ${spec.academyInfo.gradesText}`,
+                    `타깃 학교/반경: ${spec.badge}, 목적: ${campaignType}, 추가강조키워드: ${customKeyword || '없음'}`,
+                    '반드시 순수 JSON 객체만 출력하고 필드명: headline(줄바꿈 \\n 포함 2줄, 각 18자이내), subheadline(45자이내), bullets(문자열 3개 배열, 각 32자이내), benefitTag(55자이내), promoTitle(50자이내), promoMessage(220자이내) 를 채우세요.'
+                ].join('\n');
+
+                const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+                    }),
+                    signal: AbortSignal.timeout(7000)
+                });
+                if (gRes.ok) {
+                    const gData = await gRes.json();
+                    const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const parsed = JSON.parse(rawText);
+                    if (parsed && parsed.headline && Array.isArray(parsed.bullets) && parsed.bullets.length >= 2) {
+                        spec = {
+                            ...spec,
+                            headline: String(parsed.headline).slice(0, 60),
+                            subheadline: String(parsed.subheadline || spec.subheadline).slice(0, 90),
+                            bullets: parsed.bullets.slice(0, 3).map(x => String(x || '').trim()).filter(Boolean),
+                            benefitTag: String(parsed.benefitTag || spec.benefitTag).slice(0, 80),
+                            promoTitle: String(parsed.promoTitle || spec.promoTitle).slice(0, 60),
+                            promoMessage: String(parsed.promoMessage || spec.promoMessage).slice(0, 500)
+                        };
+                    }
+                }
+            } catch (aiErr) {
+                console.warn('[AI Flyer Gemini Fallback Used]:', aiErr.message);
+            }
+        }
+
+        return res.json({
+            success: true,
+            flyer: spec
+        });
+    } catch (err) {
+        console.error('Generate AI Flyer Error:', err);
+        return res.status(500).json({ error: 'AI 전단지 생성 중 오류가 발생했습니다.' });
+    }
+});
+
+// 10-6. 파트너 홍보글 발송 이력 조회 API
+app.get('/api/business/promo-history', requireBusinessOrAdminAuth, async (req, res) => {
+    try {
+        const businessId = String(req.query.businessId || req.query.bizId || '').trim();
+        if (!businessId) {
+            return res.status(400).json({ error: 'businessId가 필요합니다.' });
+        }
+        const promos = await loadPartnerPromos();
+        const myPromos = promos.filter(p => p.businessId === businessId).slice(0, 20);
+        const todayStr = getKstDateString();
+        const todaySentCount = promos.filter(p => p.businessId === businessId && getKstDateString(p.createdAt) === todayStr).length;
+
+        return res.json({
+            success: true,
+            history: myPromos,
+            todaySentCount,
+            dailyLimit: DAILY_PROMO_SEND_LIMIT,
+            remainingToday: Math.max(0, DAILY_PROMO_SEND_LIMIT - todaySentCount)
+        });
+    } catch (err) {
+        console.error('Promo History Error:', err);
+        return res.status(500).json({ error: '발송 이력 조회 중 오류가 발생했습니다.' });
     }
 });
 
@@ -10906,6 +12646,14 @@ app.get('/api/notifications', async (req, res) => {
                         }
                         if (row && row.id && !seenIds.has(row.id)) {
                             seenIds.add(row.id);
+                            const rawReasonStr = String(row.reason || '');
+                            let parsedReason = rawReasonStr;
+                            let parsedFlyerUrl = '';
+                            if (rawReasonStr.includes('||FLYER:')) {
+                                const splitIdx = rawReasonStr.indexOf('||FLYER:');
+                                parsedReason = rawReasonStr.slice(0, splitIdx).trim();
+                                parsedFlyerUrl = rawReasonStr.slice(splitIdx + 8).trim();
+                            }
                             mergedNotis.push({
                                 id: row.id,
                                 userId: row.user_id || '',
@@ -10913,7 +12661,8 @@ app.get('/api/notifications', async (req, res) => {
                                 type: row.type,
                                 title: row.title,
                                 message: row.message,
-                                reason: row.reason || '',
+                                reason: parsedReason,
+                                flyerImageUrl: parsedFlyerUrl,
                                 link: row.link || '/',
                                 isRead: Boolean(row.is_read),
                                 createdAt: row.created_at
@@ -12346,6 +14095,527 @@ app.get('/api/school-zones/lookup', (req, res) => {
     } catch (err) {
         console.error('[SchoolZone Lookup Error]:', err);
         res.status(500).json({ error: '배정 학구 정보 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+// =========================================================================
+// 학부모 회원용: 내 아이 성적 AI 분석 & 주변 맞춤 학원 추천 API
+// POST /api/parent/ai-academy-recommendation
+// =========================================================================
+function getAcademyDistanceMeters(cX, cY, itemX, itemY) {
+    const cx = parseFloat(cX), cy = parseFloat(cY), ix = parseFloat(itemX), iy = parseFloat(itemY);
+    if ([cx, cy, ix, iy].some(v => isNaN(v))) return null;
+    const dx = (ix - cx) * 88800;
+    const dy = (iy - cy) * 111000;
+    return Math.round(Math.sqrt(dx * dx + dy * dy));
+}
+
+function inferAcademySubjectsAndFit(item, partnerProf, targetSubject) {
+    const courses = Array.isArray(partnerProf?.courses) ? partnerProf.courses : [];
+    const courseText = courses.map(c => `${c.subject || ''} ${c.title || ''} ${c.targetGrade || ''}`).join(' ');
+    const pSubjs = Array.isArray(partnerProf?.subjects) ? partnerProf.subjects.join(' ') : '';
+    const pGrades = Array.isArray(partnerProf?.grades) ? partnerProf.grades.join(' ') : '';
+    const haystack = `${item.place_name || ''} ${item.category_name || ''} ${pSubjs} ${pGrades} ${courseText}`.toLowerCase();
+
+    const subjPatterns = {
+        korean: ['국어', '논술', '독서', '글쓰기', '문학', '국문'],
+        english: ['영어', '영문', '어학', '토플', '파닉스', '잉글리시', 'english', 'slp', '정상어학', '청담', 'ybm', '아발론'],
+        math: ['수학', '수리', '연산', '사고력', '대수', '미적분', 'math', '올림피아드', '쎈', '최상위', '소마', '시매쓰'],
+        science: ['과학', '물리', '화학', '생명', '지구과학', '실험', '코딩', 'sw', '정보', '로봇'],
+        society: ['사회', '통합사회', '한국지리', '경제', '사탐'],
+        history: ['역사', '한국사', '세계사'],
+        comprehensive: ['종합', '보습', '입시', '내신', '단과', '영재', '공부방', '학습관', '스터디', '교습']
+    };
+
+    const matchedKeys = [];
+    for (const [k, kws] of Object.entries(subjPatterns)) {
+        if (kws.some(kw => haystack.includes(kw))) {
+            matchedKeys.push(k);
+        }
+    }
+
+    let fit = 0;
+    let isExactSubject = false;
+    if (matchedKeys.includes(targetSubject.key)) {
+        fit = 36;
+        isExactSubject = true;
+    } else if ((targetSubject.key === 'society' || targetSubject.key === 'history') && (matchedKeys.includes('korean') || matchedKeys.includes('comprehensive'))) {
+        fit = 22;
+    } else if (matchedKeys.includes('comprehensive')) {
+        fit = 24;
+    } else if (matchedKeys.length === 0) {
+        fit = 14; // 과목명 미표기 일반 교습소/학원
+    } else {
+        fit = 6; // 다른 특정 과목 전문 학원
+    }
+
+    // 파트너 프로필 또는 개설 강좌가 정확히 과목 일치할 때 가점
+    if (pSubjs && (subjPatterns[targetSubject.key] || []).some(kw => pSubjs.toLowerCase().includes(kw))) {
+        fit += 8;
+        isExactSubject = true;
+    }
+
+    return { haystack, matchedKeys, fit, isExactSubject };
+}
+
+let __aiRatingsCache = { timestamp: 0, exact: {}, norm: {} };
+async function fetchAcademyRatingsForAi() {
+    if (Date.now() - __aiRatingsCache.timestamp < 5 * 60 * 1000 && Object.keys(__aiRatingsCache.exact).length > 0) {
+        return __aiRatingsCache;
+    }
+    const exact = {};
+    const norm = {};
+    try {
+        if (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined' && SUPABASE_URL && SUPABASE_KEY) {
+            const resp = await fetch(`${SUPABASE_URL}/rest/v1/academy_reviews?select=academyName,rating`, {
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`
+                },
+                signal: AbortSignal.timeout(4000)
+            });
+            if (resp.ok) {
+                const rows = await resp.json();
+                if (Array.isArray(rows)) {
+                    const accum = {};
+                    rows.forEach(item => {
+                        const rawName = String(item.academyName || item.academy_name || '').trim();
+                        const r = parseFloat(item.rating);
+                        if (!rawName || isNaN(r) || r <= 0) return;
+                        if (!accum[rawName]) accum[rawName] = { total: 0, count: 0 };
+                        accum[rawName].total += r;
+                        accum[rawName].count += 1;
+                    });
+                    Object.entries(accum).forEach(([name, st]) => {
+                        const avgRating = st.count > 0 ? parseFloat((st.total / st.count).toFixed(1)) : 0;
+                        const statObj = { avgRating, count: st.count };
+                        exact[name] = statObj;
+                        const nKey = normalizeAcadNameForMatch(name);
+                        if (nKey) {
+                            if (!norm[nKey] || norm[nKey].count < statObj.count) {
+                                norm[nKey] = statObj;
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('[AI Academy Ratings Lookup Fallback]:', e.message);
+    }
+    __aiRatingsCache = { timestamp: Date.now(), exact, norm };
+    return __aiRatingsCache;
+}
+
+function parseWonFromFeeText(raw) {
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+        const val = Math.round(raw);
+        return (val >= 50000 && val <= 3000000) ? val : null;
+    }
+    const str = String(raw).replace(/,/g, '').trim();
+    if (!str) return null;
+    const manMatch = str.match(/(\d+(?:\.\d+)?)\s*만/);
+    if (manMatch && manMatch[1]) {
+        const val = Math.round(parseFloat(manMatch[1]) * 10000);
+        if (val >= 50000 && val <= 3000000) return val;
+    }
+    const numMatch = str.match(/(\d{5,7})/);
+    if (numMatch && numMatch[1]) {
+        const val = parseInt(numMatch[1], 10);
+        if (val >= 50000 && val <= 3000000) return val;
+    }
+    return null;
+}
+
+function extractMonthlyFeeWon(prof, matchedCourse, item) {
+    if (matchedCourse && matchedCourse.fee != null) {
+        const parsed = parseWonFromFeeText(matchedCourse.fee);
+        if (parsed) return parsed;
+    }
+    const tuitions = Array.isArray(prof?.tuitionConfig?.tuitions) ? prof.tuitionConfig.tuitions : [];
+    const validTuitions = tuitions
+        .map(t => parseWonFromFeeText(t?.monthlyFee ?? t?.fee ?? t?.amount))
+        .filter(v => v !== null);
+    if (validTuitions.length > 0) {
+        return Math.min(...validTuitions);
+    }
+    if (prof?.feeInfo) {
+        const parsed = parseWonFromFeeText(prof.feeInfo);
+        if (parsed) return parsed;
+    }
+    const itemFee = parseWonFromFeeText(item?.monthlyFee ?? item?.fee ?? item?.tuitionFee);
+    return itemFee;
+}
+
+app.post('/api/parent/ai-academy-recommendation', async (req, res) => {
+    try {
+        const body = req.body || {};
+        const child = body.child || {};
+        const center = body.center || {};
+        const preferences = body.preferences || {};
+        const maxMonthlyBudget = parseInt(preferences.maxMonthlyBudget, 10) || 0;
+        const prioritizeRating = preferences.prioritizeRating !== false;
+        const rawNearby = Array.isArray(body.nearbyAcademies) ? body.nearbyAcademies : [];
+
+        const childName = String(child.name || '우리 아이').trim();
+        const gradeCode = String(child.grade || 'm2').toLowerCase();
+        const gradeMap = {
+            k7: '7세(예비초)', e1: '초1', e2: '초2', e3: '초3', e4: '초4', e5: '초5', e6: '초6',
+            m1: '중1', m2: '중2', m3: '중3', h1: '고1', h2: '고2', h3: '고3'
+        };
+        const gradeLabel = String(child.gradeLabel || gradeMap[gradeCode] || '학생');
+        const schoolLevelTag = gradeCode.startsWith('e') || gradeCode === 'k7' ? '초등' : (gradeCode.startsWith('h') ? '고등' : '중등');
+        const schoolName = String(child.schoolName || '주변 학교').trim();
+        const targetMajor = String(child.targetMajor || '일반 / 미정').trim();
+        const rawScores = child.scores || {};
+        const schoolAvgMap = child.schoolAvg || {};
+
+        const subjectDefs = [
+            { key: 'korean', label: '국어', isCore: true, defaultAvg: 79 },
+            { key: 'english', label: '영어', isCore: true, defaultAvg: 78 },
+            { key: 'math', label: '수학', isCore: true, defaultAvg: 74 },
+            { key: 'science', label: '과학', isCore: false, defaultAvg: 77 },
+            { key: 'society', label: '사회', isCore: false, defaultAvg: 79 },
+            { key: 'history', label: '역사', isCore: false, defaultAvg: 78 }
+        ];
+
+        const analyzedSubjects = subjectDefs.map(s => {
+            const parsed = Number(rawScores[s.key]);
+            const score = Number.isFinite(parsed) && parsed > 0 ? Math.min(100, Math.max(0, Math.round(parsed))) : 80;
+            const schAvg = Number(schoolAvgMap[s.key]) || Number(schoolAvgMap.overall) || s.defaultAvg;
+            const diff = Math.round((score - schAvg) * 10) / 10;
+
+            let recommendType = 'level_up';
+            let statusLabel = '핵심 도약 추천';
+            let trackLabel = '내신 1등급 · 실력 도약반';
+            if (score < 75 || diff <= -5) {
+                recommendType = 'need_boost';
+                statusLabel = '취약 집중 보강';
+                trackLabel = '개념 다지기 · 취약 유형 집중반';
+            } else if (score >= 87) {
+                recommendType = 'advanced';
+                statusLabel = '상위권 심화 유지';
+                trackLabel = '최상위 심화 · 경시/특목 대비반';
+            }
+
+            // 우선순위 점수: 취약 과목일수록, 주요 과목(국·영·수)일수록 높음
+            let priorityScore = (100 - score) + (s.isCore ? 18 : 0) + (diff < 0 ? Math.abs(diff) * 1.4 : 0);
+            if (/이공|의학|자연|공학|컴퓨터|ai/i.test(targetMajor) && (s.key === 'math' || s.key === 'science')) {
+                priorityScore += 8;
+            } else if (/인문|사회|법|경영|어문|상경/i.test(targetMajor) && (s.key === 'korean' || s.key === 'english' || s.key === 'society')) {
+                priorityScore += 8;
+            }
+
+            return {
+                key: s.key,
+                label: s.label,
+                score,
+                schoolAvg: Math.round(schAvg * 10) / 10,
+                diff,
+                isCore: s.isCore,
+                recommendType,
+                statusLabel,
+                trackLabel,
+                priorityScore: Math.round(priorityScore * 10) / 10
+            };
+        });
+
+        const overallAvg = Math.round((analyzedSubjects.reduce((acc, s) => acc + s.score, 0) / analyzedSubjects.length) * 10) / 10;
+        const sortedPriority = [...analyzedSubjects].sort((a, b) => b.priorityScore - a.priorityScore);
+        const prioritySubjects = sortedPriority.slice(0, 3);
+
+        const weakList = analyzedSubjects.filter(s => s.recommendType === 'need_boost');
+        const strongList = analyzedSubjects.filter(s => s.recommendType === 'advanced');
+        const strategyBadge = weakList.length > 0
+            ? `${weakList[0].label} 집중 보강 · ${prioritySubjects[1] ? prioritySubjects[1].label : '균형'} 도약 전략형`
+            : (strongList.length >= 3 ? `${strongList[0].label} 최상위 심화 · 입시 선도형` : `주요 교과 1등급 도약 균형형`);
+
+        // 승인 파트너 학원 데이터 및 학부모 리뷰 평점 통계 로드
+        const [businesses, ratingsLookup] = await Promise.all([
+            syncBusinessesFromDB(),
+            fetchAcademyRatingsForAi()
+        ]);
+        const approvedAcademies = businesses.filter(b =>
+            b.status === 'approved' && b.type !== 'real_estate' && b.academyProfile && b.academyProfile.mapVerified !== false
+        );
+
+        const radius = parseInt(center.radius, 10) || 1000;
+        const cX = center.x;
+        const cY = center.y;
+        const locationLabel = String(center.locationLabel || `${schoolName} 반경 ${(radius / 1000).toFixed(radius >= 1000 ? 0 : 1)}km`).trim();
+
+        // 주변 학원 풀(요청된 주변 목록 + 반경 내 누락된 승인 파트너 학원 보강)
+        const pool = [];
+        const seenKeys = new Set();
+
+        for (const rawItem of rawNearby) {
+            if (!rawItem || !rawItem.place_name) continue;
+            let matchedBiz = null;
+            if (rawItem._businessId) {
+                matchedBiz = approvedAcademies.find(b => b.id === rawItem._businessId) || null;
+            }
+            if (!matchedBiz) {
+                matchedBiz = approvedAcademies.find(b => isSameAcademyOnMap(b, rawItem)) || null;
+            }
+            const prof = matchedBiz ? (matchedBiz.academyProfile || {}) : (rawItem._partnerProfile || null);
+            const dist = (rawItem.distance !== undefined && rawItem.distance !== null && rawItem.distance !== '')
+                ? parseInt(rawItem.distance, 10)
+                : getAcademyDistanceMeters(cX, cY, rawItem.x, rawItem.y);
+
+            const key = `${(rawItem.id || '').toString()}_${rawItem.place_name}`;
+            if (seenKeys.has(key)) continue;
+            seenKeys.add(key);
+
+            pool.push({
+                rawItem,
+                biz: matchedBiz,
+                prof,
+                isPartner: Boolean(matchedBiz),
+                partnerBusinessId: matchedBiz ? matchedBiz.id : '',
+                distance: Number.isFinite(dist) ? dist : null
+            });
+        }
+
+        // 반경 내 승인 파트너 학원이 요청 목록에 없으면 추가
+        for (const biz of approvedAcademies) {
+            if (pool.some(p => p.partnerBusinessId === biz.id)) continue;
+            const prof = biz.academyProfile || {};
+            const dist = getAcademyDistanceMeters(cX, cY, prof.lng || biz.lng, prof.lat || biz.lat);
+            if (dist !== null && dist <= radius * 1.2) {
+                const synthItem = applyBusinessProfileToMapItem({ id: `partner_${biz.id}`, distance: String(dist) }, biz, Boolean(prof.isPremium));
+                pool.push({
+                    rawItem: synthItem,
+                    biz,
+                    prof,
+                    isPartner: true,
+                    partnerBusinessId: biz.id,
+                    distance: dist
+                });
+            }
+        }
+
+        // 각 우선순위 과목별로 후보 학원 스코어링
+        const scoredCandidates = [];
+        for (const entry of pool) {
+            const item = entry.rawItem;
+            const prof = entry.prof;
+            const dist = entry.distance !== null ? entry.distance : Math.round(radius * 0.7);
+            const walkMinutes = Math.max(1, Math.round(dist / 67));
+            const acadNameStr = prof?.targetAcademyName || item.place_name || '학원';
+            const normAcadName = normalizeAcadNameForMatch(acadNameStr);
+            const ratingStat = ratingsLookup.exact[acadNameStr] || (normAcadName ? ratingsLookup.norm[normAcadName] : null) || { avgRating: 0, count: 0 };
+            const avgRating = Number(ratingStat.avgRating) || 0;
+            const reviewCount = Number(ratingStat.count) || 0;
+
+            let rawRatingBonus = 0;
+            if (reviewCount > 0) {
+                if (avgRating >= 4.5) rawRatingBonus = reviewCount >= 3 ? 10 : 8;
+                else if (avgRating >= 4.0) rawRatingBonus = reviewCount >= 3 ? 7 : 5;
+                else if (avgRating >= 3.5) rawRatingBonus = 2;
+                else if (avgRating < 3.0) rawRatingBonus = -6;
+            }
+            const ratingBonus = prioritizeRating ? Math.round(rawRatingBonus * 1.2) : rawRatingBonus;
+
+            // 3순위 우선 과목 중 가장 잘 맞는 과목 1개 선택
+            let bestSubj = prioritySubjects[0];
+            let bestFitMeta = inferAcademySubjectsAndFit(item, prof, bestSubj);
+            let bestTotal = -1;
+            const courseList = Array.isArray(prof?.courses) ? prof.courses.filter(c => c && c.isVisible !== false) : [];
+            const activeDiscounts = Array.isArray(prof?.tuitionConfig?.discounts) ? prof.tuitionConfig.discounts.filter(d => d && d.isActive !== false) : [];
+
+            for (let pIdx = 0; pIdx < prioritySubjects.length; pIdx++) {
+                const candSubj = prioritySubjects[pIdx];
+                const meta = inferAcademySubjectsAndFit(item, prof, candSubj);
+                const priorityBonus = (2 - pIdx) * 6; // 1순위 취약 과목 가중치
+                const distScore = Math.max(0, 22 - Math.round((dist / Math.max(500, radius)) * 18));
+                const gradeFit = meta.haystack.includes(schoolLevelTag) ? 8 : (meta.haystack.includes('초등') && schoolLevelTag !== '초등' ? -10 : (meta.haystack.includes('고등') && schoolLevelTag === '초등' ? -12 : 3));
+                const partnerBonus = entry.isPartner ? (prof?.isPremium ? 10 : 7) : 0;
+                const detailBonus = (courseList.length > 0 ? 4 : 0) + (activeDiscounts.length > 0 ? 3 : 0);
+
+                const candCourse = courseList.find(c => `${c.subject || ''} ${c.title || ''}`.includes(candSubj.label)) || courseList[0] || null;
+                const candFee = extractMonthlyFeeWon(prof, candCourse, item);
+                let candBudgetBonus = 0;
+                if (maxMonthlyBudget > 0 && candFee !== null) {
+                    if (candFee <= maxMonthlyBudget) candBudgetBonus = 10;
+                    else if (candFee <= maxMonthlyBudget * 1.15) candBudgetBonus = 2;
+                    else candBudgetBonus = -12;
+                }
+
+                const total = Math.min(99, Math.max(50, Math.round(30 + meta.fit + priorityBonus + distScore + gradeFit + partnerBonus + detailBonus + ratingBonus + candBudgetBonus)));
+                if (total > bestTotal) {
+                    bestTotal = total;
+                    bestSubj = candSubj;
+                    bestFitMeta = meta;
+                }
+            }
+
+            const matchedCourse = courseList.find(c => `${c.subject || ''} ${c.title || ''}`.includes(bestSubj.label)) || courseList[0] || null;
+            const estimatedMonthlyFee = extractMonthlyFeeWon(prof, matchedCourse, item);
+            let budgetFitStatus = maxMonthlyBudget > 0 ? 'unknown' : 'any';
+            if (maxMonthlyBudget > 0 && estimatedMonthlyFee !== null) {
+                if (estimatedMonthlyFee <= maxMonthlyBudget) budgetFitStatus = 'within_budget';
+                else if (estimatedMonthlyFee <= maxMonthlyBudget * 1.15) budgetFitStatus = 'near_budget';
+                else budgetFitStatus = 'over_budget';
+            }
+            const discountText = activeDiscounts[0] ? `${activeDiscounts[0].title || '수강 할인'} (${activeDiscounts[0].badgeText || (activeDiscounts[0].discountType === 'percent' ? `${activeDiscounts[0].amount}%` : `${Number(activeDiscounts[0].amount || 0).toLocaleString()}원`)})` : '';
+
+            const extraReasonTags = [];
+            if (reviewCount > 0 && avgRating >= 4.0) extraReasonTags.push(`학부모 평점 ★${avgRating.toFixed(1)}(${reviewCount}건)`);
+            if (budgetFitStatus === 'within_budget') extraReasonTags.push(`월 ${Math.round(estimatedMonthlyFee / 10000)}만원대 예산 적합`);
+            else if (budgetFitStatus === 'over_budget') extraReasonTags.push(`월 ${Math.round(estimatedMonthlyFee / 10000)}만원대(예산 초과 참고)`);
+            const extraTagStr = extraReasonTags.length > 0 ? ` · ${extraReasonTags.join(', ')}` : '';
+
+            const defaultReason = bestSubj.recommendType === 'need_boost'
+                ? `${bestSubj.label} 점수(${bestSubj.score}점, 학교 평균 대비 ${bestSubj.diff >= 0 ? `+${bestSubj.diff}` : bestSubj.diff}점) 보강에 적합한 ${bestSubj.trackLabel} 탐색 권역(도보 약 ${walkMinutes}분${extraTagStr}) 학원입니다.`
+                : (bestSubj.recommendType === 'advanced'
+                    ? `${bestSubj.label} 우수 성적(${bestSubj.score}점)을 최상위권 심화로 연결하기 좋은 ${gradeLabel} 맞춤 추천 학원입니다${extraTagStr ? `(${extraReasonTags.join(', ')})` : ''}.`
+                    : `${bestSubj.label} 점수(${bestSubj.score}점)의 1등급 도약을 목표로 내신·유형 완성도를 끌어올리기 좋은 도보 ${walkMinutes}분 거리 학원입니다${extraTagStr ? `(${extraReasonTags.join(', ')})` : ''}.`);
+
+            scoredCandidates.push({
+                name: acadNameStr,
+                categoryName: item.category_name || '교육,학문 > 학원',
+                address: item.road_address_name || item.address_name || prof?.address || '',
+                phone: prof?.contactPhone || item.phone || '',
+                x: String(item.x || prof?.lng || ''),
+                y: String(item.y || prof?.lat || ''),
+                placeId: item.id || '',
+                distance: dist,
+                walkMinutes,
+                matchScore: bestTotal,
+                avgRating,
+                reviewCount,
+                estimatedMonthlyFee,
+                budgetFitStatus,
+                isExactSubjectMatch: bestFitMeta.isExactSubject,
+                matchedSubjectKey: bestSubj.key,
+                matchedSubjectLabel: bestSubj.label,
+                recommendType: bestSubj.recommendType,
+                recommendStatusLabel: bestSubj.statusLabel,
+                recommendTrack: matchedCourse ? `${matchedCourse.title}${matchedCourse.schedule ? ` (${matchedCourse.schedule})` : ''}` : bestSubj.trackLabel,
+                reason: defaultReason,
+                isPartner: entry.isPartner,
+                isPremium: Boolean(prof?.isPremium || item._isPremium),
+                partnerBusinessId: entry.partnerBusinessId,
+                feeSummary: estimatedMonthlyFee ? `월 ${estimatedMonthlyFee.toLocaleString()}원` : (prof?.feeInfo || ''),
+                discountSummary: discountText,
+                courseCount: courseList.length,
+                rawPlace: item
+            });
+        }
+
+        // 정렬: 정확 과목 매칭 + 적합도 점수 + 파트너 검증 우선, 단 과목 다양성(최대 6개) 확보
+        scoredCandidates.sort((a, b) => {
+            if (b.isExactSubjectMatch !== a.isExactSubjectMatch) return b.isExactSubjectMatch ? 1 : -1;
+            if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+            return (a.distance ?? 9999) - (b.distance ?? 9999);
+        });
+
+        const selectedRecs = [];
+        const subjCap = new Map();
+        for (const cand of scoredCandidates) {
+            if (selectedRecs.length >= 6) break;
+            const cnt = subjCap.get(cand.matchedSubjectKey) || 0;
+            if (cnt < 3 || scoredCandidates.length <= 6) {
+                selectedRecs.push(cand);
+                subjCap.set(cand.matchedSubjectKey, cnt + 1);
+            }
+        }
+        if (selectedRecs.length < 6) {
+            for (const cand of scoredCandidates) {
+                if (selectedRecs.length >= 6) break;
+                if (!selectedRecs.includes(cand)) selectedRecs.push(cand);
+            }
+        }
+
+        let summaryTitle = weakList.length > 0
+            ? `${weakList.map(w => w.label).join('·')} 집중 보강으로 내신 평균 도약이 핵심입니다`
+            : `${prioritySubjects[0].label} 중심 상위권 완성 및 균형 유지 전략을 추천합니다`;
+
+        let overallCoaching = `${gradeLabel} ${childName} 학생의 6과목 평균은 ${overallAvg}점입니다. ${prioritySubjects[0].label}(${prioritySubjects[0].score}점)을 최우선 케어 과목으로 설정하고, ${prioritySubjects[1].label}(${prioritySubjects[1].score}점)·${prioritySubjects[2].label}(${prioritySubjects[2].score}점) 보완을 병행하면 단기간 내 전체 내신 등급 상승 효과가 큽니다.`;
+
+        let weeklyStudyPlan = [
+            `${prioritySubjects[0].label} 주 2~3회 핵심 개념·오답 클리닉 집중 수강 권장`,
+            `${prioritySubjects[1].label} 주간 단위 서술형·기출 유형 문제 풀이 루틴 유지`,
+            `통학 시간 부담이 적은 도보 10분 내외 학원을 우선 상담해 주간 학습 지속성 확보`
+        ];
+
+        let aiEngine = 'rule_engine';
+        const geminiKey = process.env.GEMINI_API_KEY || '';
+        if (geminiKey && selectedRecs.length > 0) {
+            try {
+                const promptPayload = [
+                    '한국 초중고 학부모에게 자녀 성적을 AI 분석해 주변 학원을 추천하는 교육 컨설팅 JSON을 작성하세요.',
+                    `학생: ${childName} (${gradeLabel}), 학교: ${schoolName}, 희망계열: ${targetMajor}, 전체평균: ${overallAvg}점, 월예산기준: ${maxMonthlyBudget > 0 ? `${Math.round(maxMonthlyBudget / 10000)}만원 이하` : '제한없음'}`,
+                    `과목점수: ${analyzedSubjects.map(s => `${s.label} ${s.score}점(학교평균 ${s.schoolAvg}점, ${s.statusLabel})`).join(', ')}`,
+                    `추천후보학원: ${selectedRecs.map((r, i) => `[${i}] ${r.name} (매칭과목:${r.matchedSubjectLabel}, 거리:${r.distance}m, 평점:${r.reviewCount > 0 ? `★${r.avgRating}(${r.reviewCount})` : '리뷰없음'}, 수강료:${r.feeSummary || '미등록'}, 파트너:${r.isPartner ? 'Y' : 'N'}, 강좌:${r.recommendTrack})`).join(' | ')}`,
+                    '반드시 순수 JSON 객체만 출력하고 필드명: summaryTitle(36자이내), overallCoaching(160자이내), weeklyStudyPlan(문자열 3개 배열, 각 45자이내), academyComments(객체 배열 [{index:0, reason:"추천사유 70자이내"}]) 를 채우세요.'
+                ].join('\n');
+
+                const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptPayload }] }],
+                        generationConfig: { responseMimeType: 'application/json', temperature: 0.6 }
+                    }),
+                    signal: AbortSignal.timeout(7000)
+                });
+                if (gRes.ok) {
+                    const gData = await gRes.json();
+                    const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const parsed = JSON.parse(rawText);
+                    if (parsed && parsed.summaryTitle && parsed.overallCoaching) {
+                        summaryTitle = String(parsed.summaryTitle).slice(0, 80);
+                        overallCoaching = String(parsed.overallCoaching).slice(0, 300);
+                        if (Array.isArray(parsed.weeklyStudyPlan) && parsed.weeklyStudyPlan.length > 0) {
+                            weeklyStudyPlan = parsed.weeklyStudyPlan.slice(0, 3).map(x => String(x || '').trim()).filter(Boolean);
+                        }
+                        if (Array.isArray(parsed.academyComments)) {
+                            parsed.academyComments.forEach(c => {
+                                const idx = parseInt(c.index, 10);
+                                if (!isNaN(idx) && selectedRecs[idx] && c.reason) {
+                                    selectedRecs[idx].reason = String(c.reason).slice(0, 140);
+                                }
+                            });
+                        }
+                        aiEngine = 'gemini';
+                    }
+                }
+            } catch (aiErr) {
+                console.warn('[Parent AI Academy Gemini Fallback]:', aiErr.message);
+            }
+        }
+
+        return res.json({
+            success: true,
+            aiEngine,
+            analyzedAt: new Date().toISOString(),
+            locationLabel,
+            radius,
+            preferences: {
+                maxMonthlyBudget,
+                prioritizeRating
+            },
+            totalScanned: pool.length,
+            gradeAnalysis: {
+                childName,
+                gradeLabel,
+                schoolName,
+                targetMajor,
+                overallAvg,
+                strategyBadge,
+                summaryTitle,
+                overallCoaching,
+                weeklyStudyPlan,
+                subjects: analyzedSubjects,
+                prioritySubjects
+            },
+            recommendations: selectedRecs
+        });
+    } catch (err) {
+        console.error('[Parent AI Academy Recommendation Error]:', err);
+        return res.status(500).json({ error: '성적 기반 주변 학원 AI 분석 중 오류가 발생했습니다.' });
     }
 });
 

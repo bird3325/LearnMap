@@ -2665,6 +2665,12 @@
                                     </svg>
                                     <span>자녀 성적 저장 및 분석 동기화</span>
                                 </button>
+                                <button type="button" id="btnOpenAiAcademyFromMypage-pc"
+                                    onclick="if(window.openNEISModal) window.openNEISModal('academy');"
+                                    style="width: 100%; height: 40px; margin-top: 8px; background: #eff6ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; border: 1px solid #bfdbfe; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s;"
+                                    onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='#eff6ff'">
+                                    <span>🎯</span><span>내 아이 성적 AI 분석 · 주변 학원 추천 보기</span>
+                                </button>
                             </div><!-- end settingsChildSectionBody -->
                         </div>
 
@@ -3670,6 +3676,11 @@
                                 <button class="btn-primary" id="btnSaveSettingsScores"
                                     style="padding: 10px; font-size: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; background: var(--primary-blue, #2563eb); color: white; border: none;">💾
                                     성적 저장 및 동기화</button>
+                                <button type="button" id="btnOpenAiAcademyFromMypage"
+                                    onclick="if(window.openNEISModal) window.openNEISModal('academy');"
+                                    style="padding: 9px 10px; margin-top: 8px; font-size: 12px; border-radius: 8px; width: 100%; font-weight: 700; cursor: pointer; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                                    <span>🎯</span><span>내 아이 성적 AI 분석 · 주변 학원 추천</span>
+                                </button>
                             </div>
                         </div>
 
@@ -3853,6 +3864,10 @@
                                 onclick="if(window.switchNEISTab) window.switchNEISTab('grades', this);"
                                 style="padding: 7px 11px; border: none; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; background: transparent; color: #64748b; white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease;">📊
                                 성적/내신 정밀 진단</button>
+                            <button class="neis-tab-btn" data-tab="academy"
+                                onclick="if(window.switchNEISTab) window.switchNEISTab('academy', this);"
+                                style="padding: 7px 11px; border: none; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; background: transparent; color: #64748b; white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease;">🎯
+                                AI 맞춤 학원</button>
                             <button class="neis-tab-btn" data-tab="record"
                                 onclick="if(window.switchNEISTab) window.switchNEISTab('record', this);"
                                 style="padding: 7px 11px; border: none; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; background: transparent; color: #64748b; white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease;">📜
@@ -3876,6 +3891,9 @@
 
                         <!-- Tab 2: Grades & Percentile -->
                         <div class="neis-tab-content" id="neisTabGrades" style="display: none;"></div>
+
+                        <!-- Tab 2.5: AI 성적 기반 주변 맞춤 학원 추천 -->
+                        <div class="neis-tab-content" id="neisTabAcademy" style="display: none;"></div>
 
                         <!-- Tab 3: School Record (생기부/세특) -->
                         <div class="neis-tab-content" id="neisTabRecord" style="display: none;"></div>
@@ -4514,7 +4532,38 @@
                                 </div>
                             </button>
 
-                            <!-- Preset Item 2: White Card with House Icon & Green Tag -->
+                            <!-- Preset Item 2: AI 맞춤 학원 버튼 (비로그인 시 회원 로그인 페이지 연결) -->
+                            <button id="btnCtaAiCustomAcademy" type="button"
+                                onclick="if(typeof window.handleAiCustomAcademyCTA === 'function') window.handleAiCustomAcademyCTA();"
+                                style="width: 100%; border: 1px solid #bfdbfe; outline: none; cursor: pointer; text-align: left; background: #ffffff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(37,99,235,0.06); display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease;"
+                                onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#93c5fd';"
+                                onmouseout="this.style.background='#ffffff'; this.style.borderColor='#bfdbfe';">
+                                <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+                                    <div
+                                        style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                                        🤖
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                                        <div
+                                            style="font-size: 15px; font-weight: 700; color: #1e293b; letter-spacing: -0.3px; line-height: 1.2;">
+                                            AI 맞춤 학원 추천받기
+                                        </div>
+                                        <div
+                                            style="font-size: 12px; color: #64748b; letter-spacing: -0.2px; line-height: 1.2;">
+                                            내 아이 성적 분석 기반 주변 추천 학원 TOP 6
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    style="width: 32px; height: 32px; border-radius: 50%; background: #eff6ff; display: flex; align-items: center; justify-content: center; color: #2563eb; flex-shrink: 0; margin-left: 8px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </div>
+                            </button>
+
+                            <!-- Preset Item 3: White Card with House Icon & Green Tag -->
                             <button id="btnCtaNearbySearch"
                                 style="width: 100%; border: 1px solid #e2e8f0; outline: none; cursor: pointer; text-align: left; background: #ffffff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease;"
                                 onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#cbd5e1';"
@@ -4550,7 +4599,7 @@
                                 </div>
                             </button>
 
-                            <!-- Preset Item 3: White Card with Target Icon -->
+                            <!-- Preset Item 4: White Card with Target Icon -->
                             <button id="btnCtaScoreDiagnosis"
                                 onclick="if(typeof window.openNEISModal === 'function') window.openNEISModal();"
                                 style="width: 100%; border: 1px solid #e2e8f0; outline: none; cursor: pointer; text-align: left; background: #ffffff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease;"

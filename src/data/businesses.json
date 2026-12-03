@@ -35,6 +35,7 @@
       "photos": [],
       "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티)",
       "blogUrl": "",
+      "courses": [],
       "feeInfo": "",
       "logoUrl": "/uploads/academy/aca_logo_1795694741847_bu7w2_Animated_pixel_art_20251206112.gif",
       "capacity": "",
@@ -47,7 +48,7 @@
       "zonecode": "",
       "eduOffice": "경기도고양교육지원청",
       "isPremium": true,
-      "updatedAt": "2026-11-27T00:27:33.080Z",
+      "updatedAt": "2026-12-01T23:56:30.432Z",
       "websiteUrl": "https://naver.com",
       "classMethod": "테스트 중입니다.",
       "description": "테스트 중입니다.",
@@ -56,17 +57,24 @@
       "foundingDate": "",
       "instagramUrl": "",
       "addressDetail": "10",
+      "reviewReplies": {},
       "directionGuide": "",
       "matchedAddress": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티)",
       "matchedPlaceId": "partner_biz_1795693060096",
       "membershipPlan": "pro",
       "institutionType": "학원",
+      "tuitionSettings": {
+        "baseNote": "",
+        "discounts": [],
+        "updatedAt": "2026-12-01T23:56:30.432Z",
+        "tuitionItems": []
+      },
       "matchedPlaceName": "미래탐구",
       "targetAcademyName": "미래탐구",
       "membershipPlanName": "학원 PRO (주력)"
     },
     "createdAt": "2026-11-26T11:37:39.439594+00:00",
-    "updatedAt": "2026-11-30T23:27:04.283+00:00"
+    "updatedAt": "2026-12-01T23:56:30.433+00:00"
   },
   {
     "id": "biz_1793939138007",

@@ -7033,5 +7033,3228 @@
       "school_name": "신원초등학교"
     },
     "createdAt": "2026-12-01T08:07:19.926Z"
+  },
+  {
+    "id": "evt_1796128859491_edzu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:40:59.491Z"
+  },
+  {
+    "id": "evt_1796128859511_855z",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:40:59.511Z"
+  },
+  {
+    "id": "evt_1796128860012_ur3f",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:00.012Z"
+  },
+  {
+    "id": "evt_1796128860030_dhwm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:00.030Z"
+  },
+  {
+    "id": "evt_1796128867407_sg06",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:07.407Z"
+  },
+  {
+    "id": "evt_1796128867447_7a5j",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:07.447Z"
+  },
+  {
+    "id": "evt_1796128868323_dhdt",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:08.323Z"
+  },
+  {
+    "id": "evt_1796128868355_6jle",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:08.355Z"
+  },
+  {
+    "id": "evt_1796128901703_z7iu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:41.703Z"
+  },
+  {
+    "id": "evt_1796128901726_hlb9",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:41.727Z"
+  },
+  {
+    "id": "evt_1796128902572_bliv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:42.572Z"
+  },
+  {
+    "id": "evt_1796128902791_graw",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:42.791Z"
+  },
+  {
+    "id": "evt_1796128907684_sft2",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:47.684Z"
+  },
+  {
+    "id": "evt_1796128907708_gzxd",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:41:47.708Z"
+  },
+  {
+    "id": "evt_1796128943941_sgc1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:42:23.941Z"
+  },
+  {
+    "id": "evt_1796128944000_mvgh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:42:24.000Z"
+  },
+  {
+    "id": "evt_1796128949144_rxmr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:42:29.144Z"
+  },
+  {
+    "id": "evt_1796128949160_544u",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:42:29.160Z"
+  },
+  {
+    "id": "evt_1796128951819_204o",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:42:31.819Z"
+  },
+  {
+    "id": "evt_1796128951847_etnz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:42:31.847Z"
+  },
+  {
+    "id": "evt_1796129303727_4o09",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:48:23.727Z"
+  },
+  {
+    "id": "evt_1796129303746_e0xm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:48:23.746Z"
+  },
+  {
+    "id": "evt_1796129303924_6hs7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:48:23.924Z"
+  },
+  {
+    "id": "evt_1796129303966_556y",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:48:23.966Z"
+  },
+  {
+    "id": "evt_1796129335981_z99u",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "promo_sent",
+    "metadata": {
+      "schoolName": "인천영선고등학교",
+      "radius": 1000,
+      "recipientCount": 1,
+      "promoId": "promo_1796129335915_y0qc"
+    },
+    "createdAt": "2026-12-01T12:48:55.915Z"
+  },
+  {
+    "id": "evt_1796129920418_r3a0",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:58:40.419Z"
+  },
+  {
+    "id": "evt_1796129920430_ivm7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T12:58:40.430Z"
+  },
+  {
+    "id": "evt_1796130261493_vxwv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:04:21.493Z"
+  },
+  {
+    "id": "evt_1796130261517_jq91",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:04:21.517Z"
+  },
+  {
+    "id": "evt_1796130263574_4qj4",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:04:23.574Z"
+  },
+  {
+    "id": "evt_1796130263648_r17r",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:04:23.648Z"
+  },
+  {
+    "id": "evt_1796130268610_oc5x",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:04:28.610Z"
+  },
+  {
+    "id": "evt_1796130268646_j9qb",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:04:28.646Z"
+  },
+  {
+    "id": "evt_1796130746475_3cem",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:26.475Z"
+  },
+  {
+    "id": "evt_1796130746486_sd87",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:26.487Z"
+  },
+  {
+    "id": "evt_1796130748289_vgge",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:28.289Z"
+  },
+  {
+    "id": "evt_1796130748595_mpjf",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:28.595Z"
+  },
+  {
+    "id": "evt_1796130750234_fut1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:30.234Z"
+  },
+  {
+    "id": "evt_1796130750246_q8u9",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:30.246Z"
+  },
+  {
+    "id": "evt_1796130753120_8bau",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:33.120Z"
+  },
+  {
+    "id": "evt_1796130753131_8bzj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:33.131Z"
+  },
+  {
+    "id": "evt_1796130754566_jz1x",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:34.566Z"
+  },
+  {
+    "id": "evt_1796130754584_z824",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:34.584Z"
+  },
+  {
+    "id": "evt_1796130779993_q62f",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:12:59.993Z"
+  },
+  {
+    "id": "evt_1796130780001_kb2c",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:13:00.001Z"
+  },
+  {
+    "id": "evt_1796130783040_nqsy",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:13:03.041Z"
+  },
+  {
+    "id": "evt_1796130783060_41jq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:13:03.060Z"
+  },
+  {
+    "id": "evt_1796130821033_vg5y",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "promo_sent",
+    "metadata": {
+      "schoolName": "인천영선고등학교",
+      "radius": 1000,
+      "recipientCount": 1,
+      "promoId": "promo_1796130820953_opf5"
+    },
+    "createdAt": "2026-12-01T13:13:40.953Z"
+  },
+  {
+    "id": "evt_1796131011271_57ww",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:16:51.271Z"
+  },
+  {
+    "id": "evt_1796131011282_m1fd",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:16:51.282Z"
+  },
+  {
+    "id": "evt_1796131017120_sdz6",
+    "businessId": null,
+    "academyName": "웨이프캐나다잉글리쉬학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "웨이프캐나다잉글리쉬학원",
+      "place_id": "2019903497",
+      "address": "경기 고양시 덕양구 신원2로 45-1",
+      "lat": "37.6654905840032",
+      "lng": "126.884200305398"
+    },
+    "createdAt": "2026-12-01T13:16:57.120Z"
+  },
+  {
+    "id": "evt_1796131023366_pnam",
+    "businessId": null,
+    "academyName": "눈높이러닝센터 삼송신원학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "눈높이러닝센터 삼송신원학원",
+      "place_id": "1053251777",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.6637828838133",
+      "lng": "126.888521120045"
+    },
+    "createdAt": "2026-12-01T13:17:03.366Z"
+  },
+  {
+    "id": "evt_1796131028687_op52",
+    "businessId": null,
+    "academyName": "에꼴노르말음악학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "에꼴노르말음악학원",
+      "place_id": "26409314",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.663772964470915",
+      "lng": "126.88851206787405"
+    },
+    "createdAt": "2026-12-01T13:17:08.687Z"
+  },
+  {
+    "id": "evt_1796131028694_k7uo",
+    "businessId": null,
+    "academyName": "에꼴노르말음악학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "에꼴노르말음악학원",
+      "place_id": "26409314",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.663772964470915",
+      "lng": "126.88851206787405"
+    },
+    "createdAt": "2026-12-01T13:17:08.694Z"
+  },
+  {
+    "id": "evt_1796131079229_8yr6",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:17:59.229Z"
+  },
+  {
+    "id": "evt_1796131079257_kioh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:17:59.257Z"
+  },
+  {
+    "id": "evt_1796131082166_dz2k",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:18:02.167Z"
+  },
+  {
+    "id": "evt_1796131082175_gdj1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:18:02.175Z"
+  },
+  {
+    "id": "evt_1796131085103_nfdc",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:18:05.103Z"
+  },
+  {
+    "id": "evt_1796131085120_1oma",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:18:05.120Z"
+  },
+  {
+    "id": "evt_1796132831446_0rqa",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "phone_click",
+    "metadata": {},
+    "createdAt": "2026-12-01T13:47:11.446Z"
+  },
+  {
+    "id": "evt_1796132831456_18o7",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:11.456Z"
+  },
+  {
+    "id": "evt_1796132831465_820c",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-01T13:47:11.465Z"
+  },
+  {
+    "id": "evt_1796132831473_gvvd",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:11.473Z"
+  },
+  {
+    "id": "evt_1796132835062_dngr",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:15.062Z"
+  },
+  {
+    "id": "evt_1796132835073_ubi6",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:15.073Z"
+  },
+  {
+    "id": "evt_1796132836593_25bg",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-01T13:47:16.593Z"
+  },
+  {
+    "id": "evt_1796132836601_6hyy",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-01T13:47:16.601Z"
+  },
+  {
+    "id": "evt_1796132839049_w0k6",
+    "businessId": null,
+    "academyName": "꿈꾸는드로잉 미술교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "꿈꾸는드로잉 미술교습소",
+      "place_id": "969884574",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "lat": "37.665352054782964",
+      "lng": "126.88721876383869"
+    },
+    "createdAt": "2026-12-01T13:47:19.049Z"
+  },
+  {
+    "id": "evt_1796132839058_2doq",
+    "businessId": null,
+    "academyName": "꿈꾸는드로잉 미술교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "꿈꾸는드로잉 미술교습소",
+      "place_id": "969884574",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "lat": "37.665352054782964",
+      "lng": "126.88721876383869"
+    },
+    "createdAt": "2026-12-01T13:47:19.058Z"
+  },
+  {
+    "id": "evt_1796132853095_fz4h",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:33.095Z"
+  },
+  {
+    "id": "evt_1796132853103_yxtn",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-01T13:47:33.103Z"
+  },
+  {
+    "id": "evt_1796132853120_uv2q",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:33.120Z"
+  },
+  {
+    "id": "evt_1796132855728_5vzi",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:35.728Z"
+  },
+  {
+    "id": "evt_1796132855738_hj8s",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:35.738Z"
+  },
+  {
+    "id": "evt_1796132857841_tip7",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:37.842Z"
+  },
+  {
+    "id": "evt_1796132857849_ufrv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-01T13:47:37.849Z"
+  },
+  {
+    "id": "evt_1796132857856_zj1g",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:37.856Z"
+  },
+  {
+    "id": "evt_1796132860363_ffsn",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:40.363Z"
+  },
+  {
+    "id": "evt_1796132860369_ur4m",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:40.369Z"
+  },
+  {
+    "id": "evt_1796132861785_8vrs",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "phone_click",
+    "metadata": {},
+    "createdAt": "2026-12-01T13:47:41.785Z"
+  },
+  {
+    "id": "evt_1796132861794_ygdq",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:41.795Z"
+  },
+  {
+    "id": "evt_1796132861806_kaza",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-01T13:47:41.806Z"
+  },
+  {
+    "id": "evt_1796132861818_smgx",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-01T13:47:41.818Z"
+  },
+  {
+    "id": "evt_1796132865723_48f6",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:45.723Z"
+  },
+  {
+    "id": "evt_1796132865731_f8dx",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-01T13:47:45.731Z"
+  },
+  {
+    "id": "evt_1796132906162_3s46",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:26.162Z"
+  },
+  {
+    "id": "evt_1796132906182_a5w1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:26.182Z"
+  },
+  {
+    "id": "evt_1796132911078_wxsg",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:31.078Z"
+  },
+  {
+    "id": "evt_1796132911087_cxdq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:31.087Z"
+  },
+  {
+    "id": "evt_1796132911293_014o",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:31.293Z"
+  },
+  {
+    "id": "evt_1796132911351_lea5",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:31.351Z"
+  },
+  {
+    "id": "evt_1796132915909_4a0i",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:35.909Z"
+  },
+  {
+    "id": "evt_1796132915915_xuuc",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:35.915Z"
+  },
+  {
+    "id": "evt_1796132918383_8u3i",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:38.383Z"
+  },
+  {
+    "id": "evt_1796132918403_pnu8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:48:38.403Z"
+  },
+  {
+    "id": "evt_1796132969539_uupw",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:29.539Z"
+  },
+  {
+    "id": "evt_1796132969553_z7st",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:29.553Z"
+  },
+  {
+    "id": "evt_1796132971174_ut8k",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:31.174Z"
+  },
+  {
+    "id": "evt_1796132971193_1iua",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:31.193Z"
+  },
+  {
+    "id": "evt_1796132972617_9z8f",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:32.617Z"
+  },
+  {
+    "id": "evt_1796132972628_jye9",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:32.628Z"
+  },
+  {
+    "id": "evt_1796132975527_5qk3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:35.527Z"
+  },
+  {
+    "id": "evt_1796132975538_ik7d",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:35.538Z"
+  },
+  {
+    "id": "evt_1796132976104_ju40",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:36.104Z"
+  },
+  {
+    "id": "evt_1796132976117_al8h",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:36.117Z"
+  },
+  {
+    "id": "evt_1796132979007_jitj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:39.007Z"
+  },
+  {
+    "id": "evt_1796132979017_tte6",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:39.017Z"
+  },
+  {
+    "id": "evt_1796132980852_r1pl",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:40.852Z"
+  },
+  {
+    "id": "evt_1796132980868_wsyq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:40.868Z"
+  },
+  {
+    "id": "evt_1796132981399_bs6u",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:41.399Z"
+  },
+  {
+    "id": "evt_1796132981410_ztrz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:41.410Z"
+  },
+  {
+    "id": "evt_1796132984460_fxn7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:44.460Z"
+  },
+  {
+    "id": "evt_1796132984470_uder",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:44.470Z"
+  },
+  {
+    "id": "evt_1796132986017_s9q2",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:46.017Z"
+  },
+  {
+    "id": "evt_1796132986031_mg0l",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:49:46.031Z"
+  },
+  {
+    "id": "evt_1796133027126_0eb8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:50:27.126Z"
+  },
+  {
+    "id": "evt_1796133027132_37ha",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:50:27.132Z"
+  },
+  {
+    "id": "evt_1796133029298_ltfq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:50:29.298Z"
+  },
+  {
+    "id": "evt_1796133029321_v6ex",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T13:50:29.321Z"
+  },
+  {
+    "id": "evt_1796133900259_6i4w",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T14:05:00.259Z"
+  },
+  {
+    "id": "evt_1796133900915_i072",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원중학교"
+    },
+    "createdAt": "2026-12-01T14:05:00.915Z"
+  },
+  {
+    "id": "evt_1796133932307_6pww",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T14:05:32.307Z"
+  },
+  {
+    "id": "evt_1796133932346_ljuq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T14:05:32.346Z"
+  },
+  {
+    "id": "evt_1796133933527_ykvs",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T14:05:33.527Z"
+  },
+  {
+    "id": "evt_1796133933546_rgcr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T14:05:33.546Z"
+  },
+  {
+    "id": "evt_1796168123964_hany",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T23:35:23.964Z"
+  },
+  {
+    "id": "evt_1796168123994_tvki",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-01T23:35:23.994Z"
+  },
+  {
+    "id": "evt_1796170672002",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "inquiry_submitted",
+    "metadata": {
+      "studentGrade": "중학교 2학년"
+    },
+    "createdAt": "2026-12-02T00:17:52.002Z"
+  },
+  {
+    "id": "evt_1796173036481_b28d",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T00:57:16.481Z"
+  },
+  {
+    "id": "evt_1796173036488_3avc",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T00:57:16.488Z"
+  },
+  {
+    "id": "evt_1796173040115_pc38",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-02T00:57:20.115Z"
+  },
+  {
+    "id": "evt_1796173040122_5a8n",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-02T00:57:20.122Z"
+  },
+  {
+    "id": "evt_1796173051770_724u",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T00:57:31.770Z"
+  },
+  {
+    "id": "evt_1796173051778_suba",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T00:57:31.778Z"
+  },
+  {
+    "id": "evt_1796173055766_cwh8",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-02T00:57:35.766Z"
+  },
+  {
+    "id": "evt_1796173055772_zlms",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-02T00:57:35.772Z"
+  },
+  {
+    "id": "evt_1796173058767_r87t",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T00:57:38.767Z"
+  },
+  {
+    "id": "evt_1796173058773_on4b",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T00:57:38.773Z"
+  },
+  {
+    "id": "evt_1796173062897_y9e5",
+    "businessId": null,
+    "academyName": "솔라피데음악교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "솔라피데음악교습소",
+      "place_id": "1097805720",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "lat": "37.6644494058477",
+      "lng": "126.88830591329692"
+    },
+    "createdAt": "2026-12-02T00:57:42.897Z"
+  },
+  {
+    "id": "evt_1796173062903_0xo5",
+    "businessId": null,
+    "academyName": "솔라피데음악교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "솔라피데음악교습소",
+      "place_id": "1097805720",
+      "address": "경기 고양시 덕양구 신원로 60",
+      "lat": "37.6644494058477",
+      "lng": "126.88830591329692"
+    },
+    "createdAt": "2026-12-02T00:57:42.903Z"
+  },
+  {
+    "id": "evt_1796173434524_x4i4",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:03:54.524Z"
+  },
+  {
+    "id": "evt_1796173434541_7e2x",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:03:54.541Z"
+  },
+  {
+    "id": "evt_1796174226118_n55s",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:17:06.118Z"
+  },
+  {
+    "id": "evt_1796174226130_fm8l",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:17:06.130Z"
+  },
+  {
+    "id": "evt_1796174687038_1c7c",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:24:47.038Z"
+  },
+  {
+    "id": "evt_1796174687045_zros",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:24:47.045Z"
+  },
+  {
+    "id": "evt_1796174715893_8iul",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:25:15.893Z"
+  },
+  {
+    "id": "evt_1796174715902_pmrz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:25:15.902Z"
+  },
+  {
+    "id": "evt_1796174722953_hyy5",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:25:22.953Z"
+  },
+  {
+    "id": "evt_1796174722962_f0em",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:25:22.963Z"
+  },
+  {
+    "id": "evt_1796174739202_dlpw",
+    "businessId": null,
+    "academyName": "CSEDU국어논술학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "CSEDU국어논술학원",
+      "place_id": "402057952",
+      "address": "경기 고양시 덕양구 통일로 345",
+      "lat": "37.66513981135549",
+      "lng": "126.89049913426659"
+    },
+    "createdAt": "2026-12-02T01:25:39.203Z"
+  },
+  {
+    "id": "evt_1796174797825_nx5s",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-02T01:26:37.825Z"
+  },
+  {
+    "id": "evt_1796174924087_sp4a",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:28:44.088Z"
+  },
+  {
+    "id": "evt_1796174924096_lyxv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:28:44.096Z"
+  },
+  {
+    "id": "evt_1796174928966_eoid",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:28:48.966Z"
+  },
+  {
+    "id": "evt_1796174928979_kq0n",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:28:48.979Z"
+  },
+  {
+    "id": "evt_1796174931748_o3tq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:28:51.748Z"
+  },
+  {
+    "id": "evt_1796174931765_txr2",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:28:51.765Z"
+  },
+  {
+    "id": "evt_1796176197712_x6cl",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:49:57.712Z"
+  },
+  {
+    "id": "evt_1796176197720_69nr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T01:49:57.720Z"
+  },
+  {
+    "id": "evt_1796176199659_b40d",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T01:49:59.659Z"
+  },
+  {
+    "id": "evt_1796176199666_26lv",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T01:49:59.666Z"
+  },
+  {
+    "id": "evt_1796176217403_a6s4",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-02T01:50:17.403Z"
+  },
+  {
+    "id": "evt_1796176231037_lzi5",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T01:50:31.037Z"
+  },
+  {
+    "id": "evt_1796196713053_k3bz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T07:31:53.053Z"
+  },
+  {
+    "id": "evt_1796196713059_oqly",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T07:31:53.059Z"
+  },
+  {
+    "id": "evt_1796196715783_ddkr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T07:31:55.783Z"
+  },
+  {
+    "id": "evt_1796209862247_sba4",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T11:11:02.247Z"
+  },
+  {
+    "id": "evt_1796209862253_yt82",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T11:11:02.253Z"
+  },
+  {
+    "id": "evt_1796209913937_s27c",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T11:11:53.937Z"
+  },
+  {
+    "id": "evt_1796209913951_0amh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T11:11:53.951Z"
+  },
+  {
+    "id": "evt_1796209921398_84yw",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T11:12:01.398Z"
+  },
+  {
+    "id": "evt_1796209921408_htgj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T11:12:01.408Z"
+  },
+  {
+    "id": "evt_1796254593235_xv1f",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:36:33.235Z"
+  },
+  {
+    "id": "evt_1796254593260_jskp",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:36:33.261Z"
+  },
+  {
+    "id": "evt_1796254600812_f8mk",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:36:40.812Z"
+  },
+  {
+    "id": "evt_1796254600834_v962",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:36:40.834Z"
+  },
+  {
+    "id": "evt_1796254690760_ysw1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:38:10.760Z"
+  },
+  {
+    "id": "evt_1796254691317_2ypm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원중학교"
+    },
+    "createdAt": "2026-12-02T23:38:11.317Z"
+  },
+  {
+    "id": "evt_1796254878114_corc",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원중학교"
+    },
+    "createdAt": "2026-12-02T23:41:18.114Z"
+  },
+  {
+    "id": "evt_1796254878122_ai4d",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원중학교"
+    },
+    "createdAt": "2026-12-02T23:41:18.122Z"
+  },
+  {
+    "id": "evt_1796254922033_rbnz",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T23:42:02.033Z"
+  },
+  {
+    "id": "evt_1796254922041_phrs",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T23:42:02.041Z"
+  },
+  {
+    "id": "evt_1796255166319_7nq4",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:46:06.319Z"
+  },
+  {
+    "id": "evt_1796255166334_45gz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-02T23:46:06.334Z"
+  },
+  {
+    "id": "evt_1796255167938_mdcc",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T23:46:07.938Z"
+  },
+  {
+    "id": "evt_1796255167944_tney",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T23:46:07.944Z"
+  },
+  {
+    "id": "evt_1796255171922_aloz",
+    "businessId": null,
+    "academyName": "그루브드럼스튜디오 2호점",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "그루브드럼스튜디오 2호점",
+      "place_id": "214207091",
+      "address": "경기 고양시 덕양구 신원로 10",
+      "lat": "37.6618645793988",
+      "lng": "126.890319209839"
+    },
+    "createdAt": "2026-12-02T23:46:11.922Z"
+  },
+  {
+    "id": "evt_1796255171930_ot7t",
+    "businessId": null,
+    "academyName": "그루브드럼스튜디오 2호점",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "그루브드럼스튜디오 2호점",
+      "place_id": "214207091",
+      "address": "경기 고양시 덕양구 신원로 10",
+      "lat": "37.6618645793988",
+      "lng": "126.890319209839"
+    },
+    "createdAt": "2026-12-02T23:46:11.930Z"
+  },
+  {
+    "id": "evt_1796255176799_8eyl",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T23:46:16.799Z"
+  },
+  {
+    "id": "evt_1796255176806_a9jf",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-02T23:46:16.806Z"
+  },
+  {
+    "id": "evt_1796273653226_v5e1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T04:54:13.226Z"
+  },
+  {
+    "id": "evt_1796273653245_hvmf",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T04:54:13.245Z"
+  },
+  {
+    "id": "evt_1796273963658_dfv5",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:23.658Z"
+  },
+  {
+    "id": "evt_1796273963666_8u87",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:23.666Z"
+  },
+  {
+    "id": "evt_1796273974546_9rx7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T04:59:34.546Z"
+  },
+  {
+    "id": "evt_1796273974558_8or5",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T04:59:34.558Z"
+  },
+  {
+    "id": "evt_1796273975985_edno",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:35.985Z"
+  },
+  {
+    "id": "evt_1796273975990_jjz5",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:35.990Z"
+  },
+  {
+    "id": "evt_1796273992202_stoi",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:52.202Z"
+  },
+  {
+    "id": "evt_1796273992209_a59n",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T04:59:52.209Z"
+  },
+  {
+    "id": "evt_1796273992219_9xpn",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:52.219Z"
+  },
+  {
+    "id": "evt_1796273993150_0t1t",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T04:59:53.150Z"
+  },
+  {
+    "id": "evt_1796273993742_y6l8",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:53.742Z"
+  },
+  {
+    "id": "evt_1796273993760_chqw",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T04:59:53.760Z"
+  },
+  {
+    "id": "evt_1796273993774_bqy8",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:53.774Z"
+  },
+  {
+    "id": "evt_1796273994565_0sek",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T04:59:54.565Z"
+  },
+  {
+    "id": "evt_1796273994572_k00d",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T04:59:54.572Z"
+  },
+  {
+    "id": "evt_1796273996804_swff",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:56.804Z"
+  },
+  {
+    "id": "evt_1796273996812_hy25",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T04:59:56.812Z"
+  },
+  {
+    "id": "evt_1796273996825_ljt1",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T04:59:56.825Z"
+  },
+  {
+    "id": "evt_1796274145940_40no",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:02:25.940Z"
+  },
+  {
+    "id": "evt_1796274145953_34eu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:02:25.953Z"
+  },
+  {
+    "id": "evt_1796274150018_1hf7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:02:30.018Z"
+  },
+  {
+    "id": "evt_1796274150030_04wu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:02:30.030Z"
+  },
+  {
+    "id": "evt_1796275815199_rzdr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:30:15.199Z"
+  },
+  {
+    "id": "evt_1796275815212_ogcs",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:30:15.212Z"
+  },
+  {
+    "id": "evt_1796275816477_ii4i",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T05:30:16.477Z"
+  },
+  {
+    "id": "evt_1796275816482_c7hs",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T05:30:16.482Z"
+  },
+  {
+    "id": "evt_1796275823380_x9av",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T05:30:23.380Z"
+  },
+  {
+    "id": "evt_1796275823388_42mq",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T05:30:23.388Z"
+  },
+  {
+    "id": "evt_1796275824541_v11k",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-03T05:30:24.541Z"
+  },
+  {
+    "id": "evt_1796275824550_gy8g",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-03T05:30:24.550Z"
+  },
+  {
+    "id": "evt_1796275825473_cymw",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T05:30:25.473Z"
+  },
+  {
+    "id": "evt_1796275825479_bm2z",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T05:30:25.479Z"
+  },
+  {
+    "id": "evt_1796275838131_utyf",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "phone_click",
+    "metadata": {},
+    "createdAt": "2026-12-03T05:30:38.131Z"
+  },
+  {
+    "id": "evt_1796275838145_msjk",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T05:30:38.145Z"
+  },
+  {
+    "id": "evt_1796275838158_uax7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T05:30:38.158Z"
+  },
+  {
+    "id": "evt_1796275838170_uhas",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T05:30:38.170Z"
+  },
+  {
+    "id": "evt_1796275946235_wy90",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:32:26.235Z"
+  },
+  {
+    "id": "evt_1796275946435_ive9",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:32:26.435Z"
+  },
+  {
+    "id": "evt_1796275951501_xqxt",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:32:31.501Z"
+  },
+  {
+    "id": "evt_1796275951516_3uq5",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T05:32:31.516Z"
+  },
+  {
+    "id": "evt_1796285412027_6xr8",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:10:12.027Z"
+  },
+  {
+    "id": "evt_1796285412036_xabt",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:10:12.036Z"
+  },
+  {
+    "id": "evt_1796285424691_svrh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:10:24.691Z"
+  },
+  {
+    "id": "evt_1796285424704_3phm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:10:24.704Z"
+  },
+  {
+    "id": "evt_1796285425983_by0d",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:10:25.983Z"
+  },
+  {
+    "id": "evt_1796285425989_0rb3",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:10:25.989Z"
+  },
+  {
+    "id": "evt_1796285529682_h6et",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:12:09.682Z"
+  },
+  {
+    "id": "evt_1796285529700_yqht",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:12:09.700Z"
+  },
+  {
+    "id": "evt_1796285580151_gxk2",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:13:00.151Z"
+  },
+  {
+    "id": "evt_1796285580164_eo7c",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:13:00.164Z"
+  },
+  {
+    "id": "evt_1796285581512_oihj",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:01.512Z"
+  },
+  {
+    "id": "evt_1796285581518_s1t6",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:01.518Z"
+  },
+  {
+    "id": "evt_1796285585496_qmb2",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:05.496Z"
+  },
+  {
+    "id": "evt_1796285585504_tpnx",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:05.504Z"
+  },
+  {
+    "id": "evt_1796285586806_fk6e",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:06.806Z"
+  },
+  {
+    "id": "evt_1796285586812_8wte",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T08:13:06.812Z"
+  },
+  {
+    "id": "evt_1796285586818_hmop",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:06.818Z"
+  },
+  {
+    "id": "evt_1796285587397_qnyy",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:07.397Z"
+  },
+  {
+    "id": "evt_1796285587404_kh4d",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:07.404Z"
+  },
+  {
+    "id": "evt_1796285588277_fgjc",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-03T08:13:08.277Z"
+  },
+  {
+    "id": "evt_1796285588283_fch9",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-03T08:13:08.283Z"
+  },
+  {
+    "id": "evt_1796285589323_mwrs",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:09.323Z"
+  },
+  {
+    "id": "evt_1796285589330_f051",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:09.330Z"
+  },
+  {
+    "id": "evt_1796285590340_f7fb",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:10.340Z"
+  },
+  {
+    "id": "evt_1796285590348_shmr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T08:13:10.348Z"
+  },
+  {
+    "id": "evt_1796285590357_g3u9",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:10.357Z"
+  },
+  {
+    "id": "evt_1796285600790_phk4",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:20.790Z"
+  },
+  {
+    "id": "evt_1796285600795_8irq",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-03T08:13:20.795Z"
+  },
+  {
+    "id": "evt_1796285601890_bs3i",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-03T08:13:21.891Z"
+  },
+  {
+    "id": "evt_1796285601899_fgv3",
+    "businessId": null,
+    "academyName": "플레이팩토 신원7단지플팩",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "플레이팩토 신원7단지플팩",
+      "place_id": "1837715064",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "lat": "37.66579740537844",
+      "lng": "126.88469852753924"
+    },
+    "createdAt": "2026-12-03T08:13:21.899Z"
+  },
+  {
+    "id": "evt_1796285608382_sj2y",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:28.382Z"
+  },
+  {
+    "id": "evt_1796285608391_27ah",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-03T08:13:28.391Z"
+  },
+  {
+    "id": "evt_1796285608404_8h3w",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-03T08:13:28.404Z"
+  },
+  {
+    "id": "evt_1796285706761_j624",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:15:06.761Z"
+  },
+  {
+    "id": "evt_1796285706776_3fv8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T08:15:06.776Z"
   }
 ]

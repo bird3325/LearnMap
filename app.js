@@ -10859,14 +10859,14 @@ document.addEventListener('DOMContentLoaded', () => {
             place._computedReviewCount = actualReviewCount;
 
             const card = document.createElement('div');
-            card.className = 'academy-card';
+            card.className = isPremium ? 'academy-card academy-card-premium' : 'academy-card';
             card.style.cssText = `
                 background: #ffffff;
-                border: 1px solid ${isPremium ? '#bfdbfe' : '#e2e8f0'};
+                border: ${isPremium ? '3px solid #3b82f6' : '1px solid #e2e8f0'};
                 border-radius: 14px;
                 padding: 14px 16px;
                 margin-bottom: 10px;
-                box-shadow: ${isPremium ? '0 4px 12px rgba(37, 99, 235, 0.08)' : '0 2px 8px rgba(0, 0, 0, 0.04)'};
+                box-shadow: ${isPremium ? '0 4px 12px rgba(37, 99, 235, 0.12)' : '0 2px 8px rgba(0, 0, 0, 0.04)'};
                 transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
                 cursor: pointer;
                 display: flex;
@@ -10876,13 +10876,17 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             card.onmouseenter = () => {
-                card.style.borderColor = '#3b82f6';
-                card.style.boxShadow = '0 4px 14px rgba(37, 99, 235, 0.15)';
+                card.style.borderColor = isPremium ? '#2563eb' : '#3b82f6';
+                card.style.boxShadow = isPremium
+                    ? '0 6px 16px rgba(37, 99, 235, 0.18)'
+                    : '0 4px 14px rgba(37, 99, 235, 0.15)';
                 card.style.transform = 'translateY(-2px)';
             };
             card.onmouseleave = () => {
-                card.style.borderColor = isPremium ? '#bfdbfe' : '#e2e8f0';
-                card.style.boxShadow = isPremium ? '0 4px 12px rgba(37, 99, 235, 0.08)' : '0 2px 8px rgba(0, 0, 0, 0.04)';
+                card.style.borderColor = isPremium ? '#3b82f6' : '#e2e8f0';
+                card.style.boxShadow = isPremium
+                    ? '0 4px 12px rgba(37, 99, 235, 0.12)'
+                    : '0 2px 8px rgba(0, 0, 0, 0.04)';
                 card.style.transform = 'translateY(0)';
             };
 
@@ -10893,7 +10897,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
                     <div style="font-weight: 700; font-size: 15px; color: #1e293b; line-height: 1.35; flex: 1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        ${isPremium ? `<span style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.2px;">광고</span>` : ''}
                         <span>${acadName}</span>
                     </div>
                     <button onclick="event.stopPropagation(); window.focusAcademyLocationOnMap('${place.x}', '${place.y}', '${safeAcadName}');"
@@ -14652,6 +14655,129 @@ async function updateRealEstateMapMarkers(radius = 1000) {
         };
     }
 
+    // 현재 노출 중인 지도 중심 좌표로부터 시도, 구군, 동 자동 분석 헬퍼
+    async function resolveCurrentMapCenterRegionData() {
+        const mapInstance = (typeof kakaoMap !== 'undefined' && kakaoMap) ? kakaoMap : (window.kakaoMap || window.map || null);
+        const center = (mapInstance && typeof mapInstance.getCenter === 'function')
+            ? mapInstance.getCenter()
+            : ((typeof lastMapCenter !== 'undefined' && lastMapCenter) ? lastMapCenter : null);
+
+        const lng = center && typeof center.getLng === 'function' ? center.getLng() : null;
+        const lat = center && typeof center.getLat === 'function' ? center.getLat() : null;
+
+        let curSchoolType = '중학교';
+        if (typeof schoolTypeFilter !== 'undefined' && schoolTypeFilter) {
+            if (schoolTypeFilter.value === 'elementary') curSchoolType = '초등학교';
+            else if (schoolTypeFilter.value === 'high') curSchoolType = '고등학교';
+        }
+
+        if (lng !== null && lat !== null) {
+            // 1순위: 카카오 Geocoder로 현재 지도 중심의 법정동/행정동 직접 조회
+            if (typeof kakao !== 'undefined' && kakao.maps && kakao.maps.services) {
+                try {
+                    const geocoderInstance = window.geocoder || (typeof geocoder !== 'undefined' ? geocoder : new kakao.maps.services.Geocoder());
+                    const geoRegion = await new Promise((resolve) => {
+                        const timer = setTimeout(() => resolve(null), 900);
+                        geocoderInstance.coord2RegionCode(lng, lat, (result, status) => {
+                            clearTimeout(timer);
+                            if (status === kakao.maps.services.Status.OK && Array.isArray(result) && result.length > 0) {
+                                const bReg = result.find(r => r.region_type === 'B');
+                                const hReg = result.find(r => r.region_type === 'H');
+                                const primary = bReg || hReg;
+                                if (primary) {
+                                    resolve({
+                                        r1: primary.region_1depth_name || '',
+                                        r2: primary.region_2depth_name || '',
+                                        dong: (bReg && bReg.region_3depth_name) || (hReg && hReg.region_3depth_name) || '',
+                                        hDong: (hReg && hReg.region_3depth_name) || ''
+                                    });
+                                    return;
+                                }
+                            }
+                            resolve(null);
+                        });
+                    });
+
+                    if (geoRegion && geoRegion.r1) {
+                        const sidoMapping = {
+                            "서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시",
+                            "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시",
+                            "울산": "울산광역시", "경기": "경기도", "충북": "충청북도",
+                            "충남": "충청남도", "전남": "전라남도", "경북": "경상북도",
+                            "경남": "경상남도", "세종": "세종특별자치시", "강원": "강원특별자치도",
+                            "전북": "전북특별자치도", "제주": "제주특별자치도"
+                        };
+                        const sidos = districtData.map(item => Object.keys(item)[0]);
+                        let mappedSido = sidoMapping[geoRegion.r1] || geoRegion.r1;
+                        if (!sidos.includes(mappedSido)) {
+                            mappedSido = sidos.find(s => s.startsWith(geoRegion.r1.slice(0, 2))) || '서울특별시';
+                        }
+
+                        let mappedGugun = '';
+                        const sidoItem = districtData.find(item => Object.keys(item)[0] === mappedSido);
+                        if (sidoItem) {
+                            const guguns = sidoItem[mappedSido] || [];
+                            for (const g of guguns) {
+                                if (SUB_DISTRICT_MAP[g]) {
+                                    for (const subG of SUB_DISTRICT_MAP[g]) {
+                                        if (geoRegion.r2.includes(subG)) {
+                                            mappedGugun = subG;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (mappedGugun) break;
+                            }
+                            if (!mappedGugun) {
+                                mappedGugun = guguns.find(g => geoRegion.r2 === g || geoRegion.r2.includes(g) || g.includes(geoRegion.r2)) || guguns[0] || '';
+                            }
+                        }
+
+                        if (mappedSido && mappedGugun && geoRegion.dong) {
+                            return {
+                                sido: mappedSido,
+                                gugun: mappedGugun,
+                                dong: geoRegion.dong,
+                                hDong: geoRegion.hDong || '',
+                                schoolType: curSchoolType,
+                                schoolName: ''
+                            };
+                        }
+                    }
+                } catch (e) {
+                    console.warn('지도 중심 역지오코딩 예외:', e);
+                }
+            }
+
+            // 2순위 폴백: 현재 지도 중심 좌표에서 가장 가까운 학교 주소 기반 추출
+            const db = window.schoolsDatabase || (typeof schoolsDatabase !== 'undefined' ? schoolsDatabase : []);
+            if (Array.isArray(db) && db.length > 0) {
+                let nearestSchool = null;
+                let minDistSq = Infinity;
+                for (let i = 0; i < db.length; i++) {
+                    const s = db[i];
+                    const sLng = parseFloat(s.lng || s.x || s.longitude);
+                    const sLat = parseFloat(s.lat || s.y || s.latitude);
+                    if (isNaN(sLng) || isNaN(sLat)) continue;
+                    const dSq = (sLng - lng) * (sLng - lng) + (sLat - lat) * (sLat - lat);
+                    if (dSq < minDistSq) {
+                        minDistSq = dSq;
+                        nearestSchool = s;
+                    }
+                }
+                if (nearestSchool) {
+                    const resolved = await resolveSchoolRegionData(nearestSchool);
+                    if (resolved) {
+                        resolved.schoolType = curSchoolType;
+                        return resolved;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     async function initSimulationDropdowns() {
         console.log('initSimulationDropdowns starting...');
         const sidoA = document.getElementById('simSidoA');
@@ -14788,17 +14914,32 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                 await schoolsLoadPromise;
             }
 
+            const isLoggedInForSim = (typeof authService !== 'undefined' && typeof authService.isLoggedIn === 'function')
+                ? authService.isLoggedIn()
+                : Boolean(localStorage.getItem('learnmap_current_user') && localStorage.getItem('learnmap_logged_out') !== 'true');
+            const forceMapDongForA = Boolean(window.__useCurrentMapDongForSimA);
+            window.__useCurrentMapDongForSimA = false;
+
             const currentActiveSchool = window.currentSelectedSchool || window.selectedTargetSchool || (window.orchestrator && window.orchestrator.state && window.orchestrator.state.selectedSchool);
-            const { activeChild, school: childSchool } = (typeof getActiveChildSchoolInfo === 'function') ? getActiveChildSchoolInfo() : { activeChild: null, school: null };
-            const targetSchoolA = currentActiveSchool || childSchool;
-            const targetRegionA = await resolveSchoolRegionData(targetSchoolA);
+            let targetRegionA = null;
+            let childSchool = null;
+
+            if (!isLoggedInForSim && (forceMapDongForA || !currentActiveSchool)) {
+                targetRegionA = await resolveCurrentMapCenterRegionData();
+            }
+            if (!targetRegionA) {
+                const childInfo = (typeof getActiveChildSchoolInfo === 'function') ? getActiveChildSchoolInfo() : { activeChild: null, school: null };
+                childSchool = childInfo.school;
+                const targetSchoolA = currentActiveSchool || childSchool;
+                targetRegionA = await resolveSchoolRegionData(targetSchoolA);
+            }
 
             // 2. 해당 학교의 학교급(초/중/고)으로 비교 대상 탭 자동 동기화
             if (targetRegionA && targetRegionA.schoolType && typeof window.setSimSchoolType === 'function') {
                 window.setSimSchoolType(targetRegionA.schoolType);
             }
 
-            // 3. 후보지역 A (현재 거주): 현재 해당 학교의 시도/구군/동 자동 선택
+            // 3. 후보지역 A (현재 거주): 현재 해당 지역/학교의 시도/구군/동 자동 선택
             if (targetRegionA && targetRegionA.sido) {
                 sidoA.value = targetRegionA.sido;
                 sidoA.dispatchEvent(new Event('change'));
@@ -14812,12 +14953,16 @@ async function updateRealEstateMapMarkers(radius = 1000) {
                         gugunA.value = matchedGugun;
                     }
 
-                    // 현재 해당 학교의 동을 정확히 자동 선택
+                    // 현재 해당 지역의 동을 정확히 자동 선택
                     await updateDongDropdown(sidoA.value, gugunA.value, dongA, targetRegionA.dong);
 
                     if (targetRegionA.dong && dongA) {
+                        const stripDongNum = (d) => String(d || '').replace(/[0-9]+(?=동$)/, '');
+                        const baseTargetDong = stripDongNum(targetRegionA.dong);
                         let matchedDongOpt = Array.from(dongA.options).find(o => o.value === targetRegionA.dong) ||
-                            Array.from(dongA.options).find(o => o.value && (o.value.includes(targetRegionA.dong) || targetRegionA.dong.includes(o.value)));
+                            (targetRegionA.hDong ? Array.from(dongA.options).find(o => o.value === targetRegionA.hDong) : null) ||
+                            Array.from(dongA.options).find(o => o.value && stripDongNum(o.value) === baseTargetDong) ||
+                            Array.from(dongA.options).find(o => o.value && o.value !== 'all' && (o.value.includes(targetRegionA.dong) || targetRegionA.dong.includes(o.value)));
                         if (matchedDongOpt) {
                             dongA.value = matchedDongOpt.value;
                         } else {
@@ -17133,6 +17278,12 @@ window.fetchCommunityReviews = async (acadName, type = 'all', subjectLabel = '',
                     const ratingVal = item.rating || 5;
                     const stars = '★'.repeat(Math.round(ratingVal));
                     const dateStr = item.created_at ? '1주 전' : '최근';
+                    const partnerReplyHtml = (item.partnerReply && item.partnerReply.replyText) ? `
+                        <div style="margin-top: 6px; padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px;">
+                            <div style="font-size: 11px; font-weight: 800; color: #1d4ed8; margin-bottom: 3px;">🏫 ${escapeHtmlApp(item.partnerReply.authorName || '원장님 공식 답글')}</div>
+                            <div style="font-size: 12px; color: #1e3a8a; line-height: 1.5; white-space: pre-wrap;">${escapeHtmlApp(item.partnerReply.replyText)}</div>
+                        </div>
+                    ` : '';
                     reviewItem.innerHTML = `
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div style="display: flex; align-items: center; gap: 6px;">
@@ -17147,6 +17298,7 @@ window.fetchCommunityReviews = async (acadName, type = 'all', subjectLabel = '',
                         <div style="font-size: 12.5px; color: #475569; line-height: 1.55; word-break: keep-all; white-space: pre-wrap;">
                             ${item.content}
                         </div>
+                        ${partnerReplyHtml}
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 11.5px; color: #64748b;">
                             <span>작성자: ${item.writer || '학부모'}</span>
                             <div style="display: flex; gap: 12px; align-items: center;">
@@ -18198,6 +18350,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctaMoving = document.getElementById('btnCtaMovingSearch');
     if (ctaMoving) {
         ctaMoving.addEventListener('click', () => {
+            const isLoggedIn = (typeof authService !== 'undefined' && typeof authService.isLoggedIn === 'function')
+                ? authService.isLoggedIn()
+                : Boolean(localStorage.getItem('learnmap_current_user') && localStorage.getItem('learnmap_logged_out') !== 'true');
+            if (!isLoggedIn) {
+                window.__useCurrentMapDongForSimA = true;
+            }
             const btnOpenSimulation = document.getElementById('btnOpenSimulation');
             if (btnOpenSimulation) {
                 btnOpenSimulation.click();
@@ -20987,6 +21145,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     cardBorder = '#bfdbfe';
                     cardBg = '#f8faff';
                     actionBtnText = '학교 진단 시작하기 ↗';
+                } else if (noti.type === 'partner_promo') {
+                    badgeText = '🎁 학원 혜택·소식';
+                    badgeStyle = 'background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe;';
+                    cardBorder = '#c7d2fe';
+                    cardBg = '#fafaff';
+                    actionBtnText = '지도에서 학원 보기 ↗';
+                } else if (noti.type === 'inquiry_reply') {
+                    badgeText = '📩 1:1 상담 답변';
+                    badgeStyle = 'background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;';
+                    cardBorder = '#a7f3d0';
+                    cardBg = '#f0fdf9';
+                    actionBtnText = '지도에서 확인하기 ↗';
                 } else if (noti.type === 'notice') {
                     badgeText = '📢 공지사항';
                     badgeStyle = 'background: #f8fafc; color: #475569; border: 1px solid #cbd5e1;';
@@ -20994,6 +21164,41 @@ document.addEventListener('DOMContentLoaded', () => {
                     cardBg = '#ffffff';
                     actionBtnText = '공지 확인하기 ↗';
                 }
+
+                const rawReason = String(noti.reason || '');
+                let cleanReason = rawReason;
+                let flyerUrl = String(noti.flyerImageUrl || '').trim();
+                if (!flyerUrl && rawReason.includes('||FLYER:')) {
+                    const idx = rawReason.indexOf('||FLYER:');
+                    cleanReason = rawReason.slice(0, idx).trim();
+                    flyerUrl = rawReason.slice(idx + 8).trim();
+                }
+
+                const reasonBoxHtml = cleanReason ? (
+                    noti.type === 'partner_promo'
+                        ? `<div style="background: rgba(79, 70, 229, 0.06); border-left: 3px solid #4f46e5; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #4338ca;">🎁 제공 혜택 및 대상 안내:</div>
+                                <div style="font-size: 12px; color: #312e81; margin-top: 2px; word-break: break-all;">${escapeHtmlApp(cleanReason)}</div>
+                            </div>`
+                        : (noti.type === 'inquiry_reply'
+                            ? `<div style="background: rgba(5, 150, 105, 0.06); border-left: 3px solid #059669; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #047857;">💬 내가 남긴 문의 요약:</div>
+                                    <div style="font-size: 12px; color: #064e3b; margin-top: 2px; word-break: break-all;">${escapeHtmlApp(cleanReason)}</div>
+                                </div>`
+                            : `<div style="background: rgba(220, 38, 38, 0.06); border-left: 3px solid #dc2626; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #b91c1c;">반려 사유:</div>
+                                    <div style="font-size: 12px; color: #991b1b; margin-top: 2px; word-break: break-all;">${escapeHtmlApp(cleanReason)}</div>
+                                </div>`)
+                ) : '';
+
+                const flyerHtml = flyerUrl ? `
+                    <div style="margin: 8px 0; text-align: center;">
+                        <img src="${escapeHtmlApp(flyerUrl)}" alt="학원 안내 전단지" loading="lazy"
+                            onclick="window.open('${escapeHtmlApp(flyerUrl)}', '_blank')"
+                            style="max-height: 360px; width: 100%; object-fit: contain; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; cursor: zoom-in;">
+                        <div style="font-size: 11px; color: #64748b; margin-top: 4px;">🔍 전단지 이미지를 클릭하면 크게 볼 수 있습니다</div>
+                    </div>
+                ` : '';
 
                 html += `
                     <div style="border: 1px solid ${cardBorder}; background: ${cardBg}; border-radius: 10px; padding: 12px 14px; position: relative;">
@@ -21006,16 +21211,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                             <span style="font-size: 11px; color: #94a3b8;">${dateStr}</span>
                         </div>
-                        <p style="font-size: 12.5px; color: #334155; margin: 0 0 6px 0; line-height: 1.45;">${escapeHtmlApp(noti.message || '')}</p>
-                        ${noti.reason ? `
-                            <div style="background: rgba(220, 38, 38, 0.06); border-left: 3px solid #dc2626; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px;">
-                                <div style="font-size: 11px; font-weight: 700; color: #b91c1c;">반려 사유:</div>
-                                <div style="font-size: 12px; color: #991b1b; margin-top: 2px; word-break: break-all;">${escapeHtmlApp(noti.reason)}</div>
-                            </div>
-                        ` : ''}
+                        <p style="font-size: 12.5px; color: #334155; margin: 0 0 6px 0; line-height: 1.45; white-space: pre-line;">${escapeHtmlApp(noti.message || '')}</p>
+                        ${flyerHtml}
+                        ${reasonBoxHtml}
                         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
                             ${noti.link ? `
-                                <a href="${noti.link}" target="_blank" style="display: inline-block; font-size: 11.5px; font-weight: 700; color: #2563eb; text-decoration: none; padding: 4px 8px; background: #ffffff; border: 1px solid #bfdbfe; border-radius: 5px;">
+                                <a href="${noti.link}" ${noti.type === 'partner_promo' ? '' : 'target="_blank"'} style="display: inline-block; font-size: 11.5px; font-weight: 700; color: #2563eb; text-decoration: none; padding: 4px 8px; background: #ffffff; border: 1px solid #bfdbfe; border-radius: 5px;">
                                     ${actionBtnText}
                                 </a>
                             ` : ''}
@@ -21039,6 +21240,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
         modal.style.display = 'flex';
     };
+
+    // 학부모 알림 수신 설정 동기화 헬퍼 (#toggleSchoolNotice, #toggleAcademyNotice)
+    async function syncNotificationPreferencesUI(user) {
+        const schoolToggle = document.getElementById('toggleSchoolNotice');
+        const academyToggle = document.getElementById('toggleAcademyNotice');
+        if (!schoolToggle && !academyToggle) return;
+
+        const bindToggleHandlers = (email) => {
+            const saveHandler = async () => {
+                if (!email || email === 'guest@learnmap.kr') return;
+                const payload = {
+                    email,
+                    schoolNoticeEnabled: schoolToggle ? Boolean(schoolToggle.checked) : true,
+                    academyPromoEnabled: academyToggle ? Boolean(academyToggle.checked) : true
+                };
+                try {
+                    await fetch('/api/notifications/preferences', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (window.authService && typeof window.authService.getCurrentUser === 'function') {
+                        const cur = window.authService.getCurrentUser();
+                        if (cur && cur.email === email) {
+                            cur.academyPromoEnabled = payload.academyPromoEnabled;
+                            cur.schoolNoticeEnabled = payload.schoolNoticeEnabled;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('[Notification Preferences Save Error]:', e);
+                }
+            };
+
+            [schoolToggle, academyToggle].forEach(el => {
+                if (!el || el.dataset.prefBound === '1') return;
+                el.dataset.prefBound = '1';
+                el.addEventListener('change', saveHandler);
+            });
+        };
+
+        if (!user || !user.email || user.email === 'guest@learnmap.kr') {
+            return;
+        }
+        bindToggleHandlers(user.email);
+
+        try {
+            const res = await fetch(`/api/notifications/preferences?email=${encodeURIComponent(user.email)}`);
+            if (res.ok) {
+                const json = await res.json();
+                if (json && json.preferences) {
+                    if (schoolToggle) schoolToggle.checked = json.preferences.schoolNoticeEnabled !== false;
+                    if (academyToggle) academyToggle.checked = json.preferences.academyPromoEnabled !== false;
+                }
+            }
+        } catch (e) {
+            console.warn('[Notification Preferences Fetch Error]:', e);
+        }
+    }
 
     function escapeHtmlApp(str) {
         if (!str) return '';
@@ -21511,6 +21770,66 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        const visiblePartnerCourses = (partnerProf && Array.isArray(partnerProf.courses))
+            ? partnerProf.courses.filter(c => c && c.isVisible !== false && c.name)
+            : [];
+        const partnerCoursesHtml = visiblePartnerCourses.length > 0 ? `
+            <div style="margin-top: 12px; padding: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 12px; color: #1e293b;">
+                <div style="font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>📋 개설 강좌 및 반 편성 안내</span>
+                    <span style="font-size: 11px; color: #2563eb; font-weight: 700;">총 ${visiblePartnerCourses.length}개 반</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    ${visiblePartnerCourses.slice(0, 6).map(c => {
+                        const statusText = c.status === 'closing_soon' ? '마감 임박' : (c.status === 'upcoming' ? '개강 예정' : (c.status === 'closed' ? '모집 마감' : '모집 중'));
+                        const statusColor = c.status === 'closing_soon' ? '#b45309' : (c.status === 'closed' ? '#64748b' : '#047857');
+                        const daysStr = Array.isArray(c.scheduleDays) && c.scheduleDays.length > 0 ? c.scheduleDays.join('·') : '요일 협의';
+                        const feeStr = Number(c.monthlyFee || 0) > 0 ? `월 ${Number(c.monthlyFee).toLocaleString()}원` : '상담 문의';
+                        const remainSeat = Math.max(0, (parseInt(c.capacity, 10) || 12) - (parseInt(c.enrolled, 10) || 0));
+                        return `
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px;">
+                                    <strong style="font-size: 12.5px; color: #0f172a;">${escapeHtmlApp(c.name)}</strong>
+                                    <span style="font-size: 10.5px; font-weight: 800; color: ${statusColor}; shrink: 0;">${statusText}</span>
+                                </div>
+                                <div style="font-size: 11px; color: #475569; display: flex; flex-wrap: wrap; gap: 6px;">
+                                    <span>${escapeHtmlApp(c.subject || '')} · ${escapeHtmlApp(c.targetGrade || '전학년')}</span>
+                                    <span>|</span>
+                                    <span>${escapeHtmlApp(daysStr)} ${escapeHtmlApp(c.scheduleTime || '')}</span>
+                                    <span>|</span>
+                                    <strong style="color: #1d4ed8;">${feeStr}</strong>
+                                    <span>(여석 ${remainSeat}석)</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        ` : '';
+
+        const activePartnerDiscounts = (partnerProf && partnerProf.tuitionSettings && Array.isArray(partnerProf.tuitionSettings.discounts))
+            ? partnerProf.tuitionSettings.discounts.filter(d => d && d.isActive !== false && d.title)
+            : [];
+        const partnerDiscountsHtml = activePartnerDiscounts.length > 0 ? `
+            <div style="margin-top: 12px; padding: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; font-size: 12px; color: #064e3b;">
+                <div style="font-weight: 800; color: #047857; margin-bottom: 6px;">💰 학원 공식 할인 혜택 안내</div>
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    ${activePartnerDiscounts.slice(0, 4).map(d => {
+                        const badgeVal = d.discountType === 'amount' ? `${Number(d.value || 0).toLocaleString()}원 할인` : `${d.value || 0}% 할인`;
+                        return `
+                            <div style="background: #ffffff; border: 1px solid #d1fae5; border-radius: 7px; padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                                <div>
+                                    <strong style="font-size: 12px; color: #0f172a;">${escapeHtmlApp(d.title)}</strong>
+                                    ${d.condition ? `<div style="font-size: 11px; color: #475569;">${escapeHtmlApp(d.condition)}</div>` : ''}
+                                </div>
+                                <span style="font-size: 11px; font-weight: 800; color: #047857; background: #d1fae5; padding: 2px 7px; border-radius: 999px; shrink: 0;">${badgeVal}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        ` : '';
+
         const partnerExtraHtml = partnerProf ? `
             ${partnerPhotosHtml}
             ${(partnerProf.headline || partnerProf.description || partnerProf.classMethod) ? `
@@ -21519,6 +21838,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${partnerProf.classMethod ? `<div style="font-size: 11.5px; color: #334155; margin-bottom: 4px;"><strong>수업 방식:</strong> ${partnerProf.classMethod}</div>` : ''}
                 ${partnerProf.description ? `<div style="font-size: 11.5px; color: #475569; white-space: pre-wrap;">${partnerProf.description}</div>` : ''}
             </div>` : ''}
+            ${partnerCoursesHtml}
+            ${partnerDiscountsHtml}
         ` : '';
 
         const formatChannelUrl = (u) => {
@@ -21548,6 +21869,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.updateAcademyFavButtonState === 'function') {
             window.updateAcademyFavButtonState(window.isAcademyFavorite(safeAcadName, addressStr));
         }
+
+        // 학원 비즈니스 가입(파트너 매칭) 여부에 따라 1:1 상담 문의 버튼 노출 제어
+        const isPartnerBusinessAcademy = Boolean(matchedPartner);
+        const matchedPartnerBizId = matchedPartner ? String(matchedPartner.businessId || matchedPartner.id || '').replace(/'/g, "\\'") : '';
 
         const academyInfoHtml = `
             <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); margin-bottom: 12px;">
@@ -21614,16 +21939,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div><strong>통학·교통 팁:</strong> ${directionTip}</div>
                 </div>
 
+                ${isPartnerBusinessAcademy ? `
                 <!-- 학원 1:1 상담 문의 접수 버튼 (통학·교통 팁 카드 밑 배치) -->
                 <div style="margin-top: 10px;">
-                    <button type="button" id="btnOpenAcademyInquiry" onclick="window.openAcademyInquiryModal('${safeAcadName}', '${partnerProf ? ((matchedPartner && matchedPartner.id) || '') : ''}')"
+                    <button type="button" id="btnOpenAcademyInquiry" onclick="window.openAcademyInquiryModal('${safeAcadName}', '${matchedPartnerBizId}')"
                         style="width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.2s ease;"
                         onmouseover="this.style.opacity='0.92'" onmouseout="this.style.opacity='1'">
                         <span style="font-size: 15px;">💬</span>
                         <span>학원 1:1 상담 문의 접수</span>
                         <span style="font-size: 11px; background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 6px; font-weight: 600; margin-left: 2px;">빠른 응답</span>
                     </button>
-                </div>
+                </div>` : ''}
             </div>
         `;
 
@@ -21646,15 +21972,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div style="text-align: center; padding: 16px 10px; color: #64748b; font-size: 13.5px; font-weight: 600;">
                             기본 학원 정보가 없습니다.
                         </div>
+                        ${isPartnerBusinessAcademy ? `
                         <div style="margin-top: 6px;">
-                            <button type="button" id="btnOpenAcademyInquiryFallback" onclick="window.openAcademyInquiryModal('${safeAcadName}', '${partnerProf ? ((matchedPartner && matchedPartner.id) || '') : ''}')"
+                            <button type="button" id="btnOpenAcademyInquiryFallback" onclick="window.openAcademyInquiryModal('${safeAcadName}', '${matchedPartnerBizId}')"
                                 style="width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.2s ease;"
                                 onmouseover="this.style.opacity='0.92'" onmouseout="this.style.opacity='1'">
                                 <span style="font-size: 15px;">💬</span>
                                 <span>학원 1:1 상담 문의 접수</span>
                                 <span style="font-size: 11px; background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 6px; font-weight: 600; margin-left: 2px;">빠른 응답</span>
                             </button>
-                        </div>
+                        </div>` : ''}
                     </div>
                 `;
             }
@@ -25077,7 +25404,7 @@ const initMobileAndZoneModules = () => {
             let bizId = targetBizId || '';
             if (!bizId && typeof window.findMatchedPartnerAcademy === 'function') {
                 const matched = window.findMatchedPartnerAcademy(acadName, window.currentAcademyAddress || '');
-                if (matched && matched.id) bizId = matched.id;
+                if (matched && (matched.businessId || matched.id)) bizId = matched.businessId || matched.id;
             }
             window.__currentInquiryBizId = bizId || `acad_${encodeURIComponent(acadName)}`;
 
@@ -25149,6 +25476,7 @@ const initMobileAndZoneModules = () => {
             }
 
             try {
+                const curInqUser = (typeof authService !== 'undefined' && authService.getCurrentUser) ? authService.getCurrentUser() : null;
                 const res = await fetch('/api/inquiries', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -25158,6 +25486,8 @@ const initMobileAndZoneModules = () => {
                         targetAcademyName: acadName,
                         parentName: parentName || '학부모',
                         parentPhone: parentPhone,
+                        parentEmail: (curInqUser && curInqUser.email && curInqUser.email !== 'guest@learnmap.kr') ? curInqUser.email : '',
+                        userId: (curInqUser && curInqUser.id) ? curInqUser.id : '',
                         studentGrade: studentGrade,
                         preferredTime: preferredTime,
                         inquiryContent: inquiryContent,
@@ -25806,13 +26136,17 @@ const initMobileAndZoneModules = () => {
             const preferredTime = document.getElementById('inqRePreferredTime').value.trim();
 
             try {
+                const curReUser = (typeof authService !== 'undefined' && authService.getCurrentUser) ? authService.getCurrentUser() : null;
                 const res = await fetch('/api/inquiries', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         businessId: bizId,
+                        targetAcademyName: placeName,
                         parentName,
                         parentPhone,
+                        parentEmail: (curReUser && curReUser.email && curReUser.email !== 'guest@learnmap.kr') ? curReUser.email : '',
+                        userId: (curReUser && curReUser.id) ? curReUser.id : '',
                         studentGrade,
                         inquiryContent: `[${placeName} 학군 매물 상담] ${content}`,
                         preferredTime
@@ -28593,6 +28927,7 @@ const initMobileAndZoneModules = () => {
                 const opacityPC = document.getElementById('settingsOpacitySection-pc');
                 const opacityMobile = document.getElementById('settingsOpacitySectionMobile');
                 const notiPC = document.getElementById('settingsNotificationSection-pc');
+                const ctaAiAcademy = document.getElementById('btnCtaAiCustomAcademy');
 
                 if (currentUser) {
                     // 🌟 헤더 회원 아이콘 사람 모양 내부 색상 채우기 (로그인 상태: 파란색 솔리드 채움)
@@ -28626,6 +28961,9 @@ const initMobileAndZoneModules = () => {
                     const btnNotiMobile = document.getElementById('btnSettingsNotificationMobile');
                     if (btnNotiPc) btnNotiPc.style.setProperty('display', 'flex', 'important');
                     if (btnNotiMobile) btnNotiMobile.style.setProperty('display', 'flex', 'important');
+                    if (typeof syncNotificationPreferencesUI === 'function') {
+                        syncNotificationPreferencesUI(currentUser);
+                    }
 
                     if (userCard) userCard.style.display = 'block';
                     if (formArea) formArea.style.display = 'none';
@@ -28829,6 +29167,7 @@ const initMobileAndZoneModules = () => {
                     if (opacityPC) opacityPC.style.display = 'block';
                     if (opacityMobile) opacityMobile.style.display = 'flex';
                     if (notiPC) notiPC.style.display = 'block';
+                    if (ctaAiAcademy) ctaAiAcademy.style.display = 'flex';
 
                     if (typeof renderChildPillTabs === 'function') {
                         renderChildPillTabs();
@@ -28908,6 +29247,7 @@ const initMobileAndZoneModules = () => {
                     if (opacityPC) opacityPC.style.display = 'none';
                     if (opacityMobile) opacityMobile.style.display = 'none';
                     if (notiPC) notiPC.style.display = 'none';
+                    if (ctaAiAcademy) ctaAiAcademy.style.display = 'flex';
                     if (typeof checkUserNotifications === 'function') {
                         checkUserNotifications(null);
                     }
@@ -28916,6 +29256,24 @@ const initMobileAndZoneModules = () => {
                 // 🌟 교육분석 탭 잠금 오버레이/가우시안 블러 상태 동기화
                 if (typeof window.applySchoolDetailLockState === 'function') {
                     window.applySchoolDetailLockState();
+                }
+            };
+
+            // 🌟 학군 네비게이션 가이드 'AI 맞춤 학원 추천받기' 버튼 핸들러 (비로그인 시 회원 로그인 페이지 즉시 노출)
+            window.handleAiCustomAcademyCTA = function () {
+                const isLoggedIn = (typeof authService !== 'undefined' && typeof authService.isLoggedIn === 'function')
+                    ? authService.isLoggedIn()
+                    : Boolean(localStorage.getItem('learnmap_current_user') && localStorage.getItem('learnmap_logged_out') !== 'true');
+
+                if (!isLoggedIn) {
+                    if (typeof window.openSidebarLogin === 'function') {
+                        window.openSidebarLogin();
+                    }
+                    return;
+                }
+
+                if (typeof window.openNEISModal === 'function') {
+                    window.openNEISModal('academy');
                 }
             };
 
@@ -29786,7 +30144,8 @@ const initMobileAndZoneModules = () => {
             // 상단 플로팅 버튼 항상 노출
             if (btnOpen) btnOpen.style.display = 'flex';
 
-            window.openNEISModal = async function () {
+            window.openNEISModal = async function (initialTab) {
+                const targetTab = (typeof initialTab === 'string' && initialTab.trim()) ? initialTab.trim() : 'sync';
                 // 중복 실행 방지 가드 (더블 클릭 및 인라인/이벤트 중복 발화 방어)
                 if (window.__isOpeningNEISModal) return;
                 window.__isOpeningNEISModal = true;
@@ -29823,8 +30182,15 @@ const initMobileAndZoneModules = () => {
 
                 const m = document.getElementById('neisModal');
                 if (m) {
-                    // 이미 사이드바에서 열려있다면 토글로 닫기
+                    // 이미 사이드바에서 열려있고 특정 탭 지정이 없으면 토글로 닫기
                     if (m.style.display !== 'none' && m.style.display !== '') {
+                        if (typeof initialTab === 'string' && initialTab.trim()) {
+                            window.switchNEISTab(targetTab);
+                            setTimeout(() => {
+                                m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 60);
+                            return;
+                        }
                         window.closeNEISModal();
                         return;
                     }
@@ -29849,7 +30215,7 @@ const initMobileAndZoneModules = () => {
                     if (tutorialSidebarCard) tutorialSidebarCard.style.display = 'none';
 
                     m.style.display = 'block';
-                    window.switchNEISTab('sync');
+                    window.switchNEISTab(targetTab);
 
                     // 사이드바 상단으로 부드럽게 스크롤
                     setTimeout(() => {
@@ -29858,7 +30224,7 @@ const initMobileAndZoneModules = () => {
                 }
             };
 
-            window.closeNEISModal = function () {
+            window.closeNEISModal = function (skipMypageRestore = false) {
                 const m = document.getElementById('neisModal');
                 if (m) {
                     m.style.display = 'none';
@@ -29866,6 +30232,10 @@ const initMobileAndZoneModules = () => {
 
                 const wasFromMypage = window.__openedNEISFromMypage;
                 window.__openedNEISFromMypage = false;
+
+                if (skipMypageRestore === true) {
+                    return;
+                }
 
                 // 모바일 환경이거나 마이페이지에서 모달을 열었을 경우 닫을 때 마이페이지(설정) 화면으로 복귀
                 if (window.innerWidth <= 1024 || wasFromMypage) {
@@ -29880,8 +30250,8 @@ const initMobileAndZoneModules = () => {
             };
 
             window.switchNEISTab = function (tabName, btnEl) {
-                // ⚠️ 성적/내신 정밀 진단 탭 선택 시 자녀 정보 등록 여부 확인
-                if (tabName === 'grades' && typeof window.checkHasRegisteredChild === 'function' && !window.checkHasRegisteredChild()) {
+                // ⚠️ 성적/내신 정밀 진단 및 AI 맞춤 학원 탭 선택 시 자녀 정보 등록 여부 확인
+                if ((tabName === 'grades' || tabName === 'academy') && typeof window.checkHasRegisteredChild === 'function' && !window.checkHasRegisteredChild()) {
                     alert('자녀 정보가 등록되어 있지 않습니다.\n먼저 자녀 정보를 등록해 주세요.', () => {
                         if (typeof window.openChildSettingsModal === 'function') {
                             window.openChildSettingsModal();
@@ -30384,6 +30754,7 @@ const initMobileAndZoneModules = () => {
 
                     const tabMeta = {
                         grades: { icon: '📊', title: '등록된 자녀 성적 데이터가 없습니다', desc: '자녀 정보를 저장하시면 공시 통계와 결합된<br><strong>과목별 Z-Score 백분위 석차 및 내신 정밀 진단표</strong>가 자동으로 분석됩니다.' },
+                        academy: { icon: '🎯', title: '등록된 자녀 성적 데이터가 없습니다', desc: '자녀 성적과 소속 학교를 먼저 저장하시면<br><strong>AI가 취약·도약 과목을 분석해 주변 맞춤 학원을 추천</strong>해 드립니다.' },
                         record: { icon: '📜', title: '등록된 자녀 생기부 정보가 없습니다', desc: '자녀 정보와 희망 전공을 등록하시면<br><strong>전공 적합도 진단 및 세특 강점/보완 AI 리포트</strong>를 확인하실 수 있습니다.' },
                         schedule: { icon: '📅', title: '등록된 자녀 학사 일정이 없습니다', desc: '자녀 소속 학교를 등록하시면 해당 학교의<br><strong>지필평가, 수행평가 및 주요 학사 일정</strong>이 실시간 동기화됩니다.' },
                         health: { icon: '🍱', title: '등록된 자녀 급식 및 건강 정보가 없습니다', desc: '자녀 소속 학교 및 알레르기 식품을 등록하시면<br><strong>오늘의 학교 급식 실시간 알레르기 필터링 및 PAPS 체력평가 결과</strong>를 확인하실 수 있습니다.' }
@@ -30698,7 +31069,103 @@ const initMobileAndZoneModules = () => {
                     </table>
                 </div>
             </div>
+            <button type="button" onclick="if(window.switchNEISTab) window.switchNEISTab('academy');"
+                style="width: 100%; margin-top: 10px; padding: 11px 14px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 8px rgba(37,99,235,0.22);">
+                <span>🎯</span>
+                <span>이 성적으로 주변 맞춤 학원 AI 분석하기</span>
+                <span>→</span>
+            </button>
         `;
+            }
+            // -------------------------------------------------------------------------
+            // Tab 2.5: Academy (내 아이 성적 AI 분석 & 주변 맞춤 학원 추천)
+            // -------------------------------------------------------------------------
+            else if (tabName === 'academy') {
+                const el = document.getElementById('neisTabAcademy');
+                if (!el) return;
+                el.style.display = 'block';
+
+                const scoresPayload = {
+                    korean: Number(activeChild?.korean) || Number(report.grades?.subjects?.find(s => s.subject === '국어')?.rawScore) || 80,
+                    english: Number(activeChild?.english) || Number(report.grades?.subjects?.find(s => s.subject === '영어')?.rawScore) || 80,
+                    math: Number(activeChild?.math) || Number(report.grades?.subjects?.find(s => s.subject === '수학')?.rawScore) || 80,
+                    society: Number(activeChild?.society) || Number(report.grades?.subjects?.find(s => s.subject === '사회')?.rawScore) || 80,
+                    history: Number(activeChild?.history) || Number(report.grades?.subjects?.find(s => s.subject === '역사')?.rawScore) || 80,
+                    science: Number(activeChild?.science) || Number(report.grades?.subjects?.find(s => s.subject === '과학')?.rawScore) || 80
+                };
+
+                const schoolAvgMap = {
+                    overall: report.schoolMatch?.schoolAvg || 78
+                };
+                if (Array.isArray(report.grades?.subjects)) {
+                    const keyByLabel = { '국어': 'korean', '영어': 'english', '수학': 'math', '사회': 'society', '역사': 'history', '과학': 'science' };
+                    report.grades.subjects.forEach(s => {
+                        const k = keyByLabel[s.subject];
+                        if (k && Number(s.schoolAvg) > 0) schoolAvgMap[k] = Number(s.schoolAvg);
+                    });
+                }
+
+                // 탐색 기준 좌표 결정: 자녀 소속 학교 > 선택된 지도 학교 > 지도 중심 > 기본 서울 강남
+                let refX = null;
+                let refY = null;
+                let refLocationName = currentSchoolName || '';
+
+                if (alrimiSchool) {
+                    const sx = parseFloat(alrimiSchool.lng || alrimiSchool.x || alrimiSchool.longitude);
+                    const sy = parseFloat(alrimiSchool.lat || alrimiSchool.y || alrimiSchool.latitude);
+                    if (!isNaN(sx) && !isNaN(sy)) {
+                        refX = sx;
+                        refY = sy;
+                        refLocationName = alrimiSchool.school_name || alrimiSchool.name || refLocationName;
+                    }
+                }
+                if ((refX === null || refY === null) && window.selectedTargetSchool) {
+                    const sx = parseFloat(window.selectedTargetSchool.lng || window.selectedTargetSchool.x || window.selectedTargetSchool.longitude);
+                    const sy = parseFloat(window.selectedTargetSchool.lat || window.selectedTargetSchool.y || window.selectedTargetSchool.latitude);
+                    if (!isNaN(sx) && !isNaN(sy)) {
+                        refX = sx;
+                        refY = sy;
+                        refLocationName = window.selectedTargetSchool.school_name || window.selectedTargetSchool.name || refLocationName;
+                    }
+                }
+                const mapForRef = (typeof kakaoMap !== 'undefined' && kakaoMap) ? kakaoMap : (window.kakaoMap || window.map || null);
+                if ((refX === null || refY === null) && mapForRef && typeof mapForRef.getCenter === 'function') {
+                    try {
+                        const c = mapForRef.getCenter();
+                        if (c && typeof c.getLng === 'function') {
+                            refX = c.getLng();
+                            refY = c.getLat();
+                            if (!refLocationName) refLocationName = '현재 지도 중심';
+                        }
+                    } catch (e) { }
+                }
+                if (refX === null || refY === null) {
+                    refX = 127.0276;
+                    refY = 37.4979;
+                    if (!refLocationName) refLocationName = '서울 강남 기준';
+                }
+
+                window.__aiAcademyContext = {
+                    child: {
+                        id: activeChild?.id || 'local',
+                        name: currentChildName,
+                        grade: activeChild?.grade || `m${currentGrade}`,
+                        gradeLabel: activeChild?.grade ? ({ k7: '7세(예비초)', e1: '초1', e2: '초2', e3: '초3', e4: '초4', e5: '초5', e6: '초6', m1: '중1', m2: '중2', m3: '중3', h1: '고1', h2: '고2', h3: '고3' }[activeChild.grade] || `${currentGrade}학년`) : `${currentGrade}학년`,
+                        schoolName: currentSchoolName || refLocationName,
+                        targetMajor: currentMajor || '일반 / 미정',
+                        scores: scoresPayload,
+                        schoolAvg: schoolAvgMap
+                    },
+                    center: {
+                        x: refX,
+                        y: refY,
+                        locationName: refLocationName
+                    }
+                };
+
+                if (typeof window.runParentAiAcademyAnalysis === 'function') {
+                    window.runParentAiAcademyAnalysis(false);
+                }
             }
             // -------------------------------------------------------------------------
             // Tab 3: Record (생기부 / 세특 AI 역량 리포트)
@@ -32025,6 +32492,437 @@ if (document.readyState === 'loading') {
 } else {
     initMobileAndZoneModules();
 }
+
+// =========================================================================
+// 🎯 학부모 회원용: 내 아이 성적 AI 분석 & 주변 맞춤 학원 추천 모듈
+// =========================================================================
+(function () {
+    function escAiText(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getRadiusLabel(rad) {
+        if (rad >= 1000) return `${(rad / 1000).toFixed(rad % 1000 === 0 ? 0 : 1)}km`;
+        return `${rad}m`;
+    }
+
+    window.setAiAcademyRadius = function (rad) {
+        const parsed = parseInt(rad, 10) || 1000;
+        if (window.__aiAcademyRadius === parsed) return;
+        window.__aiAcademyRadius = parsed;
+        window.__aiAcademySubjectFilter = 'all';
+        if (typeof window.runParentAiAcademyAnalysis === 'function') {
+            window.runParentAiAcademyAnalysis(true);
+        }
+    };
+
+    window.setAiAcademyBudget = function (budgetWon) {
+        const parsed = parseInt(budgetWon, 10) || 0;
+        if ((window.__aiAcademyMaxBudget || 0) === parsed) return;
+        window.__aiAcademyMaxBudget = parsed;
+        if (typeof window.runParentAiAcademyAnalysis === 'function') {
+            window.runParentAiAcademyAnalysis(true);
+        }
+    };
+
+    window.toggleAiAcademyRatingWeight = function () {
+        const current = window.__aiAcademyPrioritizeRating !== false;
+        window.__aiAcademyPrioritizeRating = !current;
+        if (typeof window.runParentAiAcademyAnalysis === 'function') {
+            window.runParentAiAcademyAnalysis(true);
+        }
+    };
+
+    window.setAiAcademySubjectFilter = function (subjKey) {
+        window.__aiAcademySubjectFilter = subjKey || 'all';
+        if (window.__aiAcademyAnalysisCache && window.__aiAcademyAnalysisCache.data) {
+            window.renderAiAcademyRecommendationResult(window.__aiAcademyAnalysisCache.data);
+        }
+    };
+
+    window.openAiRecommendedAcademyDetail = function (recIdx) {
+        const data = window.__aiAcademyAnalysisCache?.data;
+        const recs = Array.isArray(data?.recommendations) ? data.recommendations : [];
+        const rec = recs[recIdx];
+        if (!rec) return;
+
+        if (typeof window.closeNEISModal === 'function') {
+            window.closeNEISModal(true);
+        }
+        const settingsModal = document.getElementById('settingsModal');
+        if (settingsModal) settingsModal.style.display = 'none';
+        const tutorialSidebarCard = document.getElementById('tutorialSidebarCard');
+        if (tutorialSidebarCard) tutorialSidebarCard.style.display = 'none';
+
+        const placeObj = rec.rawPlace || {
+            id: rec.placeId || '',
+            place_name: rec.name,
+            category_name: rec.categoryName || '교육,학문 > 학원',
+            road_address_name: rec.address || '',
+            address_name: rec.address || '',
+            phone: rec.phone || '',
+            x: rec.x || '',
+            y: rec.y || '',
+            distance: rec.distance != null ? String(rec.distance) : ''
+        };
+        if (typeof window.openAcademyDetailModal === 'function') {
+            const prevExplicit = window.__expandingMobileItemDetailExplicitly;
+            window.__expandingMobileItemDetailExplicitly = true;
+            try {
+                window.openAcademyDetailModal(placeObj);
+            } finally {
+                window.__expandingMobileItemDetailExplicitly = prevExplicit;
+            }
+            const sb = document.querySelector('.sidebar-section');
+            if (sb) {
+                sb.style.display = 'flex';
+                sb.scrollTop = 0;
+            }
+        }
+    };
+
+    window.focusAiRecommendedAcademyOnMap = function (recIdx) {
+        const data = window.__aiAcademyAnalysisCache?.data;
+        const recs = Array.isArray(data?.recommendations) ? data.recommendations : [];
+        const rec = recs[recIdx];
+        if (!rec) return;
+
+        if (typeof window.closeNEISModal === 'function') {
+            window.closeNEISModal(true);
+        }
+        const settingsModal = document.getElementById('settingsModal');
+        if (settingsModal) settingsModal.style.display = 'none';
+        if (window.innerWidth <= 1024) {
+            const mapTabBtn = document.querySelector('.mobile-bottom-nav .nav-item[onclick*="map"]');
+            if (mapTabBtn && typeof window.onMobileNavClick === 'function') {
+                window.onMobileNavClick('map', mapTabBtn);
+            }
+        }
+
+        const lng = parseFloat(rec.x);
+        const lat = parseFloat(rec.y);
+        const activeMapObj = (typeof kakaoMap !== 'undefined' && kakaoMap) ? kakaoMap : (window.kakaoMap || window.map || null);
+        if (!isNaN(lng) && !isNaN(lat) && activeMapObj && window.kakao && window.kakao.maps) {
+            try {
+                const pos = new window.kakao.maps.LatLng(lat, lng);
+                activeMapObj.panTo(pos);
+                if (typeof activeMapObj.getLevel === 'function' && activeMapObj.getLevel() > 4) {
+                    activeMapObj.setLevel(3);
+                }
+            } catch (e) { }
+        }
+    };
+
+    window.renderAiAcademyRecommendationResult = function (data) {
+        const el = document.getElementById('neisTabAcademy');
+        if (!el || !data) return;
+
+        const ga = data.gradeAnalysis || {};
+        const recs = Array.isArray(data.recommendations) ? data.recommendations : [];
+        const activeRadius = parseInt(window.__aiAcademyRadius, 10) || data.radius || 1000;
+        const activeBudget = parseInt(window.__aiAcademyMaxBudget, 10) || (data.preferences?.maxMonthlyBudget || 0);
+        const prioritizeRating = window.__aiAcademyPrioritizeRating !== false;
+        const activeSubj = window.__aiAcademySubjectFilter || 'all';
+        const locLabel = escAiText(data.locationLabel || `${ga.schoolName || '기준 위치'} 반경 ${getRadiusLabel(activeRadius)}`);
+
+        const subjectChipHtml = (ga.subjects || []).map(s => {
+            const palette = s.recommendType === 'need_boost'
+                ? { bg: '#fef2f2', bd: '#fecaca', tx: '#dc2626', tag: '보강필요' }
+                : (s.recommendType === 'advanced'
+                    ? { bg: '#ecfdf5', bd: '#a7f3d0', tx: '#059669', tag: '심화추천' }
+                    : { bg: '#fffbeb', bd: '#fde68a', tx: '#d97706', tag: '도약추천' });
+            const diffStr = s.diff >= 0 ? `+${s.diff}` : `${s.diff}`;
+            return `
+                <div style="background: ${palette.bg}; border: 1px solid ${palette.bd}; border-radius: 9px; padding: 7px 8px; display: flex; flex-direction: column; gap: 2px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #0f172a;">${escAiText(s.label)}</span>
+                        <span style="font-size: 10px; font-weight: 700; color: ${palette.tx};">${palette.tag}</span>
+                    </div>
+                    <div style="font-size: 12.5px; font-weight: 800; color: ${palette.tx};">${s.score}점 <span style="font-size: 10px; font-weight: 600; color: #64748b;">(평균대비 ${diffStr})</span></div>
+                </div>
+            `;
+        }).join('');
+
+        const planItemsHtml = (ga.weeklyStudyPlan || []).map(p => `
+            <li style="display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; color: #334155; line-height: 1.45;">
+                <span style="color: #2563eb; font-weight: 800;">•</span>
+                <span>${escAiText(p)}</span>
+            </li>
+        `).join('');
+
+        const availableFilterSubjects = [];
+        const seenFilterKeys = new Set();
+        (ga.prioritySubjects || []).forEach(ps => {
+            if (!seenFilterKeys.has(ps.key)) {
+                seenFilterKeys.add(ps.key);
+                availableFilterSubjects.push({ key: ps.key, label: ps.label });
+            }
+        });
+        recs.forEach(r => {
+            if (r.matchedSubjectKey && !seenFilterKeys.has(r.matchedSubjectKey)) {
+                seenFilterKeys.add(r.matchedSubjectKey);
+                availableFilterSubjects.push({ key: r.matchedSubjectKey, label: r.matchedSubjectLabel });
+            }
+        });
+
+        const filterButtonsHtml = [
+            `<button type="button" onclick="window.setAiAcademySubjectFilter('all')" style="padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid ${activeSubj === 'all' ? '#2563eb' : '#cbd5e1'}; background: ${activeSubj === 'all' ? '#2563eb' : '#ffffff'}; color: ${activeSubj === 'all' ? '#ffffff' : '#475569'};">전체 (${recs.length})</button>`,
+            ...availableFilterSubjects.map(f => {
+                const cnt = recs.filter(r => r.matchedSubjectKey === f.key).length;
+                const isAct = activeSubj === f.key;
+                return `<button type="button" onclick="window.setAiAcademySubjectFilter('${escAiText(f.key)}')" style="padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid ${isAct ? '#2563eb' : '#cbd5e1'}; background: ${isAct ? '#2563eb' : '#ffffff'}; color: ${isAct ? '#ffffff' : '#475569'};">${escAiText(f.label)} (${cnt})</button>`;
+            })
+        ].join('');
+
+        const filteredPairs = recs
+            .map((rec, originalIdx) => ({ rec, originalIdx }))
+            .filter(({ rec }) => activeSubj === 'all' || rec.matchedSubjectKey === activeSubj);
+
+        const recCardsHtml = filteredPairs.length > 0 ? filteredPairs.map(({ rec, originalIdx }, displayIdx) => {
+            const typeBadge = rec.recommendType === 'need_boost'
+                ? { bg: '#fef2f2', bd: '#fecaca', tx: '#dc2626' }
+                : (rec.recommendType === 'advanced'
+                    ? { bg: '#ecfdf5', bd: '#a7f3d0', tx: '#059669' }
+                    : { bg: '#fffbeb', bd: '#fde68a', tx: '#d97706' });
+            const distText = rec.distance != null
+                ? (rec.distance >= 1000 ? `${(rec.distance / 1000).toFixed(1)}km` : `${rec.distance}m`)
+                : '근거리';
+
+            return `
+                <div class="neis-card" style="margin-bottom: 10px; border: 1px solid ${rec.isPartner ? '#bfdbfe' : '#e2e8f0'}; background: #ffffff;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                        <div style="min-width: 0; flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 4px;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 6px; background: #0f172a; color: #ffffff; font-size: 10.5px; font-weight: 800;">${displayIdx + 1}</span>
+                                <strong style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${escAiText(rec.name)}</strong>
+                                ${rec.isPartner ? '<span style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;">✓ 파트너 인증</span>' : ''}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+                                <span style="background: ${typeBadge.bg}; color: ${typeBadge.tx}; border: 1px solid ${typeBadge.bd}; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;">${escAiText(rec.matchedSubjectLabel)} · ${escAiText(rec.recommendStatusLabel)}</span>
+                                <span style="font-size: 11px; color: #64748b;">📍 ${distText} (도보 약 ${rec.walkMinutes || 5}분)</span>
+                                ${rec.reviewCount > 0 ? `<span style="background: #fefce8; color: #a16207; border: 1px solid #fde047; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;">⭐ ${Number(rec.avgRating || 0).toFixed(1)} (${rec.reviewCount}건)</span>` : ''}
+                                ${rec.budgetFitStatus === 'within_budget' ? '<span style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;">✅ 예산 적합</span>' : (rec.budgetFitStatus === 'near_budget' ? '<span style="background: #fffbeb; color: #d97706; border: 1px solid #fde68a; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;">🟡 예산 근접</span>' : (rec.budgetFitStatus === 'over_budget' ? '<span style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;">⚠️ 예산 초과</span>' : ''))}
+                            </div>
+                        </div>
+                        <div style="text-align: right; flex-shrink: 0;">
+                            <div style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800;">
+                                적합도 ${rec.matchScore}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 10px; margin-bottom: 8px;">
+                        <div style="font-size: 11px; font-weight: 700; color: #1e40af; margin-bottom: 3px;">🤖 추천 트랙: ${escAiText(rec.recommendTrack)}</div>
+                        <div style="font-size: 11.5px; color: #334155; line-height: 1.45;">${escAiText(rec.reason)}</div>
+                        ${(rec.feeSummary || rec.discountSummary) ? `
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                            ${rec.feeSummary ? `<span style="font-size: 10.5px; background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 2px 6px; border-radius: 5px; font-weight: 600;">💰 ${escAiText(rec.feeSummary)}</span>` : ''}
+                            ${rec.discountSummary ? `<span style="font-size: 10.5px; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 2px 6px; border-radius: 5px; font-weight: 700;">🎁 ${escAiText(rec.discountSummary)}</span>` : ''}
+                        </div>` : ''}
+                    </div>
+
+                    <div style="font-size: 11px; color: #64748b; margin-bottom: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${escAiText(rec.address || '주소 정보 확인')}
+                    </div>
+
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" onclick="window.openAiRecommendedAcademyDetail(${originalIdx})"
+                            style="flex: 1; min-width: 110px; padding: 8px 10px; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                            🏫 학원 상세 보기
+                        </button>
+                        <button type="button" onclick="window.focusAiRecommendedAcademyOnMap(${originalIdx})"
+                            style="padding: 8px 11px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                            📍 지도 위치
+                        </button>
+                        ${(rec.isPartner && rec.partnerBusinessId) ? `
+                        <button type="button" onclick="window.closeNEISModal(true); if(window.openAcademyInquiryModal) window.openAcademyInquiryModal('${escAiText(rec.name).replace(/'/g, "\\'")}', '${escAiText(rec.partnerBusinessId).replace(/'/g, "\\'")}');"
+                            style="width: 100%; padding: 8px 10px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                            💬 학원 1:1 상담 문의 접수
+                        </button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('') : `
+            <div class="neis-card" style="text-align: center; padding: 24px 12px; color: #64748b; font-size: 12px;">
+                선택한 조건의 주변 학원이 없습니다. 탐색 반경을 넓혀 다시 분석해 보세요.
+            </div>
+        `;
+
+        el.innerHTML = `
+            <div class="neis-card" style="background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 800; color: #0f172a;">🎯 ${escAiText(ga.childName || '자녀')} (${escAiText(ga.gradeLabel || '')}) · AI 성적 맞춤 학원</div>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">기준 위치: ${locLabel} (주변 ${data.totalScanned || recs.length}곳 탐색)</div>
+                    </div>
+                    <button type="button" onclick="window.runParentAiAcademyAnalysis(true)"
+                        style="padding: 5px 10px; background: #ffffff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                        🔄 다시 분석
+                    </button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #475569;">탐색 반경:</span>
+                    ${[500, 1000, 2000].map(r => `
+                        <button type="button" onclick="window.setAiAcademyRadius(${r})"
+                            style="padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid ${activeRadius === r ? '#2563eb' : '#cbd5e1'}; background: ${activeRadius === r ? '#eff6ff' : '#ffffff'}; color: ${activeRadius === r ? '#1d4ed8' : '#64748b'};">
+                            ${getRadiusLabel(r)}
+                        </button>
+                    `).join('')}
+                </div>
+                <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 7px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #475569;">월 예산대:</span>
+                    ${[
+                        { v: 0, label: '전체' },
+                        { v: 250000, label: '25만 이하' },
+                        { v: 350000, label: '35만 이하' },
+                        { v: 500000, label: '50만 이하' }
+                    ].map(b => `
+                        <button type="button" onclick="window.setAiAcademyBudget(${b.v})"
+                            style="padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700; cursor: pointer; border: 1px solid ${activeBudget === b.v ? '#2563eb' : '#cbd5e1'}; background: ${activeBudget === b.v ? '#eff6ff' : '#ffffff'}; color: ${activeBudget === b.v ? '#1d4ed8' : '#64748b'};">
+                            ${b.label}
+                        </button>
+                    `).join('')}
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" onclick="window.toggleAiAcademyRatingWeight()"
+                        style="padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid ${prioritizeRating ? '#fde047' : '#cbd5e1'}; background: ${prioritizeRating ? '#fefce8' : '#ffffff'}; color: ${prioritizeRating ? '#a16207' : '#64748b'};">
+                        ${prioritizeRating ? '⭐ 학부모 리뷰 평점 우선 반영 ON' : '☆ 학부모 리뷰 평점 우선 반영 OFF'}
+                    </button>
+                </div>
+            </div>
+
+            <div class="neis-card" style="border: 1px solid #bfdbfe; background: #eff6ff; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                    <span style="background: #2563eb; color: #ffffff; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">${escAiText(ga.strategyBadge || 'AI 맞춤 학습 진단')}</span>
+                    <span style="font-size: 11px; font-weight: 700; color: #1e40af;">평균 ${ga.overallAvg || 80}점 · ${data.aiEngine === 'gemini' ? 'Gemini AI 코칭' : '정밀 성적 분석 엔진'}</span>
+                </div>
+                <h4 style="margin: 0 0 6px 0; font-size: 13.5px; font-weight: 800; color: #0f172a; line-height: 1.4;">${escAiText(ga.summaryTitle || '')}</h4>
+                <p style="margin: 0 0 10px 0; font-size: 12px; color: #1e3a8a; line-height: 1.5;">${escAiText(ga.overallCoaching || '')}</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;">
+                    ${subjectChipHtml}
+                </div>
+                <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 8px; padding: 9px 10px;">
+                    <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-bottom: 5px;">📌 AI 주간 학습 실행 가이드</div>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px;">
+                        ${planItemsHtml}
+                    </ul>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                <strong style="font-size: 13px; font-weight: 800; color: #0f172a;">🏫 성적 기반 주변 추천 학원 TOP ${recs.length}</strong>
+                <div style="display: flex; gap: 4px; flex-wrap: wrap;">${filterButtonsHtml}</div>
+            </div>
+
+            ${recCardsHtml}
+        `;
+    };
+
+    window.runParentAiAcademyAnalysis = async function (forceRefresh = false) {
+        const el = document.getElementById('neisTabAcademy');
+        const ctx = window.__aiAcademyContext;
+        if (!el || !ctx) return;
+
+        const radius = parseInt(window.__aiAcademyRadius, 10) || 1000;
+        const maxMonthlyBudget = parseInt(window.__aiAcademyMaxBudget, 10) || 0;
+        const prioritizeRating = window.__aiAcademyPrioritizeRating !== false;
+        const scores = ctx.child?.scores || {};
+        const cacheKey = JSON.stringify({
+            childId: ctx.child?.id,
+            grade: ctx.child?.grade,
+            school: ctx.child?.schoolName,
+            scores,
+            x: Number(ctx.center.x).toFixed(4),
+            y: Number(ctx.center.y).toFixed(4),
+            radius,
+            maxMonthlyBudget,
+            prioritizeRating
+        });
+
+        if (!forceRefresh && window.__aiAcademyAnalysisCache && window.__aiAcademyAnalysisCache.key === cacheKey && window.__aiAcademyAnalysisCache.data) {
+            window.renderAiAcademyRecommendationResult(window.__aiAcademyAnalysisCache.data);
+            return;
+        }
+
+        el.innerHTML = `
+            <div class="neis-card" style="text-align: center; padding: 36px 16px;">
+                <div style="font-size: 32px; margin-bottom: 10px;">🤖</div>
+                <h4 style="margin: 0 0 6px 0; font-size: 14.5px; font-weight: 800; color: #0f172a;">내 아이 성적 · 주변 학원 AI 정밀 분석 중</h4>
+                <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.5;">
+                    <strong>${escAiText(ctx.child?.name || '자녀')}</strong>의 과목별 점수와 <strong>${escAiText(ctx.center?.locationName || '주변')}</strong> 반경 ${getRadiusLabel(radius)} 학원 데이터를 매칭하고 있습니다...
+                </p>
+            </div>
+        `;
+
+        try {
+            let nearbyList = [];
+            try {
+                const listRes = await fetch(`/api/academies/list?x=${encodeURIComponent(ctx.center.x)}&y=${encodeURIComponent(ctx.center.y)}&radius=${radius}`);
+                if (listRes.ok) {
+                    const listData = await listRes.json();
+                    const fetchedArr = Array.isArray(listData.items)
+                        ? listData.items
+                        : (Array.isArray(listData.academies) ? listData.academies : (Array.isArray(listData.documents) ? listData.documents : []));
+                    if (fetchedArr.length > 0) {
+                        nearbyList = fetchedArr.slice(0, 60);
+                    }
+                }
+            } catch (fetchErr) {
+                console.warn('[AI Academy Nearby List Fetch Warning]:', fetchErr);
+            }
+
+            if (nearbyList.length === 0 && Array.isArray(window.allFetchedAcademies) && window.allFetchedAcademies.length > 0) {
+                nearbyList = window.allFetchedAcademies.slice(0, 60);
+            }
+
+            const recRes = await fetch('/api/parent/ai-academy-recommendation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    child: ctx.child,
+                    center: {
+                        x: ctx.center.x,
+                        y: ctx.center.y,
+                        radius,
+                        locationLabel: `${ctx.center.locationName || ctx.child?.schoolName || '기준 위치'} 반경 ${getRadiusLabel(radius)}`
+                    },
+                    preferences: {
+                        maxMonthlyBudget,
+                        prioritizeRating
+                    },
+                    nearbyAcademies: nearbyList
+                })
+            });
+
+            const result = await recRes.json();
+            if (!recRes.ok || !result.success) {
+                throw new Error(result.error || 'AI 분석 요청 실패');
+            }
+
+            window.__aiAcademyAnalysisCache = { key: cacheKey, data: result };
+            window.renderAiAcademyRecommendationResult(result);
+        } catch (err) {
+            console.error('[AI Academy Recommendation Error]:', err);
+            el.innerHTML = `
+                <div class="neis-card" style="text-align: center; padding: 30px 16px;">
+                    <div style="font-size: 28px; margin-bottom: 8px;">⚠️</div>
+                    <h4 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 800; color: #dc2626;">주변 학원 AI 분석 중 오류가 발생했습니다</h4>
+                    <p style="margin: 0 0 14px 0; font-size: 12px; color: #64748b;">${escAiText(err.message || '네트워크 상태를 확인 후 다시 시도해 주세요.')}</p>
+                    <button type="button" onclick="window.runParentAiAcademyAnalysis(true)"
+                        style="padding: 8px 16px; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                        🔄 다시 시도하기
+                    </button>
+                </div>
+            `;
+        }
+    };
+})();
+
 
 
 

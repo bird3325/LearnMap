@@ -416,4 +416,70 @@ GRANT ALL ON TABLE public.partner_favorites TO anon;
 GRANT ALL ON TABLE public.partner_favorites TO authenticated;
 GRANT ALL ON TABLE public.partner_favorites TO service_role;
 
+-- ==============================================================================
+-- 17. 파트너 타깃 학교 반경 학부모 홍보글 및 수신 설정 데이터 규격 (2026-12-01)
+-- ==============================================================================
+-- 1) public.notifications.type 확장:
+--    - 'partner_promo': 승인된 PRO/PREMIUM/TEAM 파트너가 지정 학교 반경(500m/1km/2km) 내 학부모에게 발송한 홍보글 알림
+--    - reason 컬럼: 제공 혜택(benefitTag) 또는 타깃 학교·반경 요약 문자열 저장 (AI 전단지 이미지 첨부 시 '||FLYER:/uploads/academy/...' 직렬화 병합 저장 후 조회 API에서 reason / flyerImageUrl 분리 반환)
+--    - link 컬럼: 지도 내 해당 학원/파트너 위치 딥링크 (/?lat=...&lng=...&name=...&academy=...&autoClick=1)
+-- 2) Vercel 서버리스 환경 영속화를 위해 public.blog_posts 테이블 내 시스템 에셋(category='__asset__', is_published=false) 병행 사용:
+--    - id = 'asset_notification_prefs': 학부모 회원별 알림 수신 설정 JSON ({ [email]: { schoolNoticeEnabled, academyPromoEnabled, updatedAt } })
+--    - id = 'asset_partner_promos': 파트너별 홍보글 발송 이력 JSON 배열 (일일 3회 발송 제한 검증 및 이력 조회용)
+-- 3) public.analytics_events.event_type 확장:
+--    - 'promo_sent': 파트너가 타깃 학교 반경 내 학부모 홍보글을 발송했을 때 기록되는 성과 이벤트
+
+-- ==============================================================================
+-- 18. 학원 파트너 강좌 / 반 편성 관리 데이터 규격 (2026-12-02)
+-- ==============================================================================
+-- 별도 테이블 생성 없이 public.partner_businesses.profile_data JSONB 내부의 academyProfile.courses 배열로 저장·조회
+-- 각 강좌 객체 구조:
+--   {
+--     id: 'crs_...',              -- 강좌 고유 ID
+--     name: VARCHAR(60),          -- 강좌 / 반 명칭
+--     subject: VARCHAR(30),       -- 과목 (수학, 영어 등)
+--     targetGrade: VARCHAR(30),   -- 대상 학년 (초등, 중등, 고등, 전학년)
+--     level: VARCHAR(30),         -- 반 성격 (정규반, 심화반 등)
+--     scheduleDays: STRING[],     -- 수업 요일 배열 (['월','수','금'])
+--     scheduleTime: VARCHAR(40),  -- 수업 시간 ('16:30 ~ 18:30')
+--     teacherName: VARCHAR(30),   -- 담당 강사명
+--     capacity: INT,              -- 정원 (1~200)
+--     enrolled: INT,              -- 현재 등록 원생 수 (0~capacity)
+--     monthlyFee: INT,            -- 월 수강료(원)
+--     status: VARCHAR(20),        -- 'recruiting' | 'closing_soon' | 'upcoming' | 'closed'
+--     isVisible: BOOLEAN,         -- 학업여지도 지도 학원 상세 화면 노출 여부
+--     description: TEXT,          -- 커리큘럼 / 반 특징 안내
+--     createdAt, updatedAt
+--   }
+
+-- ==============================================================================
+-- 19. 학부모 리뷰 답글 · 수강료 및 할인 설정 데이터 규격 (2026-12-02)
+-- ==============================================================================
+-- 1) 학부모 리뷰 공식 답글 (public.partner_businesses.profile_data.academyProfile.reviewReplies):
+--    - { [reviewId]: { reviewId, replyText, authorName, updatedAt } } 형태로 저장
+--    - GET /api/reviews 조회 시 해당 academy_reviews row에 partnerReply 객체로 병합 반환
+-- 2) 수강료 및 할인 설정 (public.partner_businesses.profile_data.academyProfile.tuitionSettings):
+--    - {
+--        baseNote: TEXT,          -- 수강료·교재비 공통 안내
+--        tuitionItems: [{ id, title, subject, targetGrade, sessionsPerWeek, monthlyFee, materialFee, note }],
+--        discounts: [{ id, title, discountType('percent'|'amount'), value, condition, isActive }],
+--        updatedAt
+--      }
+
+-- ==============================================================================
+-- 20. 파트너 1:1 상담 문의 관리 영속화 및 답변 알림 규격 (2026-12-02)
+-- ==============================================================================
+-- 1) Vercel 서버리스 환경 영속화: public.blog_posts 시스템 에셋(id='asset_partner_inquiries', category='__asset__', is_published=false) + 로컬 inquiries.json 이중 동기화
+-- 2) 문의 레코드 확장 필드:
+--    - parentEmail, userId: 로그인 학부모 접수 시 자동 저장되어 파트너 답변 시 알림 매칭에 사용
+--    - status: 'new'(미확인 신규) | 'contacted'(상담 진행 중) | 'resolved'(상담 완료)
+--    - partnerMemo: 파트너 비공개 내부 상담 메모
+--    - replyText, repliedAt: 학부모 공식 답변 내용 및 답변 시각
+-- 3) public.notifications.type 확장:
+--    - 'inquiry_reply': 파트너가 1:1 상담 문의 답변을 발송했을 때 학부모 알림함으로 전달되는 알림 (reason에 원래 문의 요약 저장)
+
+
+
+
+
 

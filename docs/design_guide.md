@@ -857,8 +857,82 @@
 ### 학원상세 1:1 상담 문의 접수 버튼 배치 가이드 (2026.11)
 - 상단 헤더 영역의 버튼을 제거하고, 기본 학원 정보 카드의 **[통학·교통 팁] 카드 바로 하단**으로 일원화 배치.
 - 스타일: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%), 13.5px bold, 빠른 응답 뱃지 포함 풀위드 배너 버튼 디자인 유지.
+- 노출 조건(2026.12): **학원 비즈니스 가입(파트너 매칭) 학원**(`isPartnerBusinessAcademy = Boolean(matchedPartner)`)에 한해서만 버튼을 노출하고, 미가입 일반 학원은 `#btnOpenAcademyInquiry` 및 `#btnOpenAcademyInquiryFallback` 버튼을 모두 미노출 처리.
 
 
 ### 파트너 콘솔 상단 탑바(헤더) UI 정리 (2026.11)
 - **물음표 버튼 제거**: 파트너 상단 탑바(`topbar-right`)의 불필요한 물음표(`❔`) 버튼을 제거하여 상단 영역을 간결하고 전문적인 B2B 콘솔 레이아웃으로 정돈.
 - 알림(`🔔`) 아이콘 및 사용자 프로필 배지만 유지하여 헤더의 시각적 노이즈 최소화.
+
+## 50. 파트너 `[📣 학부모 홍보 · 광고]` 전용 탭 분리 & AI 전단지 발송 UI (2026-12-01)
+- **적용 위치**: `business.html` (`tab-promo`, `tab-market`, `#partnerPromoModal`, `#aiTargetStrategyModal`), `app.js` (`openUserNotificationModal`, `syncNotificationPreferencesUI`), `index.html` (`#toggleSchoolNotice`, `#toggleAcademyNotice`)
+- **UI/UX 구성 사양**:
+  1. **메뉴·화면 역할 분리 (`교육 상권 분석` vs `학부모 홍보 · 광고`)**:
+     - 좌측 사이드바 `🧭 교육 상권 분석`(`tab-market`) 바로 아래에 **`📣 학부모 홍보 · 광고`(`tab-promo`)** 메뉴를 신설. (`updateSidebarNav`로 부동산 파트너는 `학부모 홍보 · 매물 광고`로 자동 표기)
+     - **`교육 상권 분석`(`tab-market`)**: 상권 요약 지표 + **`학업여지도 AI 상권 종합 진단 리포트`** (`[AI 추천 타깃 홍보 전략 보기 →]`) + 배후 학교 현황 + 과목별 경쟁 학원 분포만 남겨 순수 분석 화면으로 구성. (`#aiTargetStrategyModal` 헤더 `auto_awesome`, 푸터 `닫기` 유지)
+     - **`학부모 홍보 · 광고`(`tab-promo`)**: 상단 헤더 + **`타깃 학교 반경 학부모 홍보글 발송`** 카드(`#mPromoTargetBadge`, `#btnOpenPromoModalFromTab`) + **`최근 발송 이력`** 카드(`#promoTabRecentHistory`, 오늘 잔여 횟수) + **`프리미엄 학원 광고 및 지도 노출 미리보기`(`#adPlanSection`)** 배치. 좌측 미리보기 카드와 실제 학부모 `[주변 학원 목록]` 최상단 유료 구독 파트너 카드(`createAcademyCard`) 모두 **일반 리스트와 동일한 흰색 바탕(`#ffffff`) + `3px solid #3b82f6` 강조 테두리**로 동일하게 강조 렌더링(`추천·광고` 배지 미노출). 미리보기 하단에는 타깃 학교 우선 노출 안내·`실제 학부모 화면과 동일` 배지 행과 함께 **일반 학원(1px 회색 테두리·거리순)과의 차이점 안내**를 별도 행으로 분리 표시. 무료(`FREE`/`BASIC`) 승인 파트너도 잠금 없이 확인하고 PRO 업그레이드로 연결 가능.
+  2. **AI 전단지 제작·홍보글 발송 모달 (`#partnerPromoModal`)**:
+     - 최대폭 `920px` 2열 반응형 모달로 확장: 좌측에는 타깃 학교/반경(`500m`/`1km`/`2km`), 예상 수신 학부모 수, AI 전단지 설정(목적 4종·컬러 스타일 4종·강조 키워드·`🎨 AI로 전단지 + 홍보글 한 번에 만들기`), 제목·제공 혜택·본문(500자) 배치.
+     - 우측에는 `720x900` HTML5 Canvas 기반 실시간 전단지 미리보기(`#promoFlyerCanvas`), 문구 반영 새로고침, PNG 이미지 저장, 전단지 첨부 발송 체크박스(`#promoAttachFlyerCheck`), 최근 발송 이력(`#promoHistoryList`, 전단지 보기 링크 포함) 배치.
+  3. **학부모 알림함(`openUserNotificationModal`) 및 수신 토글**:
+     - `type === 'partner_promo'` 알림 수신 시 인디고 계열 배지(`🎁 학원 혜택·소식`), 첨부된 AI 홍보 전단지 이미지(클릭 시 확대 보기), 제공 혜택 강조 박스(`🎁 제공 혜택 및 대상 안내:`), `[지도에서 학원 보기 ↗]` 딥링크 버튼을 렌더링하며 기존 `reason`의 빨간색 `반려 사유:` 오표시를 방지.
+     - 마이페이지 알림 설정(`#toggleSchoolNotice`, `#toggleAcademyNotice`) 변경 시 서버 수신 설정 API와 실시간 동기화됨.
+
+## 51. 파트너 `📋 강좌 / 반 편성 관리` (`tab-courses`) 및 지도 상세 연동 UI (2026-12-02)
+- **적용 위치**: `business.html` (`tab-courses`, `#courseEditorModal`), `app.js` (`openAcademyDetailModal` 내 `partnerCoursesHtml`)
+- **UI/UX 구성 사양**:
+  1. **강좌 / 반 편성 관리 대시보드 (`tab-courses`)**:
+     - 상단 헤더 카드 + `[+ 새 강좌 / 반 개설하기]` 버튼 + 4열 KPI 요약 카드(전체 개설 강좌, 모집 중인 반, 총 등록/정원, 평균 정원 충원율 프로그레스 바).
+     - 과목·학년·모집 상태 필터 및 강좌명/강사 검색바, 2열 강좌 카드 그리드(상태/과목/학년 배지, 지도 노출 ON/OFF 토글, 등록 인원 빠른 `-/+` 증감, 충원율 바, 수정/삭제 버튼).
+     - 하단 7열(`월~일`) **요일별 주간 반 편성 시간표**(`#courseWeeklyTimetable`)에서 각 요일별 개설 반을 시간 순으로 확인·클릭 수정 가능.
+  2. **강좌 개설 / 수정 모달 (`#courseEditorModal`)**:
+     - 강좌명, 과목, 대상 학년, 반 성격, 수업 요일 칩(`월~일`), 수업 시간, 담당 강사명, 정원, 등록 인원, 월 수강료, 모집 상태, 지도 상세 노출 여부 체크박스 제공.
+  3. **학부모 지도 학원 상세 연동 (`app.js`)**:
+     - 파트너 학원에 `isVisible !== false` 강좌가 등록되어 있으면 학원 상세 모달 내 `📋 개설 강좌 및 반 편성 안내` 카드(모집 상태, 요일/시간, 월 수강료, 여석)로 자동 노출됨.
+
+## 52. 파트너 `💬 학부모 리뷰 관리`, `💰 수강료 및 할인 설정`, `📊 통계 및 성과 분석` UI (2026-12-02)
+- **적용 위치**: `business.html` (`tab-reviews`, `tab-tuition`, `tab-analytics`), `app.js` (`partnerReply` 및 `partnerDiscountsHtml`)
+- **UI/UX 구성 사양**:
+  1. **학부모 리뷰 관리 (`tab-reviews`)**:
+     - KPI 4카드(누적 리뷰, 평균 별점, 답글 완료율, 답변 대기 리뷰) + 별점 분포(5★~1★) + 답변 상태/별점/검색 필터.
+     - 각 리뷰 카드 내 인라인 답글 작성·수정·삭제 및 `✨ AI 정중 답글 추천` 제공. 답글 저장 시 지도 학원 상세 후기 목록에 `🏫 원장님 공식 답글` 박스로 즉시 노출.
+  2. **수강료 및 할인 설정 (`tab-tuition`)**:
+     - KPI 3카드(등록 항목, 평균 월 수강료, 운영 중인 할인) + 좌측 과목/반별 표준 수강료 표(`📋 개설 강좌에서 가져오기` 지원) + 우측 할인 혜택 관리(프리셋 3종 + 활성 토글 + 실시간 예상 실부담금 시뮬레이터). 활성 할인은 지도 학원 상세 내 `💰 학원 공식 할인 혜택 안내` 카드로 자동 노출.
+  3. **통계 및 성과 분석 (`tab-analytics`)**:
+     - 기간 전환 버튼(`7일` / `30일` / `90일`) + `📥 CSV 다운로드` + KPI 5카드 + Chart.js 일별 유입·전환 추이 차트 + 4단계 유입→상담 전환 퍼널 + AI 성과 진단 인사이트 & 최근 학부모 활동 로그.
+
+## 53. 파트너 `📩 1:1 상담 문의 관리` 전용 탭 (`tab-inquiries`) 및 대시보드·학부모 알림함 연동 (2026-12-02)
+- **적용 위치**: `business.html` (`tab-inquiries`, `renderInquiries`, `updateSidebarNav`), `app.js` (`submitAcademyInquiry`, `submitBrokerInquiry`, `openUserNotificationModal`)
+- **UI/UX 구성 사양**:
+  1. **전용 메뉴 (`tab-inquiries`)**:
+     - 학원 파트너 사이드바에서는 `📩 1:1 상담 문의 관리`, 부동산 파트너에서는 `📩 고객 문의 / 상담 관리`로 동적 표기.
+     - KPI 4카드(전체 접수 문의, 미확인 신규, 상담 진행 중, 상담 완료) + 상태 필터·검색 + 카드별 상태 변경 드롭다운, 비공개 내부 상담 메모, 학부모 공식 답변(`✨ AI 친절 답변 추천` 포함), `답변 저장 시 학부모 알림함으로도 발송` 체크박스 및 삭제 버튼 제공.
+  2. **대시보드 연동 (`renderInquiries`)**:
+     - 대시보드 하단 `학부모 1:1 상담 문의 리스트`에 3단계 상태 배지(`미확인 신규 문의`/`상담 진행 중`/`상담 완료`), 등록 답변 미리보기, `[📩 답변·관리하기]` 바로가기 버튼 추가.
+  3. **학부모 알림함 (`openUserNotificationModal`)**:
+     - `type === 'inquiry_reply'` 수신 시 에메랄드 계열 `📩 1:1 상담 답변` 배지, `💬 내가 남긴 문의 요약:` 박스, `[지도에서 확인하기 ↗]` 링크 표시.
+
+## 54. 파트너 콘솔 좌측 사이드바 4그룹 메뉴 구조 (2026-12-02)
+- **적용 위치**: `business.html` (`.sidebar-nav + .sidebar-group-title`, 사이드바 `<nav>` 4그룹 구조, `updateSidebarNav`)
+- **UI/UX 구성 사양**:
+  - 기존 디자인 토큰(`.sidebar-group-title`, `.sidebar-nav`, `.sidebar-nav-item`) 및 색상/너비/스크롤(`overflow-y: auto`)을 그대로 유지한 채, 그룹 간 얇은 상단 구분선(`.sidebar-nav + .sidebar-group-title`)으로 4개 기능 영역을 구분.
+  1. **기본 현황**: `⊞ 홈 / 대시보드` (`tab-dashboard`), `✏️ 학원/부동산 프로필 관리` (`tab-profile`)
+  2. **학원 운영 · 고객** (`#sidebarGroupTitle`, 부동산 파트너는 `부동산 운영 · 고객`): `📋 강좌 / 반 편성 관리` (`tab-courses`), `💰 수강료 및 할인 설정` (`tab-tuition`), *(부동산 전용)* `🏢 전문 중개 단지 관리` / `💰 중개 수수료 및 혜택`, `📩 1:1 상담 문의 관리` (`tab-inquiries`), `💬 학부모 리뷰 관리` (`tab-reviews`)
+  3. **분석 · 마케팅**: `📊 통계 및 성과 분석` (`tab-analytics`), `🧭 교육 상권 분석` / `지역 교육환경 분석` (`tab-market`), `📣 학부모 홍보 · 광고` / `학부모 홍보 · 매물 광고` (`tab-promo`)
+  4. **구독 · 계정**: `💎 상품 & 구독` (`tab-pricing`), `🧾 결제 이력` (`tab-payments`), `📝 사업자 등록 정보` (`tab-register`)
+
+## 55. 학부모 회원 내 아이 성적 AI 분석 · 주변 맞춤 학원 추천 서비스 UI (2026-12-02)
+- **적용 위치**: `index.html` (`#welcomeCard` 내 `#btnCtaAiCustomAcademy`, `#neisModal` 내 `🎯 AI 맞춤 학원` 탭 & `#neisTabAcademy`, PC/모바일 마이페이지 성적 카드 바로가기 버튼), `app.js` (`handleAiCustomAcademyCTA`, `updateAuthUI`, `openNEISModal`, `renderNEISTabContent`, `runParentAiAcademyAnalysis`, `renderAiAcademyRecommendationResult`)
+- **UI/UX 구성 사양**:
+  1. **진입 동선**:
+     - **학군 네비게이션 가이드 카드(`#welcomeCard`)**: `전학/이사 갈 학군 최적 학교 찾기` 바로 아래(2번째 프리셋 자리)에 배지 없이 `[🤖 AI 맞춤 학원 추천받기]` 버튼(`#btnCtaAiCustomAcademy`)을 상시 노출하며, 비로그인 상태에서 클릭 시 회원 로그인 페이지(`openSidebarLogin`)를 즉시 노출하고 로그인 상태에서는 `🎯 AI 맞춤 학원` 탭으로 바로 진입.
+     - 로그인한 학부모 회원이 PC/모바일 마이페이지 성적 설정 카드 하단 `[🎯 내 아이 성적 AI 분석 · 주변 학원 추천 보기]` 버튼 또는 `#neisModal` `성적/내신 정밀 진단` 탭 하단 `[🎯 이 성적으로 주변 맞춤 학원 AI 분석하기 →]` 버튼 및 `🎯 AI 맞춤 학원` 탭으로 즉시 진입.
+  2. **AI 진단 & 추천 결과 화면 (`#neisTabAcademy`)**:
+     - **탐색 컨트롤 카드**: 자녀명·학년·기준 학교 반경(`500m`/`1km`/`2km`), **월 예산대(`전체`/`25만 이하`/`35만 이하`/`50만 이하`)**, **학부모 리뷰 평점 우선 반영 ON/OFF 토글**, `[🔄 다시 분석]` 버튼.
+     - **AI 성적 정밀 진단 카드**: 학습 전략 유형 배지(`#2563eb`), AI 한줄 진단 요약, 6과목(국/영/수/과/사/역) 상태별 컬러 칩(취약 집중 보강/핵심 도약/상위권 심화), 주간 학습 실행 가이드 3항목.
+     - **주변 맞춤 학원 TOP 6 카드**: 추천 과목 필터 칩(`전체` + 우선 추천 과목)과 학원별 `AI 적합도 %` 배지, 평점 배지(`⭐ X.X (N건)`), 예산 적합 배지(`✅ 예산 적합`/`🟡 예산 근접`/`⚠️ 예산 초과`), 추천 트랙·사유 박스, 도보 거리, `[🏫 학원 상세 보기]` · `[📍 지도 위치]` 버튼 제공. 단, **학원 비즈니스 가입(파트너 매칭) 학원에만** `✓ 파트너 인증` 배지, 강좌/할인 요약, `[💬 학원 1:1 상담 문의 접수]` 버튼이 노출됨.
+
+
+
+
+

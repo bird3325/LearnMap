@@ -1,5 +1,19 @@
 [
   {
+    "id": "inq_1793879000001",
+    "businessId": "biz_1793878533975",
+    "targetBusinessId": "biz_1793878533975",
+    "targetAcademyName": "원탑 공인중개사",
+    "parentName": "최성진 학부모",
+    "parentPhone": "010-5514-7729",
+    "studentGrade": "초등학교 6학년",
+    "inquiryContent": "[대치 삼성래미안 학군 매물 상담] 내년 대치중 배정 가능한 30평대 전세 매물 및 학원가 도보 통학 상담 원합니다.",
+    "preferredTime": "주말 오후 언제나 가능",
+    "consentAgreed": true,
+    "status": "new",
+    "createdAt": "2026-11-19T11:20:00.000Z"
+  },
+  {
     "id": "inq_1793496000001",
     "businessId": "biz_1793495258331",
     "targetBusinessId": "biz_1793495258331",
@@ -26,19 +40,5 @@
     "consentAgreed": true,
     "status": "contacted",
     "createdAt": "2026-11-18T09:15:00.000Z"
-  },
-  {
-    "id": "inq_1793879000001",
-    "businessId": "biz_1793878533975",
-    "targetBusinessId": "biz_1793878533975",
-    "targetAcademyName": "원탑 공인중개사",
-    "parentName": "최성진 학부모",
-    "parentPhone": "010-5514-7729",
-    "studentGrade": "초등학교 6학년",
-    "inquiryContent": "[대치 삼성래미안 학군 매물 상담] 내년 대치중 배정 가능한 30평대 전세 매물 및 학원가 도보 통학 상담 원합니다.",
-    "preferredTime": "주말 오후 언제나 가능",
-    "consentAgreed": true,
-    "status": "new",
-    "createdAt": "2026-11-19T11:20:00.000Z"
   }
 ]
