@@ -1748,7 +1748,10 @@
 - **반영 정책 (`server.js`, `public/sitemap.xml`, `sitemap.xml`)**:
   1. **이벤트 기반 자동 갱신 (`regenerateSitemapXml`)**: 크롤러 요청마다 새로 생성하지 않고, 오직 블로그 글 발행(`POST /api/admin/blog/posts`), 수정·공개 전환(`PUT /api/admin/blog/posts/:id`), 삭제(`DELETE /api/admin/blog/posts/:id`) 시점에만 `sitemap.xml`을 자동 재생성.
   2. **로컬 정적 파일 + Vercel 영구 에셋 이중 동기화**: 갱신 시 `public/sitemap.xml` 및 루트 `sitemap.xml`과 Supabase 정적 에셋(`asset_sitemap_xml`, `category='__asset__'`, `is_published=false`)에 완성본 XML을 저장하여, 로컬과 Vercel 읽기 전용 서버리스 환경 모두에서 발행 직후 수동 갱신 없이 최신 정적 `sitemap.xml`을 서빙(`ETag` + `must-revalidate`).
-  3. **전수 반영 및 `lastmod` 정확화**: 기존 메인 5개 + 정적 랭킹 79개 URL(`https://leamap.kr`)은 그대로 유지하고, 현재 공개 블로그 글 63편 전부를 각 글의 실제 발행/수정 날짜(KST `YYYY-MM-DD`)와 함께 반영(총 147개 `<loc>`). `robots.txt` 및 기존 블로그 발행 흐름은 변경하지 않음.
+  3. **전수 반영 및 `lastmod` 정확화**: 기존 메인 5개 + 정적 랭킹 79개 URL(`https://www.leamap.kr`)은 그대로 유지하고, 현재 공개 블로그 글 63편 전부를 각 글의 실제 발행/수정 날짜(KST `YYYY-MM-DD`)와 함께 반영(총 147개 `<loc>`). `robots.txt` 및 기존 블로그 발행 흐름은 변경하지 않음.
+  4. **대표 호스트 통합 (`www.leamap.kr`) 및 `vercel.app` 색인 차단 (2026-12-03 반영)**:
+     - 모든 페이지(`index.html`, `blog.html`, `blog.js`, `public/rank/*.html` 79개)의 `canonical` 및 Open Graph URL과 `sitemap.xml` 모든 `<loc>`, `robots.txt`의 `Sitemap:`을 `https://www.leamap.kr` 기준으로 통일하여 apex→www 308 리다이렉트로 인한 호스트 분산 해소.
+     - `vercel.json` `headers` 및 `server.js` 미들웨어를 통해 `*.vercel.app` 호스트 요청에는 `X-Robots-Tag: noindex`를 부여하여 검색 색인 중복을 차단하고, 기존 `apex → www` 308 리다이렉트는 유지.
 
 
 ### 파트너 지정 학교 반경 내 학부모 타깃 홍보글 발송 기능 정책 (2026-12-01)

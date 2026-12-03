@@ -13,4 +13,4 @@ Disallow: /api/
 Disallow: /scratch/
 
 # 사이트맵 경로 안내 (공식 배포 도메인 표준)
-Sitemap: https://leamap.kr/sitemap.xml
+Sitemap: https://www.leamap.kr/sitemap.xml

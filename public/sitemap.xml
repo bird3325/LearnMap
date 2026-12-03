@@ -2,31 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- 메인 필수 서비스 페이지 (5개) -->
   <url>
-    <loc>https://leamap.kr/</loc>
+    <loc>https://www.leamap.kr/</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/index.html</loc>
+    <loc>https://www.leamap.kr/index.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html</loc>
+    <loc>https://www.leamap.kr/blog.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/business.html</loc>
+    <loc>https://www.leamap.kr/business.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/partner-auth.html</loc>
+    <loc>https://www.leamap.kr/partner-auth.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -34,379 +34,379 @@
 
   <!-- 교육 칼럼 및 리서치 블로그 게시글 (63개) -->
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796108665403</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796108665403</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796105164120</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796105164120</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796101491146</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796101491146</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796098165854</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796098165854</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796094420334</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796094420334</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796090918717</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796090918717</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796087575226</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796087575226</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796083966173</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796083966173</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796081037187</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796081037187</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796076444404</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796076444404</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796022461959</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796022461959</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796018653028</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796018653028</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796015355540</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796015355540</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796011896526</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796011896526</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796007937906</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796007937906</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796004673846</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796004673846</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1796001166113</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1796001166113</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795997436558</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795997436558</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795993925888</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795993925888</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795990212122</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795990212122</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795763415293</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795763415293</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795759417643</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795759417643</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795755950378</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795755950378</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795752550481</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795752550481</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795748798743</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795748798743</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795745039270</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795745039270</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795741689162</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795741689162</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795738206614</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795738206614</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795734437163</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795734437163</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795730980560</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795730980560</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795676593781</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795676593781</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795673363162</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795673363162</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795669559083</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795669559083</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795666144057</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795666144057</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795662311062</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795662311062</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795658979139</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795658979139</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795655183867</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795655183867</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795651784078</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795651784078</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795647998540</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795647998540</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795644810903</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795644810903</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795590680419</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795590680419</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795586845976</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795586845976</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795583520201</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795583520201</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795579781391</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795579781391</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795576150410</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795576150410</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795572539112</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795572539112</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795569031531</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795569031531</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795565564917</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795565564917</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795562071202</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795562071202</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795558024967</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795558024967</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1795510422992</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1795510422992</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1794181571364</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1794181571364</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793837074594</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793837074594</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793836998239</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793836998239</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793836875320</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793836875320</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793836768402</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793836768402</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793836671815</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793836671815</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793664008827</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793664008827</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793576700724</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793576700724</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793489313930</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793489313930</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793403329355</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793403329355</loc>
     <lastmod>2026-10-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793335598733</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793335598733</loc>
     <lastmod>2026-10-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/blog.html?id=post-1793250239542</loc>
+    <loc>https://www.leamap.kr/blog.html?id=post-1793250239542</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -414,475 +414,475 @@
 
   <!-- 서울 학교 순위 정적 랭킹 페이지 (79개) -->
   <url>
-    <loc>https://leamap.kr/rank/index.html</loc>
+    <loc>https://www.leamap.kr/rank/index.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-dobong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-dobong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-dongdaemun.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-dongdaemun.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-dongjak.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-dongjak.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-eunpyeong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-eunpyeong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-gangbuk.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-gangbuk.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-gangdong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-gangdong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-gangnam.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-gangnam.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-gangseo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-gangseo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-geumcheon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-geumcheon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-guro.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-guro.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-gwanak.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-gwanak.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-gwangjin.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-gwangjin.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-jongno.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-jongno.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-jung.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-jung.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-jungnang.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-jungnang.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-mapo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-mapo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-nowon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-nowon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-seocho.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-seocho.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-seodaemun.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-seodaemun.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-seongbuk.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-seongbuk.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-seongdong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-seongdong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-songpa.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-songpa.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-yangcheon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-yangcheon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-yeongdeungpo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-yeongdeungpo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary-yongsan.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary-yongsan.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-elementary.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-elementary.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-dobong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-dobong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-dongdaemun.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-dongdaemun.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-dongjak.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-dongjak.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-eunpyeong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-eunpyeong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-gangbuk.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-gangbuk.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-gangdong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-gangdong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-gangnam.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-gangnam.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-gangseo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-gangseo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-geumcheon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-geumcheon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-guro.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-guro.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-gwanak.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-gwanak.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-gwangjin.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-gwangjin.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-jongno.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-jongno.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-jung.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-jung.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-jungnang.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-jungnang.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-mapo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-mapo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-nowon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-nowon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-seocho.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-seocho.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-seodaemun.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-seodaemun.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-seongbuk.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-seongbuk.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-seongdong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-seongdong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-songpa.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-songpa.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-yangcheon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-yangcheon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-yeongdeungpo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-yeongdeungpo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high-yongsan.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high-yongsan.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-high.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-high.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-dobong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-dobong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-dongdaemun.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-dongdaemun.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-dongjak.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-dongjak.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-eunpyeong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-eunpyeong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-gangbuk.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-gangbuk.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-gangdong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-gangdong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-gangnam.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-gangnam.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-gangseo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-gangseo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-geumcheon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-geumcheon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-guro.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-guro.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-gwanak.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-gwanak.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-gwangjin.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-gwangjin.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-jongno.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-jongno.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-jung.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-jung.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-jungnang.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-jungnang.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-mapo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-mapo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-nowon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-nowon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-seocho.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-seocho.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-seodaemun.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-seodaemun.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-seongbuk.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-seongbuk.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-seongdong.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-seongdong.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-songpa.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-songpa.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-yangcheon.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-yangcheon.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-yeongdeungpo.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-yeongdeungpo.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle-yongsan.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle-yongsan.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://leamap.kr/rank/seoul-middle.html</loc>
+    <loc>https://www.leamap.kr/rank/seoul-middle.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

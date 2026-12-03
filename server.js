@@ -45,6 +45,15 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// 🛡️ vercel.app 프리뷰/기본 도메인 검색 색인 차단 (X-Robots-Tag: noindex)
+app.use((req, res, next) => {
+    const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+    if (reqHost.includes('.vercel.app')) {
+        res.setHeader('X-Robots-Tag', 'noindex');
+    }
+    next();
+});
+
 app.use(express.json({ limit: '50mb' })); // Allow large payloads for bulk school data
 // 첨부 이미지 및 정적 데이터 서빙
 app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
@@ -117,7 +126,7 @@ Disallow: /api/
 Disallow: /scratch/
 
 # 사이트맵 경로 안내 (공식 배포 도메인 표준)
-Sitemap: https://leamap.kr/sitemap.xml
+Sitemap: https://www.leamap.kr/sitemap.xml
 `;
 
 app.get('/robots.txt', (req, res) => {
@@ -128,7 +137,7 @@ app.get('/robots.txt', (req, res) => {
 
 // --- sitemap.xml 정적 서빙 및 블로그 발행·수정·삭제 시점 자동 갱신 ---
 const SITEMAP_ASSET_ID = 'asset_sitemap_xml';
-const SITEMAP_ORIGIN = 'https://leamap.kr';
+const SITEMAP_ORIGIN = 'https://www.leamap.kr';
 let cachedSitemapXml = '';
 let cachedSitemapFetchedAt = 0;
 const SITEMAP_MEM_TTL_MS = 10 * 1000;
@@ -186,7 +195,7 @@ function loadStaticBaseUrlBlocks() {
         const urlRegex = /<url>[\s\S]*?<\/url>/g;
         let match;
         while ((match = urlRegex.exec(rawXml)) !== null) {
-            const block = match[0];
+            const block = match[0].replace(/https:\/\/leamap\.kr(?=\/|<)/g, SITEMAP_ORIGIN);
             const locMatch = block.match(/<loc>([\s\S]*?)<\/loc>/);
             if (!locMatch) continue;
             const loc = locMatch[1].trim();
@@ -418,10 +427,11 @@ async function loadSavedSitemapXmlForServing() {
 
 app.get('/sitemap.xml', async (req, res) => {
     try {
-        const xml = await loadSavedSitemapXmlForServing();
-        if (!xml) {
+        const rawXml = await loadSavedSitemapXmlForServing();
+        if (!rawXml) {
             return res.status(404).send('sitemap.xml not found');
         }
+        const xml = rawXml.replace(/https:\/\/leamap\.kr(?=\/|<)/g, SITEMAP_ORIGIN);
         const etag = computeSimpleEtag(xml);
         res.setHeader('ETag', etag);
         res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
