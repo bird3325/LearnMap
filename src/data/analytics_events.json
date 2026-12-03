@@ -10306,5 +10306,27 @@
       "lng": "126.882869"
     },
     "createdAt": "2026-12-03T08:47:21.982Z"
+  },
+  {
+    "id": "evt_1796301273284_2ucy",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T12:34:33.284Z"
+  },
+  {
+    "id": "evt_1796301273304_ok09",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-03T12:34:33.304Z"
   }
 ]
