@@ -1752,8 +1752,8 @@
   4. **대표 호스트 통합 (`www.leamap.kr`) 및 `vercel.app` 색인 차단 (2026-12-03 반영)**:
      - 모든 페이지(`index.html`, `blog.html`, `blog.js`, `public/rank/*.html` 79개)의 `canonical` 및 Open Graph URL과 `sitemap.xml` 모든 `<loc>`, `robots.txt`의 `Sitemap:`을 `https://www.leamap.kr` 기준으로 통일하여 apex→www 308 리다이렉트로 인한 호스트 분산 해소.
      - `vercel.json` `headers` 및 `server.js` 미들웨어를 통해 `*.vercel.app` 호스트 요청에는 `X-Robots-Tag: noindex`를 부여하여 검색 색인 중복을 차단하고, 기존 `apex → www` 308 리다이렉트는 유지.
-  5. **홈페이지 구조화 데이터(JSON-LD) 추가 (2026-12-03 반영)**:
-     - [index.html](file:///c:/Users/bird3/100%20shop/LearnMap/index.html) `<head>` 원본 HTML에 `Organization`, `WebSite`, `WebPage` (`https://www.leamap.kr/#...`) JSON-LD `@graph` 스크립트 삽입(검증된 값만 포함).
+  5. **홈페이지 구조화 데이터(JSON-LD) 및 OG·트위터 태그 추가 (2026-12-04 반영)**:
+     - [index.html](file:///c:/Users/bird3/100%20shop/LearnMap/index.html) `<head>` 원본 HTML에 `Organization`, `WebSite`, `WebPage` (`https://www.leamap.kr/#...`) JSON-LD `@graph` 스크립트와 Open Graph(`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:locale`)·Twitter Card(`twitter:card`, `twitter:title`, `twitter:description`) 메타 태그 삽입(검증되지 않은 이미지·로고·연락처 등 미포함).
 
 
 ### 파트너 지정 학교 반경 내 학부모 타깃 홍보글 발송 기능 정책 (2026-12-01)
