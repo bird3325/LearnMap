@@ -913,7 +913,7 @@ ${JSON.stringify(jsonLd, null, 2)}
 
   <!-- Global Footer -->
   <footer class="site-footer">
-    <p>© 2026 학업여지도 (LearnMap). 공공데이터 기반 학군 의사결정 보조 플랫폼. All rights reserved.</p>
+    <p>© 2026 학업여지도 (Leamap.kr). 공공데이터 기반 학군 의사결정 보조 플랫폼. All rights reserved.</p>
     <p style="margin-top: 6px;">
       <a href="/">메인 지도</a> · 
       <a href="/rank/index.html">학교 순위 센터</a> · 
@@ -1381,7 +1381,7 @@ function renderHubHtml() {
   </main>
 
   <footer class="site-footer">
-    <p>© 2026 학업여지도 (LearnMap). All rights reserved.</p>
+    <p>© 2026 학업여지도 (Leamap.kr). All rights reserved.</p>
   </footer>
 
   ${COMMON_RANK_SEARCH_SCRIPT}

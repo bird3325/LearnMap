@@ -7,6 +7,9 @@ let currentCategory = 'all';
 let searchQuery = '';
 let currentSort = 'latest';
 let activePostId = null;
+// 목록 페이지네이션 (한 페이지당 15건)
+const POSTS_PER_PAGE = 15;
+let currentPage = 1;
 
 // Markdown 단순 렌더러 (별도 외부 라이브러리 없이 안전하고 경량화된 HTML 변환)
 function renderMarkdown(md, postImages = []) {
@@ -309,6 +312,13 @@ function renderPosts() {
 
     const filtered = getFilteredPosts();
 
+    // 페이지 계산 (범위를 벗어나면 보정)
+    const totalPages = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+    const pagePosts = filtered.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
+    renderPagination(grid, totalPages);
+
     if (filtered.length === 0) {
         grid.innerHTML = `
             <div class="empty-state">
@@ -320,7 +330,7 @@ function renderPosts() {
         return;
     }
 
-    grid.innerHTML = filtered.map(post => {
+    grid.innerHTML = pagePosts.map(post => {
         const tagsHtml = (post.tags || []).slice(0, 3).map(tag => `<span class="tag-pill">#${escapeHtmlAttr(tag)}</span>`).join('');
         const fallbackThumb = getFallbackThumbnail(post.category);
         // 본문에 등록된 첫 번째 마크다운 이미지 URL 추출 (본문 등록 이미지와 리스트 썸네일 100% 일치 보장)
@@ -366,6 +376,48 @@ function renderPosts() {
             </article>
         `;
     }).join('');
+}
+
+// 페이지 번호 버튼 렌더링 (기존 .tab-btn 스타일 재사용, 1페이지뿐이면 숨김)
+function renderPagination(grid, totalPages) {
+    let pager = document.getElementById('postPagination');
+    if (!pager) {
+        pager = document.createElement('div');
+        pager.id = 'postPagination';
+        pager.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; margin:32px 0 8px;';
+        grid.insertAdjacentElement('afterend', pager);
+        pager.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            const next = parseInt(btn.dataset.page, 10);
+            if (!next || next === currentPage) return;
+            currentPage = next;
+            renderPosts();
+            grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    if (totalPages <= 1) {
+        pager.innerHTML = '';
+        pager.style.display = 'none';
+        return;
+    }
+    pager.style.display = 'flex';
+
+    // 현재 페이지 기준 최대 5개 번호 노출
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, start + 4);
+    start = Math.max(1, end - 4);
+
+    const btn = (page, label, opts = {}) =>
+        `<button type="button" class="tab-btn${opts.active ? ' active' : ''}" data-page="${page}"${opts.disabled ? ' disabled style="opacity:0.4; cursor:default;"' : ''}${opts.active ? ' aria-current="page"' : ''} aria-label="${opts.aria || label + ' 페이지'}">${label}</button>`;
+
+    let html = btn(currentPage - 1, '‹', { disabled: currentPage === 1, aria: '이전 페이지' });
+    for (let p = start; p <= end; p++) {
+        html += btn(p, String(p), { active: p === currentPage });
+    }
+    html += btn(currentPage + 1, '›', { disabled: currentPage === totalPages, aria: '다음 페이지' });
+    pager.innerHTML = html;
 }
 
 
@@ -637,6 +689,7 @@ function initEventListeners() {
             tabs.forEach(t => t.classList.remove('active'));
             btn.classList.add('active');
             currentCategory = btn.dataset.category || 'all';
+            currentPage = 1;
             renderPosts();
 
             // 가려진 메뉴 클릭 시 해당 메뉴 및 인접 메뉴가 보이도록 자연스럽게 가로 스크롤 이동
@@ -712,6 +765,7 @@ function initEventListeners() {
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value;
+            currentPage = 1;
             renderPosts();
         });
     }
@@ -721,6 +775,7 @@ function initEventListeners() {
     if (sortSelect) {
         sortSelect.addEventListener('change', (e) => {
             currentSort = e.target.value;
+            currentPage = 1;
             renderPosts();
         });
     }
