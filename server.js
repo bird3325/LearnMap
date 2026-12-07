@@ -236,7 +236,7 @@ function loadStaticBaseUrlBlocks() {
 
 async function fetchAllPublishedBlogPostsForSitemap() {
     try {
-        const url = `${SUPABASE_URL}/rest/v1/blog_posts?select=id,slug,is_published,created_at,updated_at,category&category=neq.__asset__&is_published=eq.true&order=created_at.desc&limit=1000`;
+        const url = `${SUPABASE_URL}/rest/v1/blog_posts?select=id,slug,is_published,created_at,updated_at,category&is_published=eq.true&order=created_at.desc&limit=5000`;
         const response = await fetch(url, {
             headers: {
                 'apikey': SUPABASE_KEY,
@@ -369,60 +369,120 @@ async function regenerateSitemapXml() {
         }
 
         console.log(`[Sitemap] 자동 갱신 완료 (총 ${normalizedMainBlocks.length + blogBlocks.length + normalizedRankBlocks.length}개 URL: 메인 ${normalizedMainBlocks.length} + 블로그 ${blogBlocks.length} + 랭킹 ${normalizedRankBlocks.length})`);
-        return { success: true, totalUrls: normalizedMainBlocks.length + blogBlocks.length + normalizedRankBlocks.length, blogCount: blogBlocks.length };
+        return { success: true, totalUrls: normalizedMainBlocks.length + blogBlocks.length + normalizedRankBlocks.length, blogCount: blogBlocks.length, xml: finalXml };
     } catch (err) {
         console.error('[Sitemap] 자동 갱신 오류:', err);
         return { success: false, error: err.message };
     }
 }
 
-async function loadSavedSitemapXmlForServing() {
-    // 로컬 환경에서는 발행 시 갱신된 정적 파일을 그대로 서빙 (크롤러 요청 시 재생성 안 함)
-    if (!process.env.VERCEL) {
-        const publicPath = path.join(__dirname, 'public', 'sitemap.xml');
-        if (fs.existsSync(publicPath)) {
-            return fs.readFileSync(publicPath, 'utf8');
+function extractBlogSitemapMetaFromXml(xmlText) {
+    const ids = new Set();
+    let latestLastmod = '';
+    if (!xmlText) return { ids, latestLastmod };
+    const urlRegex = /<url>([\s\S]*?)<\/url>/g;
+    let m;
+    while ((m = urlRegex.exec(xmlText)) !== null) {
+        const block = m[1];
+        const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+        if (!locMatch) continue;
+        const loc = locMatch[1].trim();
+        const idMatch = loc.match(/\/blog\.html\?id=([^&#]+)/);
+        if (!idMatch) continue;
+        try {
+            ids.add(decodeURIComponent(idMatch[1]));
+        } catch (e) {
+            ids.add(idMatch[1]);
         }
-        const rootPath = path.join(__dirname, 'sitemap.xml');
-        if (fs.existsSync(rootPath)) {
-            return fs.readFileSync(rootPath, 'utf8');
+        const modMatch = block.match(/<lastmod>([^<]+)<\/lastmod>/);
+        if (modMatch) {
+            const mod = modMatch[1].trim();
+            if (!latestLastmod || mod > latestLastmod) latestLastmod = mod;
         }
     }
+    return { ids, latestLastmod };
+}
 
-    // Vercel 서버리스 환경: 발행 시점에 생성·저장해 둔 완제품 정적 XML(asset_sitemap_xml) 1건을 그대로 서빙
+async function isSitemapSyncedWithPublishedPosts(xmlText) {
+    if (!xmlText || !xmlText.includes('<urlset')) return false;
+    try {
+        const publishedPosts = await fetchAllPublishedBlogPostsForSitemap();
+        if (!Array.isArray(publishedPosts)) return true;
+
+        const { ids: xmlIds, latestLastmod: xmlLatest } = extractBlogSitemapMetaFromXml(xmlText);
+        if (xmlIds.size !== publishedPosts.length) {
+            return false;
+        }
+        for (const p of publishedPosts) {
+            const pid = String(p.id || '').trim();
+            if (!pid || !xmlIds.has(pid)) return false;
+            const postDate = formatSitemapDateKst(p.updated_at || p.updatedAt || p.created_at || p.createdAt);
+            if (postDate && (!xmlLatest || postDate > xmlLatest)) {
+                return false;
+            }
+        }
+        return true;
+    } catch (e) {
+        console.warn('[Sitemap] 실시간 동기화 비교 건너뜀:', e.message);
+        return true;
+    }
+}
+
+async function loadSavedSitemapXmlForServing() {
+    // 1) 메모리 캐시 우선 확인 (발행/수정/삭제 시 즉시 갱신됨)
     if (cachedSitemapXml && (Date.now() - cachedSitemapFetchedAt < SITEMAP_MEM_TTL_MS)) {
         return cachedSitemapXml;
     }
 
-    try {
-        const assetRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${SITEMAP_ASSET_ID}&select=content`, {
-            headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`
-            },
-            signal: AbortSignal.timeout(5000)
-        });
-        if (assetRes.ok) {
-            const rows = await assetRes.json();
-            if (Array.isArray(rows) && rows[0] && typeof rows[0].content === 'string' && rows[0].content.includes('<urlset')) {
-                cachedSitemapXml = rows[0].content;
-                cachedSitemapFetchedAt = Date.now();
-                return cachedSitemapXml;
+    let candidateXml = '';
+
+    // 2) Vercel/운영 환경에서는 Supabase 영구 에셋 우선 조회, 로컬은 정적 파일 우선 조회
+    if (process.env.VERCEL) {
+        try {
+            const assetRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${SITEMAP_ASSET_ID}&select=content`, {
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`
+                },
+                signal: AbortSignal.timeout(5000)
+            });
+            if (assetRes.ok) {
+                const rows = await assetRes.json();
+                if (Array.isArray(rows) && rows[0] && typeof rows[0].content === 'string' && rows[0].content.includes('<urlset')) {
+                    candidateXml = rows[0].content;
+                }
             }
+        } catch (e) {
+            console.warn('[Sitemap] 저장된 정적 XML 조회 실패, 번들 파일 폴백:', e.message);
         }
-    } catch (e) {
-        console.warn('[Sitemap] 저장된 정적 XML 조회 실패, 번들 파일 폴백:', e.message);
     }
 
-    const publicPath = path.join(__dirname, 'public', 'sitemap.xml');
-    if (fs.existsSync(publicPath)) {
-        return fs.readFileSync(publicPath, 'utf8');
+    if (!candidateXml) {
+        const publicPath = path.join(__dirname, 'public', 'sitemap.xml');
+        if (fs.existsSync(publicPath)) {
+            candidateXml = fs.readFileSync(publicPath, 'utf8');
+        } else {
+            const rootPath = path.join(__dirname, 'sitemap.xml');
+            if (fs.existsSync(rootPath)) {
+                candidateXml = fs.readFileSync(rootPath, 'utf8');
+            }
+        }
     }
-    const rootPath = path.join(__dirname, 'sitemap.xml');
-    if (fs.existsSync(rootPath)) {
-        return fs.readFileSync(rootPath, 'utf8');
+
+    // 3) DB 공개 블로그 글과 실시간 비교 → 누락·변경 건이 1건이라도 있으면 즉시 재생성
+    const inSync = await isSitemapSyncedWithPublishedPosts(candidateXml);
+    if (!inSync) {
+        const regen = await regenerateSitemapXml();
+        if (regen && regen.success && regen.xml) {
+            return regen.xml;
+        }
     }
-    return '';
+
+    if (candidateXml) {
+        cachedSitemapXml = candidateXml;
+        cachedSitemapFetchedAt = Date.now();
+    }
+    return candidateXml;
 }
 
 app.get('/sitemap.xml', async (req, res) => {

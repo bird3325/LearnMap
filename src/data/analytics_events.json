@@ -10438,5 +10438,107 @@
       "school_name": "신원초등학교"
     },
     "createdAt": "2026-12-05T00:33:55.943Z"
+  },
+  {
+    "id": "evt_1796432104206_lysr",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-05T00:55:04.206Z"
+  },
+  {
+    "id": "evt_1796432104214_l69v",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-05T00:55:04.214Z"
+  },
+  {
+    "id": "evt_1796432138798_tb5a",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-05T00:55:38.798Z"
+  },
+  {
+    "id": "evt_1796432138808_9x9i",
+    "businessId": null,
+    "academyName": "뮤엠영어 신원교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 신원교습소",
+      "place_id": "1071211438",
+      "address": "경기 고양시 덕양구 신원3로 20",
+      "lat": "37.6682160061993",
+      "lng": "126.885077889767"
+    },
+    "createdAt": "2026-12-05T00:55:38.808Z"
+  },
+  {
+    "id": "evt_1796432140932_udjy",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "phone_click",
+    "metadata": {},
+    "createdAt": "2026-12-05T00:55:40.932Z"
+  },
+  {
+    "id": "evt_1796432140942_5oz0",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-05T00:55:40.942Z"
+  },
+  {
+    "id": "evt_1796432140955_qft4",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "profile_view",
+    "metadata": {
+      "place_name": "미래탐구"
+    },
+    "createdAt": "2026-12-05T00:55:40.955Z"
+  },
+  {
+    "id": "evt_1796432140967_z53a",
+    "businessId": "biz_1795693060096",
+    "academyName": "미래탐구",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "미래탐구",
+      "place_id": "partner_biz_1795693060096",
+      "address": "경기 고양시 덕양구 신원로 109 (신원동, 힐스테이트 삼송더카운티) 10",
+      "lat": "37.670003",
+      "lng": "126.882869"
+    },
+    "createdAt": "2026-12-05T00:55:40.967Z"
   }
 ]

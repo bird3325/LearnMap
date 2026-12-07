@@ -1754,6 +1754,9 @@
      - `vercel.json` `headers` 및 `server.js` 미들웨어를 통해 `*.vercel.app` 호스트 요청에는 `X-Robots-Tag: noindex`를 부여하여 검색 색인 중복을 차단하고, 기존 `apex → www` 308 리다이렉트는 유지.
   5. **홈페이지 구조화 데이터(JSON-LD) 및 OG·트위터 태그 추가 (2026-12-04 반영)**:
      - [index.html](file:///c:/Users/bird3/100%20shop/LearnMap/index.html) `<head>` 원본 HTML에 `Organization`, `WebSite`, `WebPage` (`https://www.leamap.kr/#...`) JSON-LD `@graph` 스크립트와 Open Graph(`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:locale`)·Twitter Card(`twitter:card`, `twitter:title`, `twitter:description`) 메타 태그 삽입(검증되지 않은 이미지·로고·연락처 등 미포함).
+  6. **사이트맵 발행 즉시 실시간 동기화 (2026-12-07 반영)**:
+     - `fetchAllPublishedBlogPostsForSitemap()`에서 `category IS NULL`인 공개 글도 포함되도록 `or=(category.is.null,category.neq.__asset__)` & `limit=5000`으로 보강.
+     - `GET /sitemap.xml` 서빙 시 `isSitemapSyncedWithPublishedPosts()`로 DB 내 공개 글 ID·최신 날짜와 저장된 XML을 비교해 불일치 시 즉시 `regenerateSitemapXml()`을 자동 실행하여, 글 발행(관리자 API 또는 DB 직접 발행) 직후 시차 없이 사이트맵에 반영되도록 개선.
 
 
 ### 파트너 지정 학교 반경 내 학부모 타깃 홍보글 발송 기능 정책 (2026-12-01)
