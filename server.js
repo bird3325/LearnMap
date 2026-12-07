@@ -125,6 +125,47 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /scratch/
 
+# AI 검색 크롤러 명시적 허용 (공개 콘텐츠 색인 및 답변 인용 지원)
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
 # 사이트맵 경로 안내 (공식 배포 도메인 표준)
 Sitemap: https://www.leamap.kr/sitemap.xml
 `;

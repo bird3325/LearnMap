@@ -1752,6 +1752,7 @@
   4. **대표 호스트 통합 (`www.leamap.kr`) 및 `vercel.app` 색인 차단 (2026-12-03 반영)**:
      - 모든 페이지(`index.html`, `blog.html`, `blog.js`, `public/rank/*.html` 79개)의 `canonical` 및 Open Graph URL과 `sitemap.xml` 모든 `<loc>`, `robots.txt`의 `Sitemap:`을 `https://www.leamap.kr` 기준으로 통일하여 apex→www 308 리다이렉트로 인한 호스트 분산 해소.
      - `vercel.json` `headers` 및 `server.js` 미들웨어를 통해 `*.vercel.app` 호스트 요청에는 `X-Robots-Tag: noindex`를 부여하여 검색 색인 중복을 차단하고, 기존 `apex → www` 308 리다이렉트는 유지.
+     - `robots.txt`, `public/robots.txt`, `server.js`(`ROBOTS_TXT_CONTENT`)에 `Sitemap: https://www.leamap.kr/sitemap.xml` 통일 및 주요 AI 검색 크롤러(`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-Web`, `PerplexityBot`, `Google-Extended`, `Applebot-Extended`) 공개 영역 허용 규칙 추가(2026-12-07 반영).
   5. **홈페이지 구조화 데이터(JSON-LD) 및 OG·트위터 태그 추가 (2026-12-04 반영)**:
      - [index.html](file:///c:/Users/bird3/100%20shop/LearnMap/index.html) `<head>` 원본 HTML에 `Organization`, `WebSite`, `WebPage` (`https://www.leamap.kr/#...`) JSON-LD `@graph` 스크립트와 Open Graph(`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:locale`)·Twitter Card(`twitter:card`, `twitter:title`, `twitter:description`) 메타 태그 삽입(검증되지 않은 이미지·로고·연락처 등 미포함).
   6. **사이트맵 발행 즉시 실시간 동기화 (2026-12-07 반영)**:
