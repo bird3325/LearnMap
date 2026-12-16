@@ -107,7 +107,11 @@ app.use((req, res, next) => {
 
 // 로컬 개발 환경에서만 정적 파일 서빙 (Vercel 배포 시에는 Vercel CDN이 dist 정적 자산을 서빙하므로 람다 번들 비대화 방지)
 if (!process.env.VERCEL) {
-    app.use(express.static(path.join(__dirname)));
+    const rootStatic = express.static(path.join(__dirname));
+    app.use((req, res, next) => {
+        if (req.path === '/sitemap.xml' || req.path === '/robots.txt') return next();
+        return rootStatic(req, res, next);
+    });
 }
 
 // robots.txt & sitemap.xml SEO 라우트 (Vercel SPA fallback에 의한 HTML 반환 문제 원천 차단)
@@ -174,7 +178,6 @@ function computeSimpleEtag(text) {
 
 function loadStaticBaseUrlBlocks() {
     const candidates = [
-        path.join(__dirname, 'public', 'sitemap.xml'),
         path.join(__dirname, 'sitemap.xml')
     ];
     let rawXml = '';
@@ -321,9 +324,8 @@ async function regenerateSitemapXml() {
         ];
         const finalXml = xmlLines.join('\n');
 
-        // 1) 로컬 정적 파일 갱신 (public/sitemap.xml 및 루트 sitemap.xml)
+        // 1) 로컬 기준 파일 갱신 (루트 sitemap.xml만 유지; public/sitemap.xml은 dist 정적 우선순위로 Vercel 동적 라우팅을 가리므로 생성하지 않음)
         const targets = [
-            path.join(__dirname, 'public', 'sitemap.xml'),
             path.join(__dirname, 'sitemap.xml')
         ];
         for (const targetPath of targets) {
@@ -458,14 +460,9 @@ async function loadSavedSitemapXmlForServing() {
     }
 
     if (!candidateXml) {
-        const publicPath = path.join(__dirname, 'public', 'sitemap.xml');
-        if (fs.existsSync(publicPath)) {
-            candidateXml = fs.readFileSync(publicPath, 'utf8');
-        } else {
-            const rootPath = path.join(__dirname, 'sitemap.xml');
-            if (fs.existsSync(rootPath)) {
-                candidateXml = fs.readFileSync(rootPath, 'utf8');
-            }
+        const rootPath = path.join(__dirname, 'sitemap.xml');
+        if (fs.existsSync(rootPath)) {
+            candidateXml = fs.readFileSync(rootPath, 'utf8');
         }
     }
 
@@ -494,7 +491,7 @@ app.get('/sitemap.xml', async (req, res) => {
         const xml = rawXml.replace(/https:\/\/leamap\.kr(?=\/|<)/g, SITEMAP_ORIGIN);
         const etag = computeSimpleEtag(xml);
         res.setHeader('ETag', etag);
-        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
         if (req.headers['if-none-match'] === etag) {
             return res.status(304).end();
         }
