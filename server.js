@@ -27,7 +27,7 @@ if (fs.existsSync('.env')) {
                 }
             }
         });
-    } catch (e) {}
+    } catch (e) { }
 }
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
@@ -125,47 +125,6 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /scratch/
 
-# AI 검색 크롤러 명시적 허용 (공개 콘텐츠 색인 및 답변 인용 지원)
-User-agent: GPTBot
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Claude-Web
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Applebot-Extended
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
 # 사이트맵 경로 안내 (공식 배포 도메인 표준)
 Sitemap: https://www.leamap.kr/sitemap.xml
 `;
@@ -224,7 +183,7 @@ function loadStaticBaseUrlBlocks() {
             try {
                 rawXml = fs.readFileSync(p, 'utf8');
                 if (rawXml && rawXml.includes('<url>')) break;
-            } catch (e) {}
+            } catch (e) { }
         }
     }
 
@@ -262,7 +221,7 @@ function loadStaticBaseUrlBlocks() {
             { loc: `${SITEMAP_ORIGIN}/partner-auth.html`, freq: 'monthly', pri: '0.7' }
         ].forEach(it => {
             mainBlocks.push(
-`  <url>
+                `  <url>
     <loc>${it.loc}</loc>
     <lastmod>${fallbackDate}</lastmod>
     <changefreq>${it.freq}</changefreq>
@@ -320,7 +279,7 @@ async function regenerateSitemapXml() {
             }
             const loc = `${SITEMAP_ORIGIN}/blog.html?id=${encodeURIComponent(pid)}`;
             blogBlocks.push(
-`  <url>
+                `  <url>
     <loc>${escapeSitemapXml(loc)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
@@ -642,7 +601,7 @@ function getPartnerContactPhone() {
         if (conf && conf.partner_contact_phone) {
             return String(conf.partner_contact_phone).trim();
         }
-    } catch (_) {}
+    } catch (_) { }
     return DEFAULT_PARTNER_CONTACT_PHONE;
 }
 
@@ -746,10 +705,10 @@ function buildRealEstateSpatialGrid(items) {
         const x = parseFloat(item.x || item.lng);
         const y = parseFloat(item.y || item.lat);
         if (isNaN(x) || isNaN(y)) continue;
-        
+
         item._numX = x;
         item._numY = y;
-        
+
         const type = classifyHousingType(item);
         item.type = type;
         item._cleanType = type;
@@ -775,7 +734,7 @@ function getRealEstateItemsForRegion(lawdCd) {
     const code = String(lawdCd).trim();
     if (code.length < 4) return [];
     const normalizedCode = code.substring(0, 5);
-    
+
     if (realEstateRegionCache.has(normalizedCode)) {
         return realEstateRegionCache.get(normalizedCode);
     }
@@ -887,7 +846,7 @@ function updateCachedRealEstateItems(newItems) {
         } else if (fs.existsSync(REAL_ESTATE_PATH)) {
             cachedRealEstateMtime = fs.statSync(REAL_ESTATE_PATH).mtimeMs;
         }
-    } catch (e) {}
+    } catch (e) { }
 }
 
 const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
@@ -895,8 +854,8 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 // Helper to read configuration from Supabase
 async function readConfig() {
-    let config = { 
-        kakao_app_key: process.env.KAKAO_APP_KEY || '', 
+    let config = {
+        kakao_app_key: process.env.KAKAO_APP_KEY || '',
         neis_api_key: process.env.NEIS_API_KEY || '',
         naver_client_id: process.env.NAVER_CLIENT_ID || '',
         naver_client_secret: process.env.NAVER_CLIENT_SECRET || '',
@@ -1163,7 +1122,7 @@ app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
         const targetSido = (sido || region || '').trim();
         const targetGu = (gu || '').trim();
         const targetDong = (dong || '').trim();
-        
+
         // 기본 페이지 크기 100건 (전체 요청 시 Vercel 4.5MB 제한 보호 위해 최대 1500건)
         const limit = isAll
             ? (process.env.VERCEL ? 1500 : 5000)
@@ -1200,7 +1159,7 @@ app.get('/api/realestate/stored', requireAdminAuth, (req, res) => {
             res.setHeader('X-Page-Limit', String(limit));
             res.setHeader('Access-Control-Expose-Headers', 'X-Total-Count, X-Page-Offset, X-Page-Limit');
             res.setHeader('Cache-Control', 'private, no-cache');
-            
+
             if (req.query.format === 'paged' || req.query.meta === 'true') {
                 return res.json({ total: totalCount, offset, limit, items: pagedItems });
             }
@@ -1480,7 +1439,7 @@ async function geocodeKakaoPrecise(item, kakaoKey) {
                     if (doc.road_address && doc.road_address.address_name) roadAddr = doc.road_address.address_name;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // [2단계] 시군구명(예: 오정구, 원미구 등) 제거 후 도로명 재검색 (부천시 등 행정구 개편 지역 호환)
@@ -1499,7 +1458,7 @@ async function geocodeKakaoPrecise(item, kakaoKey) {
                     if (doc.road_address && doc.road_address.address_name) roadAddr = doc.road_address.address_name;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // [3단계] 지번 주소(동 + 번지-호) 조합 검색
@@ -1529,7 +1488,7 @@ async function geocodeKakaoPrecise(item, kakaoKey) {
                     }
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // [4단계] 단지명/건물명 키워드 검색
@@ -1556,7 +1515,7 @@ async function geocodeKakaoPrecise(item, kakaoKey) {
                     }
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     if (enrichedCoord) {
@@ -2195,7 +2154,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
             try {
                 res.write(JSON.stringify({ type: 'log', message, percent }) + '\n');
                 if (typeof res.flush === 'function') res.flush();
-            } catch (e) {}
+            } catch (e) { }
         }
     };
 
@@ -2257,7 +2216,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                         return { coord, bCode };
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
             let fallbackBCode = null;
             if (DONG_CODES_MAP[dongName]) {
                 const lawdTarget = lawdTargets.find(t => t.gu === guName);
@@ -2332,7 +2291,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                     }
                                 });
                             }
-                        } catch (e) {}
+                        } catch (e) { }
                     }
                 }
 
@@ -2383,165 +2342,165 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                 }
 
                                 for (const itemXml of items) {
-                                const getTag = tag => {
-                                    const m = itemXml.match(new RegExp(`<${tag}>(.*?)<\/${tag}>`));
-                                    return m ? m[1].trim() : '';
-                                };
+                                    const getTag = tag => {
+                                        const m = itemXml.match(new RegExp(`<${tag}>(.*?)<\/${tag}>`));
+                                        return m ? m[1].trim() : '';
+                                    };
 
-                                const rawBldNm = getTag('bldNm');
-                                const dongNm = getTag('dongNm');
-                                const mainPurpsCdNm = getTag('mainPurpsCdNm');
-                                const etcPurps = getTag('etcPurps');
-                                const platPlc = getTag('platPlc');
-                                const newPlatPlc = getTag('newPlatPlc');
-                                const useAprDay = getTag('useAprDay');
-                                const pmsDay = getTag('pmsDay');
-                                const totArea = getTag('totArea') || getTag('totDongTotArea');
+                                    const rawBldNm = getTag('bldNm');
+                                    const dongNm = getTag('dongNm');
+                                    const mainPurpsCdNm = getTag('mainPurpsCdNm');
+                                    const etcPurps = getTag('etcPurps');
+                                    const platPlc = getTag('platPlc');
+                                    const newPlatPlc = getTag('newPlatPlc');
+                                    const useAprDay = getTag('useAprDay');
+                                    const pmsDay = getTag('pmsDay');
+                                    const totArea = getTag('totArea') || getTag('totDongTotArea');
 
-                                // 주거용 건물 판별
-                                const combinedPurps = `${mainPurpsCdNm} ${etcPurps}`;
-                                const isResidential = /(?:공동주택|단독주택|아파트|다세대|연립|오피스텔|다가구)/.test(combinedPurps);
-                                if (!isResidential) continue;
+                                    // 주거용 건물 판별
+                                    const combinedPurps = `${mainPurpsCdNm} ${etcPurps}`;
+                                    const isResidential = /(?:공동주택|단독주택|아파트|다세대|연립|오피스텔|다가구)/.test(combinedPurps);
+                                    if (!isResidential) continue;
 
-                                // 비주거용 시설 및 부대시설(전기실, 주차장, 관리사무소, 종교, 주유소 등) 필터링
-                                if (isNonResidential(rawBldNm, combinedPurps)) continue;
-                                if (isNonResidential(dongNm)) continue;
+                                    // 비주거용 시설 및 부대시설(전기실, 주차장, 관리사무소, 종교, 주유소 등) 필터링
+                                    if (isNonResidential(rawBldNm, combinedPurps)) continue;
+                                    if (isNonResidential(dongNm)) continue;
 
-                                // 건물명 정제 (동/호 제거하여 단지 단위로 통합: 지도에는 단지만 1개 노출)
-                                const validRawName = cleanComplexName(rawBldNm);
-                                const lastJibun = (platPlc ? platPlc.split(' ').pop() : '').trim();
-                                let cleanName = validRawName || (dong && lastJibun ? `${dong} ${lastJibun} 주택` : '');
-                                if (!cleanName) continue;
+                                    // 건물명 정제 (동/호 제거하여 단지 단위로 통합: 지도에는 단지만 1개 노출)
+                                    const validRawName = cleanComplexName(rawBldNm);
+                                    const lastJibun = (platPlc ? platPlc.split(' ').pop() : '').trim();
+                                    let cleanName = validRawName || (dong && lastJibun ? `${dong} ${lastJibun} 주택` : '');
+                                    if (!cleanName) continue;
 
-                                const bun = getTag('bun');
-                                const ji = getTag('ji');
-                                const platGbCd = getTag('platGbCd');
+                                    const bun = getTag('bun');
+                                    const ji = getTag('ji');
+                                    const platGbCd = getTag('platGbCd');
 
-                                // 🌟 대표 마을 브랜드(백송마을, 호수마을, 백마마을, 흰돌마을, 양지마을, 강촌마을 등)는 지번별로 독립된 단지이므로 지번 분리 적용
-                                if (bun && /(?:마을|단지|블럭|블록)$/.test(cleanName) && !cleanName.includes('번지') && !cleanName.includes('블럭')) {
-                                    const bunNum = parseInt(bun, 10) || 0;
-                                    if (bunNum > 0) {
-                                        cleanName = `${cleanName} (${bunNum}번지)`;
-                                    }
-                                }
-
-                                const pnuSigunguCd = (sido.includes('인천') && (gu === '동구' || gu === '중구')) ? hubSigunguCd : lawdCd;
-                                const pnu = (pnuSigunguCd && bjdongCd && bun) ? buildPNU(pnuSigunguCd, bjdongCd, `${parseInt(bun, 10) || 0}-${parseInt(ji, 10) || 0}`, platGbCd === '1' ? '2' : '1') : '';
-
-                                // 🌟 건물명이 없어 지번 기반 주택명(예: 고양동 103번지 주택)으로 생성되는 경우:
-                                // 해당 지번에 이미 정식 단지명(화성아파트 등)이 등록되어 있다면 중복 가짜 단지 생성 방지 및 스킵
-                                if (!validRawName) {
-                                    let hasRealComplex = false;
-                                    for (const est of estateMap.values()) {
-                                        if (pnu && est.pnu && est.pnu === pnu && !est.name.endsWith('주택') && !est.name.includes('번지')) {
-                                            hasRealComplex = true;
-                                            break;
-                                        }
-                                        if (est.dong === dong && est.bun === bun && est.ji === ji && bun && !est.name.endsWith('주택') && !est.name.includes('번지')) {
-                                            hasRealComplex = true;
-                                            break;
+                                    // 🌟 대표 마을 브랜드(백송마을, 호수마을, 백마마을, 흰돌마을, 양지마을, 강촌마을 등)는 지번별로 독립된 단지이므로 지번 분리 적용
+                                    if (bun && /(?:마을|단지|블럭|블록)$/.test(cleanName) && !cleanName.includes('번지') && !cleanName.includes('블럭')) {
+                                        const bunNum = parseInt(bun, 10) || 0;
+                                        if (bunNum > 0) {
+                                            cleanName = `${cleanName} (${bunNum}번지)`;
                                         }
                                     }
-                                    if (hasRealComplex) continue;
-                                }
 
-                                // 🌟 주택 유형 결정 (건축HUB 표제부 공식 용도 및 명칭 기반 정밀 분류)
-                                const grndFlr = parseInt(getTag('grndFlrCnt'), 10) || 0;
-                                const housingType = classifyHousingType({
-                                    name: cleanName,
-                                    rawName: rawBldNm,
-                                    mainPurps: mainPurpsCdNm,
-                                    etcPurps: etcPurps,
-                                    grndFlrCnt: grndFlr
-                                });
+                                    const pnuSigunguCd = (sido.includes('인천') && (gu === '동구' || gu === '중구')) ? hubSigunguCd : lawdCd;
+                                    const pnu = (pnuSigunguCd && bjdongCd && bun) ? buildPNU(pnuSigunguCd, bjdongCd, `${parseInt(bun, 10) || 0}-${parseInt(ji, 10) || 0}`, platGbCd === '1' ? '2' : '1') : '';
 
-                                const key = `${sido}_${gu}_${cleanName}`;
-                                const buildYear = (useAprDay && useAprDay.length >= 4) ? useAprDay.substring(0, 4) : ((pmsDay && pmsDay.length >= 4) ? pmsDay.substring(0, 4) : '');
-                                const parentCity = findParentCity(gu, sido);
-                                const fullAddr = (newPlatPlc || platPlc || `${sido} ${parentCity ? parentCity + ' ' : ''}${gu} ${dong}`).trim();
-
-                                if (!estateMap.has(key)) {
-                                    let itemX = '';
-                                    let itemY = '';
-                                    if (baseCoord) {
-                                        // 기본 동 중심 좌표에 미세 지터(Jitter) 분산 부여
-                                        let h = 0;
-                                        const seed = `${dong}_${cleanName}_${buildYear}`;
-                                        for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) & 0xffffffff;
-                                        const dx = ((Math.abs(h) % 1000) - 500) * 0.000008;
-                                        const dy = (((Math.floor(Math.abs(h) / 1000)) % 1000) - 500) * 0.000008;
-                                        itemX = (parseFloat(baseCoord.x) + dx).toFixed(6);
-                                        itemY = (parseFloat(baseCoord.y) + dy).toFixed(6);
+                                    // 🌟 건물명이 없어 지번 기반 주택명(예: 고양동 103번지 주택)으로 생성되는 경우:
+                                    // 해당 지번에 이미 정식 단지명(화성아파트 등)이 등록되어 있다면 중복 가짜 단지 생성 방지 및 스킵
+                                    if (!validRawName) {
+                                        let hasRealComplex = false;
+                                        for (const est of estateMap.values()) {
+                                            if (pnu && est.pnu && est.pnu === pnu && !est.name.endsWith('주택') && !est.name.includes('번지')) {
+                                                hasRealComplex = true;
+                                                break;
+                                            }
+                                            if (est.dong === dong && est.bun === bun && est.ji === ji && bun && !est.name.endsWith('주택') && !est.name.includes('번지')) {
+                                                hasRealComplex = true;
+                                                break;
+                                            }
+                                        }
+                                        if (hasRealComplex) continue;
                                     }
 
-                                    estateMap.set(key, {
-                                        id: `master-hub-${housingType}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+                                    // 🌟 주택 유형 결정 (건축HUB 표제부 공식 용도 및 명칭 기반 정밀 분류)
+                                    const grndFlr = parseInt(getTag('grndFlrCnt'), 10) || 0;
+                                    const housingType = classifyHousingType({
                                         name: cleanName,
-                                        type: housingType,
-                                        sido,
-                                        sigungu: gu,
-                                        dong,
-                                        address: fullAddr,
-                                        price: '기본 정보 구축 (실거래 대기)',
-                                        tradeDate: '-',
-                                        area: totArea ? `${parseFloat(totArea).toFixed(1)}㎡` : '-',
-                                        pnu: pnu || '',
-                                        lawdCd: lawdCd || '',
-                                        bjdongCd: bjdongCd || '',
-                                        bun: bun || '',
-                                        ji: ji || '',
-                                        platGbCd: platGbCd || '',
-                                        buildYear: buildYear || '',
-                                        source: '건축HUB 마스터 DB',
-                                        x: itemX,
-                                        y: itemY,
-                                        lng: itemX,
-                                        lat: itemY,
-                                        isPreciseCoord: false,
-                                        kakaoEnriched: false,
-                                        createdAt: getNowFormatted(),
-                                        updatedAt: getNowFormatted()
+                                        rawName: rawBldNm,
+                                        mainPurps: mainPurpsCdNm,
+                                        etcPurps: etcPurps,
+                                        grndFlrCnt: grndFlr
                                     });
-                                    newlyAddedCount++;
-                                    dongNewCount++;
 
-                                    const typeIcon = housingType === 'apt' ? '🏢 아파트' : (housingType === 'offi' ? '🏬 오피스텔' : (housingType === 'rh' ? '🏘️ 연립·다세대' : '🏠 단독·다가구'));
-                                    if (dongNewCount <= 5 || dongNewCount % 20 === 0) {
-                                        sendLog(`  ➕ [신규 주택/단지] ${gu} ${dong} 「${cleanName}」 (${typeIcon}, 준공: ${buildYear || '미상'}${totArea ? `, 면적: ${parseFloat(totArea).toFixed(1)}㎡` : ''})`);
+                                    const key = `${sido}_${gu}_${cleanName}`;
+                                    const buildYear = (useAprDay && useAprDay.length >= 4) ? useAprDay.substring(0, 4) : ((pmsDay && pmsDay.length >= 4) ? pmsDay.substring(0, 4) : '');
+                                    const parentCity = findParentCity(gu, sido);
+                                    const fullAddr = (newPlatPlc || platPlc || `${sido} ${parentCity ? parentCity + ' ' : ''}${gu} ${dong}`).trim();
+
+                                    if (!estateMap.has(key)) {
+                                        let itemX = '';
+                                        let itemY = '';
+                                        if (baseCoord) {
+                                            // 기본 동 중심 좌표에 미세 지터(Jitter) 분산 부여
+                                            let h = 0;
+                                            const seed = `${dong}_${cleanName}_${buildYear}`;
+                                            for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) & 0xffffffff;
+                                            const dx = ((Math.abs(h) % 1000) - 500) * 0.000008;
+                                            const dy = (((Math.floor(Math.abs(h) / 1000)) % 1000) - 500) * 0.000008;
+                                            itemX = (parseFloat(baseCoord.x) + dx).toFixed(6);
+                                            itemY = (parseFloat(baseCoord.y) + dy).toFixed(6);
+                                        }
+
+                                        estateMap.set(key, {
+                                            id: `master-hub-${housingType}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+                                            name: cleanName,
+                                            type: housingType,
+                                            sido,
+                                            sigungu: gu,
+                                            dong,
+                                            address: fullAddr,
+                                            price: '기본 정보 구축 (실거래 대기)',
+                                            tradeDate: '-',
+                                            area: totArea ? `${parseFloat(totArea).toFixed(1)}㎡` : '-',
+                                            pnu: pnu || '',
+                                            lawdCd: lawdCd || '',
+                                            bjdongCd: bjdongCd || '',
+                                            bun: bun || '',
+                                            ji: ji || '',
+                                            platGbCd: platGbCd || '',
+                                            buildYear: buildYear || '',
+                                            source: '건축HUB 마스터 DB',
+                                            x: itemX,
+                                            y: itemY,
+                                            lng: itemX,
+                                            lat: itemY,
+                                            isPreciseCoord: false,
+                                            kakaoEnriched: false,
+                                            createdAt: getNowFormatted(),
+                                            updatedAt: getNowFormatted()
+                                        });
+                                        newlyAddedCount++;
+                                        dongNewCount++;
+
+                                        const typeIcon = housingType === 'apt' ? '🏢 아파트' : (housingType === 'offi' ? '🏬 오피스텔' : (housingType === 'rh' ? '🏘️ 연립·다세대' : '🏠 단독·다가구'));
+                                        if (dongNewCount <= 5 || dongNewCount % 20 === 0) {
+                                            sendLog(`  ➕ [신규 주택/단지] ${gu} ${dong} 「${cleanName}」 (${typeIcon}, 준공: ${buildYear || '미상'}${totArea ? `, 면적: ${parseFloat(totArea).toFixed(1)}㎡` : ''})`);
+                                        }
+                                    } else {
+                                        const existing = estateMap.get(key);
+                                        if (dong && !existing.dong) existing.dong = dong;
+                                        if (pnu && !existing.pnu) existing.pnu = pnu;
+                                        if (lawdCd && !existing.lawdCd) existing.lawdCd = lawdCd;
+                                        if (bjdongCd && !existing.bjdongCd) existing.bjdongCd = bjdongCd;
+                                        if (bun && !existing.bun) existing.bun = bun;
+                                        if (ji && !existing.ji) existing.ji = ji;
+                                        if (platGbCd && !existing.platGbCd) existing.platGbCd = platGbCd;
+                                        if (buildYear && !existing.buildYear) existing.buildYear = buildYear;
+                                        if (totArea && (!existing.area || existing.area === '-')) existing.area = `${parseFloat(totArea).toFixed(1)}㎡`;
+                                        if (newPlatPlc && (!existing.address || !existing.address.includes('로'))) existing.address = newPlatPlc;
+                                        if (existing.type !== housingType && (housingType === 'rh' || housingType === 'sh' || housingType === 'offi')) existing.type = housingType;
+                                        existing.updatedAt = getNowFormatted();
+                                        updatedCount++;
+                                        dongUpdateCount++;
                                     }
-                                } else {
-                                    const existing = estateMap.get(key);
-                                    if (dong && !existing.dong) existing.dong = dong;
-                                    if (pnu && !existing.pnu) existing.pnu = pnu;
-                                    if (lawdCd && !existing.lawdCd) existing.lawdCd = lawdCd;
-                                    if (bjdongCd && !existing.bjdongCd) existing.bjdongCd = bjdongCd;
-                                    if (bun && !existing.bun) existing.bun = bun;
-                                    if (ji && !existing.ji) existing.ji = ji;
-                                    if (platGbCd && !existing.platGbCd) existing.platGbCd = platGbCd;
-                                    if (buildYear && !existing.buildYear) existing.buildYear = buildYear;
-                                    if (totArea && (!existing.area || existing.area === '-')) existing.area = `${parseFloat(totArea).toFixed(1)}㎡`;
-                                    if (newPlatPlc && (!existing.address || !existing.address.includes('로'))) existing.address = newPlatPlc;
-                                    if (existing.type !== housingType && (housingType === 'rh' || housingType === 'sh' || housingType === 'offi')) existing.type = housingType;
-                                    existing.updatedAt = getNowFormatted();
-                                    updatedCount++;
-                                    dongUpdateCount++;
                                 }
+                                if (pageNo * 100 >= totalCount) break;
+                            } catch (err) {
+                                console.warn(`[건축HUB ${ep.name}] Failed for ${dong} (${bjdongCd}) p${pageNo}:`, err.message);
+                                if (pageNo === 1) break; // 1페이지 실패 시 불필요한 연속 30페이지 대기 방지
                             }
-                            if (pageNo * 100 >= totalCount) break;
-                        } catch (err) {
-                            console.warn(`[건축HUB ${ep.name}] Failed for ${dong} (${bjdongCd}) p${pageNo}:`, err.message);
-                            if (pageNo === 1) break; // 1페이지 실패 시 불필요한 연속 30페이지 대기 방지
                         }
                     }
-                }
 
-                if (dongNewCount > 0 || dongUpdateCount > 0) {
-                    sendLog(`  ✔️ [${dong} 완료] 주택 마스터 처리: 신규 +${dongNewCount}건, 최신 갱신 ${dongUpdateCount}건 (누적 신규: ${newlyAddedCount}건)`, progressPct);
-                } else {
-                    sendLog(`  ✔️ [${dong} 확인] 최신 주택 정보 유지 (누적 신규: ${newlyAddedCount}건)`, progressPct);
+                    if (dongNewCount > 0 || dongUpdateCount > 0) {
+                        sendLog(`  ✔️ [${dong} 완료] 주택 마스터 처리: 신규 +${dongNewCount}건, 최신 갱신 ${dongUpdateCount}건 (누적 신규: ${newlyAddedCount}건)`, progressPct);
+                    } else {
+                        sendLog(`  ✔️ [${dong} 확인] 최신 주택 정보 유지 (누적 신규: ${newlyAddedCount}건)`, progressPct);
+                    }
                 }
             }
-        }
 
             // 🌟 [1-2단계] 국토교통부 실거래가 아파트/연립다세대/오피스텔 공공 API를 통한 단지 100% 전수 마스터 보강 (Safety Net)
             // (건축HUB의 페이지 한계나 명칭 누락으로 빠질 수 있는 관내 모든 실제 거래 아파트·빌라·오피스텔 단지를 마스터 DB에 완전무결하게 흡수)
@@ -2575,7 +2534,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                         if (isStopped()) break;
                         try {
                             const callLawdCd = (sido.includes('인천') && (gu === '동구' || gu === '중구' || lawdCd === '28140' || lawdCd === '28110')) ? '28125' : lawdCd;
-                        const fetchUrl = `${ep.url}?serviceKey=${encodeURIComponent(serviceKey)}&pageNo=1&numOfRows=1000&LAWD_CD=${callLawdCd}&DEAL_YMD=${ymd}`;
+                            const fetchUrl = `${ep.url}?serviceKey=${encodeURIComponent(serviceKey)}&pageNo=1&numOfRows=1000&LAWD_CD=${callLawdCd}&DEAL_YMD=${ymd}`;
                             const xmlText = await httpsGet(fetchUrl);
                             if (xmlText.includes('LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR') || xmlText.includes('등록되지 않은 서비스키')) {
                                 break;
@@ -2636,8 +2595,8 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                     const dealDay = getTag('dealDay') || getTag('일');
                                     const area = getTag('totalFloorAr') || getTag('plottageAr') || getTag('excluUseAr') || getTag('전용면적');
                                     const tradeBuildYear = getTag('buildYear') || getTag('건축년도');
-                                    const tradeDateStr = dealYear && dealMonth 
-                                        ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}` 
+                                    const tradeDateStr = dealYear && dealMonth
+                                        ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}`
                                         : ymd;
                                     const formattedPrice = amount ? `${amount.trim()}만원` : '기본 정보 구축 (실거래 대기)';
 
@@ -2679,7 +2638,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                     }
                                 }
                             }
-                        } catch (err) {}
+                        } catch (err) { }
                     }
                 }
                 const totalGuAdded = guAptAdded + guRhAdded + guOffiAdded;
@@ -2707,7 +2666,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
             for (let i = 0; i < enrichTargets.length; i += batchSize) {
                 if (isStopped()) break;
                 const batch = enrichTargets.slice(i, i + batchSize);
-                
+
                 await Promise.all(batch.map(async (item) => {
                     try {
                         let enrichedCoord = null;
@@ -2734,7 +2693,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                         }
                                     }
                                 }
-                            } catch (e) {}
+                            } catch (e) { }
                         }
 
                         // [2단계] 부천시 등 행정구 개편 지역 대응: 구명칭 제거 후 도로명 주소 재검색 (예: "부천시 오정구 까치로 87-1" -> "부천시 까치로 87-1")
@@ -2755,7 +2714,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                         }
                                     }
                                 }
-                            } catch (e) {}
+                            } catch (e) { }
                         }
 
                         // [3단계] 지번 주소(동 + 번지) 조합 정밀 검색
@@ -2777,7 +2736,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                         }
                                     }
                                 }
-                            } catch (e) {}
+                            } catch (e) { }
                         }
 
                         // [4단계] 단지명 키워드 검색
@@ -2804,7 +2763,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                         }
                                     }
                                 }
-                            } catch (e) {}
+                            } catch (e) { }
                         }
 
                         if (enrichedCoord) {
@@ -2823,7 +2782,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                             item.address = roadAddr;
                         }
                         item.updatedAt = getNowFormatted();
-                    } catch (e) {}
+                    } catch (e) { }
                 }));
 
                 const currentEnrichPct = Math.min(71, Math.round(66 + (i / Math.max(1, enrichTargets.length)) * 5));
@@ -2923,7 +2882,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                 sendLog(`  -> 📐 [전유부 평형] ${estate.name}: 전용면적 ${areasSummary}${estate._areaCollector.size > 3 ? ' 외' : ''}`);
                             }
                         }
-                    } catch (err) {}
+                    } catch (err) { }
                 }));
 
                 const batchPct = Math.min(84, Math.round(72 + (i / Math.max(1, complexTargets.length)) * 12));
@@ -3036,7 +2995,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                     kaptItems.push({ kaptCode: it.kaptCode, kaptName: it.kaptName, bjdCode: it.bjdCode, dong: it.as3, lawdCd });
                                 }
                             });
-                        } catch (e) {}
+                        } catch (e) { }
                     }
                     if (pageItemCount < 100) break;
                 }
@@ -3168,7 +3127,7 @@ app.post('/api/realestate/collect-master', requireAdminAuth, async (req, res) =>
                                         }
                                     }
                                 }
-                            } catch (dErr) {}
+                            } catch (dErr) { }
 
                             break;
                         }
@@ -3413,7 +3372,7 @@ app.post('/api/realestate/sync-trades', requireAdminAuth, async (req, res) => {
             try {
                 res.write(JSON.stringify({ type: 'log', message, percent }) + '\n');
                 if (typeof res.flush === 'function') res.flush();
-            } catch (e) {}
+            } catch (e) { }
         }
     };
 
@@ -3594,8 +3553,8 @@ app.post('/api/realestate/sync-trades', requireAdminAuth, async (req, res) => {
                             const area = getTag('totalFloorAr') || getTag('plottageAr') || getTag('excluUseAr') || getTag('전용면적');
                             const tradeBuildYear = getTag('buildYear') || getTag('건축년도');
 
-                            const tradeDateStr = dealYear && dealMonth 
-                                ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}` 
+                            const tradeDateStr = dealYear && dealMonth
+                                ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}`
                                 : ymd;
                             const formattedPrice = amount ? `${amount.trim()}만원` : '실거래 확인';
 
@@ -3766,7 +3725,7 @@ app.post('/api/realestate/sync-trades', requireAdminAuth, async (req, res) => {
                                                 }
                                             }
                                         }
-                                    } catch (kErr) {}
+                                    } catch (kErr) { }
                                 }
 
                                 const finalType = classifyHousingType({ name, rawName: rawName || name, type: ep.type });
@@ -3997,8 +3956,8 @@ async function fetchTradeForSingleEstate(estate, serviceKey) {
                         const dealMonth = getTag('dealMonth') || getTag('월');
                         const dealDay = getTag('dealDay') || getTag('일');
                         const area = getTag('totalFloorAr') || getTag('plottageAr') || getTag('excluUseAr') || getTag('전용면적');
-                        const tradeDateStr = dealYear && dealMonth 
-                            ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}` 
+                        const tradeDateStr = dealYear && dealMonth
+                            ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}`
                             : ymd;
                         const formattedPrice = amount ? `${amount.trim()}만원` : '실거래 확인';
 
@@ -4013,7 +3972,7 @@ async function fetchTradeForSingleEstate(estate, serviceKey) {
                         }
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
             // 최신 거래가 잡히고 최근 3개월 이내 거래면 충분히 최신이므로 조기 종료 가능
             if (latestTrade && latestTrade.tradeDate >= months[2]) break;
         }
@@ -4076,7 +4035,7 @@ app.post('/api/realestate/fetch-single-trade', requireAdminAuth, async (req, res
                             estate.kakaoEnriched = true;
                         }
                     }
-                } catch (e) {}
+                } catch (e) { }
             }
 
             // 면적리스트 내 가격 갱신
@@ -4273,8 +4232,8 @@ app.post('/api/realestate/retry-missing-trades', requireAdminAuth, async (req, r
                                 const dealMonth = getTag('dealMonth') || getTag('월');
                                 const dealDay = getTag('dealDay') || getTag('일');
                                 const area = getTag('totalFloorAr') || getTag('plottageAr') || getTag('excluUseAr') || getTag('전용면적');
-                                const tradeDateStr = dealYear && dealMonth 
-                                    ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}` 
+                                const tradeDateStr = dealYear && dealMonth
+                                    ? `${dealYear}-${String(dealMonth).padStart(2, '0')}${dealDay ? '-' + String(dealDay).padStart(2, '0') : ''}`
                                     : ymd;
                                 const formattedPrice = amount ? `${amount.trim()}만원` : '실거래 확인';
 
@@ -4328,7 +4287,7 @@ app.post('/api/realestate/retry-missing-trades', requireAdminAuth, async (req, r
                                 }
                             }
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                     await new Promise(r => setTimeout(r, 60)); // API 과부하 방지 60ms 간격
                 }
             }
@@ -4571,7 +4530,7 @@ app.post('/api/realestate/sync-kapt', requireAdminAuth, async (req, res) => {
                                 totalKaptFound++;
                             }
                         });
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 if (pageItemCount < 100) break;
@@ -4684,7 +4643,7 @@ app.post('/api/realestate/sync-kapt', requireAdminAuth, async (req, res) => {
                                 }
                             }
                         }
-                    } catch (dErr) {}
+                    } catch (dErr) { }
 
                     break;
                 }
@@ -4720,7 +4679,7 @@ app.post('/api/realestate/sync-kapt', requireAdminAuth, async (req, res) => {
 app.get('/api/config/map-key', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
     const config = await readConfig();
-    return res.json({ 
+    return res.json({
         kakao_app_key: config.kakao_app_key || '',
         kakao_share_app_key: config.kakao_share_app_key || '3a00cd76a8e0492b9271a21aa2c37994',
         safemap_key: config.safemap_key || '8N7ELUCO-8N7E-8N7E-8N7E-8N7ELUCOQY'
@@ -5020,7 +4979,7 @@ app.post('/api/auth/login', async (req, res) => {
 
     // 2. 로컬 파일 조회
     const users = readUsers();
-    
+
     // 기본 체험 및 파트너 검수 계정 자동 생성
     const defaultAccounts = [
         { email: 'test@learnmap.com', password: '1234', name: '학부모 회원', role: 'parent', id: 'user_test_default' },
@@ -5265,7 +5224,7 @@ app.delete('/api/admin/users', requireAdminAuth, async (req, res) => {
                     'Authorization': `Bearer ${SUPABASE_KEY}`
                 }
             });
-        } catch (e) {}
+        } catch (e) { }
 
         let users = readUsers();
         users = users.filter(u => u.id !== id && u.email !== email);
@@ -5374,7 +5333,7 @@ function httpsGet(url, headers, timeoutMs = 7000) {
         req.setTimeout(timeoutMs, () => {
             try {
                 req.destroy();
-            } catch (e) {}
+            } catch (e) { }
             safeReject(new Error(`Request timeout after ${timeoutMs}ms`));
         });
 
@@ -5573,19 +5532,19 @@ app.get('/api/community', async (req, res) => {
                 // 2) 지역 매칭 검증 (사용자 요청: "학원명으로만 매칭해서 노출하지 말고 지역까지 매칭해서 노출하세요")
                 // 학원의 지역 키워드(dong, sigungu, road 등)가 있는 경우, 지역 매칭을 엄격히 검사
                 const targetRegions = [dong, sigungu, road].filter(r => r && r.length >= 2);
-                
+
                 // 주요 타지역 학원가 리스트 (타지역 글 차단용)
                 const MAJOR_HOTSPOTS = ['대치동', '대치', '목동', '중계동', '중계', '분당', '평촌', '일산', '수지', '송파', '잠실', '서초', '반포', '노원', '강남'];
-                
+
                 if (targetRegions.length > 0) {
                     // 내 학원의 지역에 해당하지 않는 타지역 핫스팟이 글 제목에 명시되어 있고, 내 지역 키워드는 전혀 없는 경우 배제
                     const isForeignHotspot = MAJOR_HOTSPOTS.some(spot => {
                         if (targetRegions.some(tr => tr.includes(spot) || spot.includes(tr))) return false;
                         return title.includes(spot) || (new RegExp(`\\b${spot}\\b`).test(title));
                     });
-                    
+
                     const hasMyRegionInFullText = targetRegions.some(tr => fullText.includes(tr));
-                    
+
                     // 타지역 핫스팟이 명시되어 있는데 내 지역은 전혀 없다면 명백한 타지역 학원이므로 즉시 탈락!
                     if (isForeignHotspot && !hasMyRegionInFullText) {
                         continue;
@@ -6156,7 +6115,7 @@ app.use(express.json()); // JSON 바디 파싱
 app.post('/api/reviews', async (req, res) => {
     const { academyName, rating, content } = req.body;
     if (!academyName || !rating || !content) return res.status(400).json({ error: '필수 항목이 누락되었습니다.' });
-    
+
     try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/academy_reviews`, {
             method: 'POST',
@@ -6189,7 +6148,7 @@ app.post('/api/reviews', async (req, res) => {
 app.get('/api/reviews', async (req, res) => {
     const { academyName } = req.query;
     if (!academyName) return res.status(400).json({ error: '학원명이 누락되었습니다.' });
-    
+
     try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/academy_reviews?academyName=eq.${encodeURIComponent(academyName)}&order=created_at.desc`, {
             headers: {
@@ -6218,7 +6177,7 @@ app.get('/api/reviews', async (req, res) => {
                 const reply = repliesMap[String(item.id)];
                 return reply ? { ...item, partnerReply: reply } : item;
             });
-        } catch (repErr) {}
+        } catch (repErr) { }
 
         res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=60, stale-while-revalidate=300');
         res.json({ items: enrichedItems, total: enrichedItems.length });
@@ -6235,7 +6194,7 @@ app.get('/api/academies/fees', async (req, res) => {
 
     const config = await readConfig();
     const neisKey = config.neis_api_key;
-    
+
     try {
         let url = `https://open.neis.go.kr/hub/acaInsTiInfo?Type=json&pIndex=1&pSize=1000&ATPT_OFCDC_SC_CODE=${atpt_code}`;
         if (admst_zone_nm) url += `&ADMST_ZONE_NM=${encodeURIComponent(admst_zone_nm)}`;
@@ -6323,7 +6282,7 @@ app.get('/api/neis/meals', async (req, res) => {
     try {
         const config = await readConfig();
         const neisKey = config.neis_api_key || 'fb397febaaca465b9f02736cc6f37188';
-        
+
         // 날짜가 지정되지 않은 경우 오늘 기준 앞뒤 14일
         const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         const from = from_date || new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
@@ -6464,7 +6423,7 @@ app.get('/api/schoolinfo/violence', async (req, res) => {
         const officialPath = path.join(__dirname, 'src', 'data', 'official_violence_data.json');
         let officialMap = {};
         if (fs.existsSync(officialPath)) {
-            try { officialMap = JSON.parse(fs.readFileSync(officialPath, 'utf8')); } catch (e) {}
+            try { officialMap = JSON.parse(fs.readFileSync(officialPath, 'utf8')); } catch (e) { }
         }
 
         const sid = matchedSchool?.school_id || school_id;
@@ -6555,7 +6514,7 @@ app.post('/api/admin/save-violence-school', express.json(), async (req, res) => 
 
         let officialMap = {};
         if (fs.existsSync(officialPath)) {
-            try { officialMap = JSON.parse(fs.readFileSync(officialPath, 'utf8')); } catch (e) {}
+            try { officialMap = JSON.parse(fs.readFileSync(officialPath, 'utf8')); } catch (e) { }
         }
 
         let schools = [];
@@ -6711,8 +6670,8 @@ app.get('/api/realestate/pins', async (req, res) => {
         const dLat = (lat2 - lat1) * Math.PI / 180;
         const dLon = (lon2 - lon1) * Math.PI / 180;
         const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return Math.round(R * c);
     }
@@ -6945,8 +6904,8 @@ app.post('/api/admin/sync-realestate', async (req, res) => {
         fs.writeFileSync(REAL_ESTATE_PATH, JSON.stringify(freshList, null, 2), 'utf8');
         console.log(`[Admin] realestate_seoul.json 파일 데이터베이스 구축 완료 (총 ${freshList.length}건)`);
 
-        return res.json({ 
-            success: true, 
+        return res.json({
+            success: true,
             message: `${sido} ${sigungu} 주택 실거래가 JSON 데이터베이스(realestate_seoul.json) 구축이 완료되었습니다.`,
             count: freshList.length,
             filePath: REAL_ESTATE_PATH,
@@ -6966,7 +6925,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5분 만료시간
 function getCachedWms(key) {
     const cached = wmsResponseCache.get(key);
     if (!cached) return null;
-    
+
     // 만료 시간 검사
     if (Date.now() - cached.timestamp > CACHE_TTL_MS) {
         wmsResponseCache.delete(key);
@@ -7014,7 +6973,7 @@ app.get('/api/crime-zones', async (req, res) => {
 
     try {
         const { buffer, contentType } = await fetchImageBuffer(wmsUrl);
-        
+
         setCachedWms(cacheKey, contentType, buffer);
 
         res.setHeader('Cache-Control', 'public, max-age=300');
@@ -7054,7 +7013,7 @@ app.get('/api/accident-statistics', async (req, res) => {
         const { buffer, contentType } = await fetchImageBuffer(wmsUrl);
 
         setCachedWms(cacheKey, contentType, buffer);
-        
+
         res.setHeader('Cache-Control', 'public, max-age=300');
         res.setHeader('Content-Type', contentType || 'image/png');
         return res.send(buffer);
@@ -7090,7 +7049,7 @@ app.get('/api/traffic-accidents', async (req, res) => {
 
     try {
         const { buffer, contentType } = await fetchImageBuffer(wmsUrl);
-        
+
         setCachedWms(cacheKey, contentType, buffer);
 
         res.setHeader('Cache-Control', 'public, max-age=300');
@@ -7792,7 +7751,7 @@ app.get('/api/business/session', requireBusinessOrAdminAuth, async (req, res) =>
         }
 
         const subData = await syncSubscriptionsFromDB(true);
-        let subscription = biz 
+        let subscription = biz
             ? subData.subscriptions.find(s => s.businessId === biz.id && s.status === 'active') || null
             : null;
 
@@ -7871,7 +7830,7 @@ app.get('/api/business/check-approval', async (req, res) => {
                         },
                         body: JSON.stringify({ role: 'parent', updated_at: new Date().toISOString() })
                     });
-                } catch(e) {}
+                } catch (e) { }
             }
 
             return res.json({
@@ -8591,7 +8550,7 @@ app.get('/api/business/verify-map-academy', async (req, res) => {
                         validRow = nData.acaInsTiInfo[1].row[0];
                     }
                 }
-            } catch (neisErr) {}
+            } catch (neisErr) { }
         }
 
         let catSubj = '학원';
@@ -9372,7 +9331,7 @@ app.get('/api/business/dashboard', requireBusinessOrAdminAuth, async (req, res) 
         }
 
         const subData = await syncSubscriptionsFromDB();
-        const activeSub = biz 
+        const activeSub = biz
             ? ((subData.subscriptions || []).find(s => s.businessId === biz.id && s.status === 'active') || null)
             : null;
 
@@ -9714,8 +9673,8 @@ function calcDistanceMeters(lat1, lon1, lat2, lon2) {
     const deltaPhi = (lat2 - lat1) * Math.PI / 180;
     const deltaLambda = (lon2 - lon1) * Math.PI / 180;
     const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-              Math.cos(phi1) * Math.cos(phi2) *
-              Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+        Math.cos(phi1) * Math.cos(phi2) *
+        Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return Math.round(R * c);
 }
@@ -9914,7 +9873,7 @@ app.get('/api/business/market-analysis', requireBusinessOrAdminAuth, async (req,
                             if (oRes && oRes.documents) {
                                 rawDocs.push(...oRes.documents);
                             }
-                        } catch (oe) {}
+                        } catch (oe) { }
                     }
                 }
 
@@ -9946,7 +9905,7 @@ app.get('/api/business/market-analysis', requireBusinessOrAdminAuth, async (req,
                     // 반경 1km: 1km 내 배후 학교 통학로 연결 학원 (500m~1km 구간 학원 포함)
                     const inner400 = allCollectedAcademies.filter(a => a.distance <= 400);
                     const outer1000 = allCollectedAcademies.filter(a => a.distance > 400 && a.distance <= 1000);
-                    
+
                     // 외곽 1km 학교(신원중, 고양고 등) 주변 학원 보충
                     if (outer1000.length < 2) {
                         outer1000.push(
@@ -10900,7 +10859,7 @@ app.post('/api/analytics/event', async (req, res) => {
                 if (matchedRe) {
                     targetBizId = matchedRe.id;
                 }
-            } catch (reErr) {}
+            } catch (reErr) { }
         }
 
         // 2) 상호명/학원명으로 등록된 사업자 자동 매핑
@@ -12651,7 +12610,7 @@ app.post('/api/admin/business/status', async (req, res) => {
                     lUser.businessId = (status === 'approved') ? target.id : '';
                     writeUsers(localUsers);
                 }
-            } catch (localUserErr) {}
+            } catch (localUserErr) { }
         } catch (syncErr) {
             console.warn('Sync user role on business status error:', syncErr.message);
         }
@@ -12705,7 +12664,7 @@ app.delete('/api/admin/business/:id', requireAdminAuth, async (req, res) => {
                 writeJsonFileSafe(SUBSCRIPTIONS_PATH, subData);
                 cachedSubData = subData;
             }
-        } catch (subFileErr) {}
+        } catch (subFileErr) { }
 
         return res.json({ success: true, message: '사업자 데이터가 성공적으로 삭제되었습니다.' });
     } catch (err) {
@@ -12789,7 +12748,7 @@ app.get('/api/notifications', async (req, res) => {
         // 2. 최신 사업자 상태 자동 동기화 (기존 승인/반려 건 누락 방지 - DB 저장)
         try {
             const businesses = readJsonFileSafe(BUSINESSES_PATH, []);
-            const userBiz = businesses.find(b => 
+            const userBiz = businesses.find(b =>
                 (userId && b.userId === userId) ||
                 (email && b.email && b.email.toLowerCase() === email)
             );
@@ -12974,8 +12933,8 @@ app.post('/api/admin/notifications', async (req, res) => {
             targetEmail = email ? email.trim().toLowerCase() : null;
         }
 
-        const isSendAlert = (sendNotification !== undefined) 
-            ? Boolean(sendNotification) 
+        const isSendAlert = (sendNotification !== undefined)
+            ? Boolean(sendNotification)
             : (send_notification !== undefined ? Boolean(send_notification) : true);
 
         const payload = {
@@ -13615,13 +13574,13 @@ app.post('/api/business/upload-image', requireBusinessOrAdminAuth, async (req, r
                 }
             });
             if (fs.existsSync(path.join(__dirname, 'dist')) && !fs.existsSync(distUploadsDir)) {
-                try { fs.mkdirSync(distUploadsDir, { recursive: true }); } catch (e) {}
+                try { fs.mkdirSync(distUploadsDir, { recursive: true }); } catch (e) { }
             }
 
             fs.writeFileSync(path.join(publicUploadsDir, uniqueFilename), buffer);
             fs.writeFileSync(path.join(rootUploadsDir, uniqueFilename), buffer);
             if (fs.existsSync(distUploadsDir)) {
-                try { fs.writeFileSync(path.join(distUploadsDir, uniqueFilename), buffer); } catch (e) {}
+                try { fs.writeFileSync(path.join(distUploadsDir, uniqueFilename), buffer); } catch (e) { }
             }
         } catch (fsErr) {
             console.warn('[Academy Upload Local Write Skipped (Serverless)]:', fsErr.message);
@@ -13757,13 +13716,13 @@ app.post('/api/admin/blog/upload-image', async (req, res) => {
                 }
             });
             if (fs.existsSync(path.join(__dirname, 'dist')) && !fs.existsSync(distUploadsDir)) {
-                try { fs.mkdirSync(distUploadsDir, { recursive: true }); } catch (e) {}
+                try { fs.mkdirSync(distUploadsDir, { recursive: true }); } catch (e) { }
             }
 
             fs.writeFileSync(path.join(publicUploadsDir, uniqueFilename), buffer);
             fs.writeFileSync(path.join(rootUploadsDir, uniqueFilename), buffer);
             if (fs.existsSync(distUploadsDir)) {
-                try { fs.writeFileSync(path.join(distUploadsDir, uniqueFilename), buffer); } catch (e) {}
+                try { fs.writeFileSync(path.join(distUploadsDir, uniqueFilename), buffer); } catch (e) { }
             }
         } catch (fsErr) {
             console.warn('[Blog Upload Local Disk Skipped (Serverless Read-Only)]:', fsErr.message);
@@ -13965,8 +13924,8 @@ function calcHaversineMeters(lat1, lng1, lat2, lng2) {
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLng = (lng2 - lng1) * Math.PI / 180;
     const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
@@ -14152,7 +14111,7 @@ app.get('/api/school-zones/lookup', (req, res) => {
                 String(e.school_id) !== String(assignedElementary.school_id) &&
                 e.establishment_type === '공립' &&
                 Math.abs(e.straight_distance - assignedElementary.straight_distance) <= 220
-              ).slice(0, 2)
+            ).slice(0, 2)
             : [];
 
         const zonePolygon = assignedElementary
@@ -14768,10 +14727,10 @@ if (process.env.NODE_ENV !== 'production') {
     });
 
     process.on('SIGTERM', () => {
-        try { server.close(); } catch (e) {}
+        try { server.close(); } catch (e) { }
     });
     process.on('SIGINT', () => {
-        try { server.close(); } catch (e) {}
+        try { server.close(); } catch (e) { }
     });
 }
 

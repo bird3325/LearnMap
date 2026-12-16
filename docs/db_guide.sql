@@ -478,6 +478,14 @@ GRANT ALL ON TABLE public.partner_favorites TO service_role;
 -- 3) public.notifications.type 확장:
 --    - 'inquiry_reply': 파트너가 1:1 상담 문의 답변을 발송했을 때 학부모 알림함으로 전달되는 알림 (reason에 원래 문의 요약 저장)
 
+-- ==============================================================================
+-- 21. 학교알리미(schoolinfo.go.kr) Open API Key 및 2026년 4월 공시 과목 평균 규격 (2026-12-09)
+-- ==============================================================================
+-- 1) API 키 이중 영속화: 로컬 config.json(schoolinfo_api_key) + public.blog_posts 시스템 에셋(id='asset_schoolinfo_api_key', category='__asset__', is_published=false)
+-- 2) schools_seoul.json 과목 평균 업데이트 필드 (POST /api/admin/collect-schoolinfo-subjects):
+--    - subjects.korean / english / math: { avg: NUMBER, dist: [A, B, C, D+E] } (학교알리미 apiType=09 pbanYr=2026 실측 공시 기준)
+--    - disclosure_ym: '2026.04', subjects_source: '학교알리미(schoolinfo.go.kr) 2026년 4월 정기공시'
+
 
 
 

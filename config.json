@@ -1,10 +1,11 @@
 {
   "kakao_app_key": "a1395655b7d4904b57ff20a90998c001",
-  "kakao_share_app_key": "3a00cd76a8e0492b9271a21aa2c37994",
   "neis_api_key": "fb397febaaca465b9f02736cc6f37188",
   "naver_client_id": "H1bQAaUfwcExZc8fFcdH",
   "naver_client_secret": "oMDyisZUf3",
   "data_go_kr_key": "Sp2MXcn5bmwgIPzPlhgcWxaATxxiWgTGRbDQUZRLrOpHrrjbFr7T8gk6jJnanHDSpCdpxUmIQGxvX9Zp6NQ/TA==",
   "safemap_key": "8N7ELUCO-8N7E-8N7E-8N7E-8N7ELUCOQY",
+  "schoolinfo_api_key": "e0911e95139a496fb15fd8a507e82b83",
+  "kakao_share_app_key": "3a00cd76a8e0492b9271a21aa2c37994",
   "partner_contact_phone": "010-6393-0923"
 }

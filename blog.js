@@ -10,6 +10,11 @@ let activePostId = null;
 // 목록 페이지네이션 (한 페이지당 15건)
 const POSTS_PER_PAGE = 15;
 let currentPage = 1;
+let isServerPaginated = false;
+let totalPagesFromApi = 1;
+const postDetailCache = new Map();
+let searchDebounceTimer = null;
+let activeListAbortController = null;
 
 // Markdown 단순 렌더러 (별도 외부 라이브러리 없이 안전하고 경량화된 HTML 변환)
 function renderMarkdown(md, postImages = []) {
@@ -166,11 +171,63 @@ function normalizePost(item) {
     };
 }
 
-// 게시글 데이터 로드 (정적 파일 초고속 우선 렌더링 + 백엔드 DB 백그라운드 갱신 SWR)
-async function loadPosts() {
-    let hasLoadedInitial = false;
+// 게시글 데이터 로드 (서버 페이지네이션 + 경량 캐시 API 우선 조회, 장애 시 정적 JSON 폴백)
+async function loadPosts(targetPage = currentPage, shouldCheckRoute = true) {
+    currentPage = Math.max(1, Number(targetPage) || 1);
 
-    // 1단계: CDN 정적 데이터(/data/blog_posts.json 및 /src/data/blog_posts.json) 우선 초고속 로드 (0.05초 이내)
+    if (activeListAbortController) {
+        try { activeListAbortController.abort(); } catch (_) {}
+    }
+    const controller = new AbortController();
+    activeListAbortController = controller;
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+    try {
+        const params = new URLSearchParams({
+            page: String(currentPage),
+            limit: String(POSTS_PER_PAGE),
+            category: currentCategory || 'all',
+            sort: currentSort || 'latest'
+        });
+        if (searchQuery && searchQuery.trim()) {
+            params.set('search', searchQuery.trim());
+        }
+
+        const res = await fetch(`/api/blog/posts?${params.toString()}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (res.ok) {
+            const payload = await res.json();
+            if (payload && Array.isArray(payload.posts)) {
+                isServerPaginated = true;
+                totalPagesFromApi = Math.max(1, Number(payload.totalPages) || 1);
+                currentPage = Math.min(totalPagesFromApi, Math.max(1, Number(payload.page) || currentPage));
+                allPosts = payload.posts
+                    .filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_'))
+                    .map(normalizePost);
+                renderPosts();
+                if (shouldCheckRoute) checkUrlRoute();
+                return;
+            }
+            if (Array.isArray(payload) && payload.length > 0) {
+                isServerPaginated = false;
+                allPosts = payload
+                    .filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_'))
+                    .map(normalizePost);
+                renderPosts();
+                if (shouldCheckRoute) checkUrlRoute();
+                return;
+            }
+        }
+    } catch (e) {
+        clearTimeout(timeoutId);
+        if (e && e.name === 'AbortError' && activeListAbortController !== controller) {
+            return; // 새 요청으로 대체된 중단
+        }
+        console.warn('[Blog] API 목록 조회 실패, 정적 데이터 폴백 시도:', e);
+    }
+
+    // API 장애 시에만 정적 데이터(/data/blog_posts.json 및 /src/data/blog_posts.json) 폴백
     const staticEndpoints = ['/data/blog_posts.json', '/src/data/blog_posts.json'];
     for (const endpoint of staticEndpoints) {
         try {
@@ -178,38 +235,17 @@ async function loadPosts() {
             if (resStatic.ok) {
                 const rawPosts = await resStatic.json();
                 if (Array.isArray(rawPosts) && rawPosts.length > 0) {
+                    isServerPaginated = false;
                     allPosts = rawPosts.filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_')).map(normalizePost);
                     renderPosts();
-                    checkUrlRoute();
-                    hasLoadedInitial = true;
-                    break;
+                    if (shouldCheckRoute) checkUrlRoute();
+                    return;
                 }
             }
         } catch (_) {}
     }
 
-    // 2단계: 백엔드 DB 최신 데이터 갱신 (최대 2.5초 타임아웃 AbortController 적용)
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-        const res = await fetch('/api/blog/posts', { signal: controller.signal });
-        clearTimeout(timeoutId);
-
-        if (res.ok) {
-            const rawPosts = await res.json();
-            if (Array.isArray(rawPosts) && rawPosts.length > 0) {
-                allPosts = rawPosts.filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_')).map(normalizePost);
-                renderPosts();
-                checkUrlRoute();
-                return;
-            }
-        }
-    } catch (e) {
-        if (!hasLoadedInitial) {
-            console.warn('[Blog] 백엔드 및 1차 정적 로드 실패:', e);
-        }
-    }
+    renderPosts();
 }
 
 // 필터링 및 정렬된 게시글 반환
@@ -310,16 +346,23 @@ function renderPosts() {
     const grid = document.getElementById('postGrid');
     if (!grid) return;
 
-    const filtered = getFilteredPosts();
+    let totalPages = 1;
+    let pagePosts = [];
 
-    // 페이지 계산 (범위를 벗어나면 보정)
-    const totalPages = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
-    if (currentPage > totalPages) currentPage = totalPages;
-    if (currentPage < 1) currentPage = 1;
-    const pagePosts = filtered.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
-    renderPagination(grid, totalPages);
+    if (isServerPaginated) {
+        totalPages = Math.max(1, totalPagesFromApi);
+        pagePosts = allPosts;
+        renderPagination(grid, totalPages);
+    } else {
+        const filtered = getFilteredPosts();
+        totalPages = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+        pagePosts = filtered.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
+        renderPagination(grid, totalPages);
+    }
 
-    if (filtered.length === 0) {
+    if (pagePosts.length === 0) {
         grid.innerHTML = `
             <div class="empty-state">
                 <div class="empty-state-icon">🔍</div>
@@ -392,7 +435,11 @@ function renderPagination(grid, totalPages) {
             const next = parseInt(btn.dataset.page, 10);
             if (!next || next === currentPage) return;
             currentPage = next;
-            renderPosts();
+            if (isServerPaginated) {
+                loadPosts(next, false);
+            } else {
+                renderPosts();
+            }
             grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     }
@@ -449,8 +496,27 @@ window.showPostNotFoundView = function (targetId) {
 };
 
 // 게시글 상세 페이지 열기 (모달창이 아닌 정규 독립 웹페이지로 전환)
-window.openPostPage = function (postId, pushHistory = true) {
-    const post = allPosts.find(p => p.id === postId || p.slug === postId);
+window.openPostPage = async function (postId, pushHistory = true) {
+    let post = postDetailCache.get(postId) || allPosts.find(p => p.id === postId || p.slug === postId);
+
+    if (!post || !post.content) {
+        try {
+            const res = await fetch(`/api/blog/posts/${encodeURIComponent(postId)}`);
+            if (res.ok) {
+                const raw = await res.json();
+                if (raw && raw.id) {
+                    post = normalizePost(raw);
+                    postDetailCache.set(post.id, post);
+                    postDetailCache.set(post.slug, post);
+                }
+            }
+        } catch (err) {
+            console.warn('[Blog] 상세 게시글 API 조회 실패:', err);
+        }
+    } else {
+        postDetailCache.set(post.id, post);
+    }
+
     if (!post) {
         window.showPostNotFoundView(postId);
         return;
@@ -651,12 +717,7 @@ function checkUrlRoute() {
     const targetId = queryId || hashId;
 
     if (targetId) {
-        const post = allPosts.find(p => p.id === targetId || p.slug === targetId);
-        if (post) {
-            window.openPostPage(targetId, false);
-        } else {
-            window.showPostNotFoundView(targetId);
-        }
+        window.openPostPage(targetId, false);
     } else if (activePostId) {
         window.closePostPage(false);
     }
@@ -690,7 +751,11 @@ function initEventListeners() {
             btn.classList.add('active');
             currentCategory = btn.dataset.category || 'all';
             currentPage = 1;
-            renderPosts();
+            if (isServerPaginated) {
+                loadPosts(1, false);
+            } else {
+                renderPosts();
+            }
 
             // 가려진 메뉴 클릭 시 해당 메뉴 및 인접 메뉴가 보이도록 자연스럽게 가로 스크롤 이동
             if (categoryTabs) {
@@ -766,7 +831,12 @@ function initEventListeners() {
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value;
             currentPage = 1;
-            renderPosts();
+            if (isServerPaginated) {
+                clearTimeout(searchDebounceTimer);
+                searchDebounceTimer = setTimeout(() => loadPosts(1, false), 250);
+            } else {
+                renderPosts();
+            }
         });
     }
 
@@ -776,7 +846,11 @@ function initEventListeners() {
         sortSelect.addEventListener('change', (e) => {
             currentSort = e.target.value;
             currentPage = 1;
-            renderPosts();
+            if (isServerPaginated) {
+                loadPosts(1, false);
+            } else {
+                renderPosts();
+            }
         });
     }
 

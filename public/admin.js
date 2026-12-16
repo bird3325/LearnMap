@@ -66,12 +66,14 @@ const naverClientId = document.getElementById('naverClientId');
 const naverClientSecret = document.getElementById('naverClientSecret');
 const dataGoKrKey = document.getElementById('dataGoKrKey');
 const safemapKey = document.getElementById('safemapKey');
+const schoolinfoApiKey = document.getElementById('schoolinfoApiKey');
 const btnSaveConfig = document.getElementById('btnSaveConfig');
 
 const updateSido = document.getElementById('updateSido');
 const updateSigungu = document.getElementById('updateSigungu');
 const updateSchoolType = document.getElementById('updateSchoolType');
 const btnRunUpdate = document.getElementById('btnRunUpdate');
+const btnCollectSchoolinfoSubjects = document.getElementById('btnCollectSchoolinfoSubjects');
 const progressContainer = document.getElementById('progressContainer');
 const progressStatus = document.getElementById('progressStatus');
 const progressPercent = document.getElementById('progressPercent');
@@ -832,6 +834,7 @@ function showPanel() {
             if (naverClientSecret) naverClientSecret.value = config.naver_client_secret || '';
             if (dataGoKrKey) dataGoKrKey.value = config.data_go_kr_key || '';
             if (safemapKey) safemapKey.value = config.safemap_key || '';
+            if (schoolinfoApiKey) schoolinfoApiKey.value = config.schoolinfo_api_key || '';
             
             if (config.kakao_app_key) {
                 loadKakaoSdkForAdmin(config.kakao_app_key);
@@ -927,13 +930,17 @@ if (btnLogoutSidebar) {
 
 // 3. SAVE CONFIG Event
 btnSaveConfig.addEventListener('click', async () => {
-    const keys = {
+    const supaKeys = {
         kakao_app_key: kakaoAppKey.value.trim(),
         neis_api_key: neisApiKey.value.trim(),
         naver_client_id: naverClientId.value.trim(),
         naver_client_secret: naverClientSecret.value.trim(),
         data_go_kr_key: dataGoKrKey ? dataGoKrKey.value.trim() : '',
         safemap_key: safemapKey ? safemapKey.value.trim() : ''
+    };
+    const keys = {
+        ...supaKeys,
+        schoolinfo_api_key: schoolinfoApiKey ? schoolinfoApiKey.value.trim() : ''
     };
 
     try {
@@ -960,7 +967,7 @@ btnSaveConfig.addEventListener('click', async () => {
                 'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Prefer': 'return=minimal'
             },
-            body: JSON.stringify(keys)
+            body: JSON.stringify(supaKeys)
         });
     } catch (supaErr) {
         console.error('[Admin] Supabase direct update error:', supaErr);
@@ -1063,12 +1070,66 @@ window.alert = function(message, onClose) {
     showAlert(message, onClose);
 };
 
+// 3-5. 2026년 4월 정기공시 과목 평균 수집 (학교알리미 Open API)
+if (btnCollectSchoolinfoSubjects) {
+    btnCollectSchoolinfoSubjects.addEventListener('click', () => {
+        const sido = updateSido ? updateSido.value : '서울특별시';
+        const sigungu = updateSigungu ? updateSigungu.value : '전체';
+        const typeValue = updateSchoolType ? updateSchoolType.value : 'all';
+        const apiKeyVal = schoolinfoApiKey ? schoolinfoApiKey.value.trim() : '';
+
+        if (typeValue === '초등학교') {
+            showAlert('초등학교는 학교알리미 4월 정기공시에서 과목별 평균 점수를 공시하지 않습니다.\n중학교, 고등학교 또는 학교급 전체를 선택해 주세요.');
+            return;
+        }
+
+        const regionText = sigungu === '전체' ? sido : `${sido} ${sigungu}`;
+        showConfirm(`[${regionText}] 중·고등학교의 2026년 4월 정기공시 과목 평균(국어·영어·수학)을 학교알리미 API에서 수집할까요?`, async () => {
+            if (progressContainer) progressContainer.style.display = 'block';
+            if (adminLog) adminLog.innerHTML = '';
+            if (typeof updateProgress === 'function') updateProgress('학교알리미(2026년 4월 공시) 과목 평균 수집 중...', 25);
+            if (typeof logMsg === 'function') logMsg(`[Schoolinfo] ${regionText} 2026년 4월 정기공시 과목 평균 수집 요청...`);
+
+            btnCollectSchoolinfoSubjects.disabled = true;
+            try {
+                const res = await fetch('/api/admin/collect-schoolinfo-subjects', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': token
+                    },
+                    body: JSON.stringify({
+                        sido,
+                        sigungu,
+                        schoolType: typeValue,
+                        pbanYr: '2026',
+                        apiKey: apiKeyVal
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || '학교알리미 과목 평균 수집에 실패했습니다.');
+                }
+                if (typeof updateProgress === 'function') updateProgress('수집 완료', 100);
+                if (typeof logMsg === 'function') logMsg(`✅ ${data.message} (수신 행: ${data.fetchedRows || 0}건)`);
+                showAlert(`✅ ${data.message}`);
+            } catch (err) {
+                if (typeof updateProgress === 'function') updateProgress('오류 발생', 0);
+                if (typeof logMsg === 'function') logMsg(`❌ ${err.message}`);
+                showAlert(`과목 평균 수집 오류: ${err.message}`);
+            } finally {
+                btnCollectSchoolinfoSubjects.disabled = false;
+            }
+        });
+    });
+}
+
 // 4. DATABASE UPDATE PROCESS Event (Complex Geocoding Pipeline)
 btnRunUpdate.addEventListener('click', () => {
     const sido = updateSido.value;
     const sigungu = updateSigungu.value;
     const typeValue = updateSchoolType.value;
-    const neisKey = neisApiKey.value.trim();
+    let neisKey = neisApiKey.value.trim();
 
     if (!kakaoGeocoderInstance) {
         showAlert('Kakao Maps 지오코더 서비스가 준비되지 않았습니다. 올바른 카카오 앱 키를 먼저 설정하고 저장해 주세요.');
@@ -1079,6 +1140,18 @@ btnRunUpdate.addEventListener('click', () => {
     const typeText = typeValue === 'all' ? '초·중·고등학교' : typeValue;
 
     showConfirm(`${regionText}의 전체 ${typeText} 정보를 나이스 API에서 내려받아 업데이트를 시작할까요?`, async () => {
+        if (!neisKey) {
+            try {
+                const cfgRes = await fetch('/api/admin/config', { headers: { 'Authorization': token } });
+                if (cfgRes.ok) {
+                    const cfgData = await cfgRes.json();
+                    if (cfgData && cfgData.neis_api_key) {
+                        neisKey = String(cfgData.neis_api_key).trim();
+                        if (neisApiKey) neisApiKey.value = neisKey;
+                    }
+                }
+            } catch (e) {}
+        }
         progressContainer.style.display = 'block';
         adminLog.innerHTML = '';
         updateProgress('기존 로컬 데이터베이스 최신성 확인 중...', 2);

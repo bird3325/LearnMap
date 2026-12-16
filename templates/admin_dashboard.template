@@ -870,6 +870,11 @@
                             <input type="text" id="safemapKey" class="form-control"
                                 placeholder="생활안전지도 범죄주의구간 조회용 일반 인증키를 입력하세요">
                         </div>
+                        <div class="form-group">
+                            <label for="schoolinfoApiKey">학교알리미(schoolinfo.go.kr) Open API Key</label>
+                            <input type="text" id="schoolinfoApiKey" class="form-control"
+                                placeholder="학교알리미 공시 과목 평균 수집용 인증키를 입력하세요">
+                        </div>
                     </div>
 
                     <div
@@ -939,6 +944,10 @@
                     <button class="btn-primary" id="btnRunUpdate"
                         style="background: var(--adm-success-gradient); width: 100%; justify-content: center; height: 44px;">
                         🚀 최신 학교 데이터 다운로드 및 서버 DB 업데이트 시작
+                    </button>
+                    <button class="btn-primary" id="btnCollectSchoolinfoSubjects" type="button"
+                        style="margin-top: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); width: 100%; justify-content: center; height: 44px;">
+                        📊 2026년 4월 정기공시 과목 평균 수집 (학교알리미)
                     </button>
 
                     <!-- Update Progress Indicator -->

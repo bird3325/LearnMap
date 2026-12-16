@@ -1760,6 +1760,13 @@
      - `fetchAllPublishedBlogPostsForSitemap()`에서 `category IS NULL`인 공개 글도 포함되도록 `or=(category.is.null,category.neq.__asset__)` & `limit=5000`으로 보강.
      - `GET /sitemap.xml` 서빙 시 `isSitemapSyncedWithPublishedPosts()`로 DB 내 공개 글 ID·최신 날짜와 저장된 XML을 비교해 불일치 시 즉시 `regenerateSitemapXml()`을 자동 실행하여, 글 발행(관리자 API 또는 DB 직접 발행) 직후 시차 없이 사이트맵에 반영되도록 개선.
 
+### 관리자 학교알리미(2026년 4월 정기공시) 과목 평균 수집 파이프라인 (2026-12-09)
+- **목적**: 기존 나이스 학교 기본정보 업데이트(`btnRunUpdate`)와 별도로, 중·고등학교의 공식 과목 평균 및 성취도 분포를 학교알리미 Open API(`apiType=09`, `pbanYr=2026`)로 직접 수집·반영.
+- **구성 (`templates/admin_dashboard.template`, `admin.js`, `server.js`)**:
+  1. 어드민 시스템 설정에 `학교알리미(schoolinfo.go.kr) Open API Key`(`#schoolinfoApiKey`) 입력·저장 추가(`config.json` + Supabase `asset_schoolinfo_api_key` 이중 영속화).
+  2. 어드민 업데이트 카드에 `[📊 2026년 4월 정기공시 과목 평균 수집 (학교알리미)]` 버튼(`#btnCollectSchoolinfoSubjects`) 및 `POST /api/admin/collect-schoolinfo-subjects` 엔드포인트 신설.
+  3. 인증키 미설정 또는 API 오류 시 기존 데이터를 덮어쓰지 않고 명확한 오류 안내를 반환하며, 정상 수집 시 `schools_seoul.json` 및 `public/` 동기화본의 중·고교 `subjects` 및 `disclosure_ym: '2026.04'`를 일괄 갱신.
+
 
 ### 파트너 지정 학교 반경 내 학부모 타깃 홍보글 발송 기능 정책 (2026-12-01)
 - **개요 & 메뉴 분리**: 관리자 승인이 완료된 파트너를 위해 좌측 메뉴를 **순수 데이터 분석(`🧭 교육 상권 분석`, `tab-market`)**과 **마케팅·스폰서 노출 실행(`📣 학부모 홍보 · 광고`, `tab-promo`)**으로 분리 운영한다. 승인된 `FREE`/`BASIC` 파트너도 `tab-promo`에서 **`프리미엄 학원 광고 및 지도 노출 미리보기`**를 잠금 없이 실시간 확인할 수 있으며, `PRO`/`PREMIUM`/`TEAM` 멤버십 파트너는 자신이 지정한 타깃 학교(`targetSchools` / `primaryTargetSchool`) 반경(`500m` / `1km` / `2km`) 내 학부모 회원에게 AI 전단지와 맞춤형 홍보글·혜택을 사이트 알림으로 직접 발송할 수 있다.
