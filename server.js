@@ -13099,31 +13099,90 @@ function mapDbRowToBlogPost(row) {
     };
 }
 
+// 블로그 API 인메모리 캐시 (#24 캐시)
+const BLOG_LIST_CACHE_TTL_MS = 5 * 60 * 1000; // 5분
+const BLOG_DETAIL_CACHE_TTL_MS = 10 * 60 * 1000; // 10분
+const BLOG_LIST_SELECT_COLS = 'id,slug,title,summary,category,tags,author,author_role,read_time,thumbnail,views,likes,created_at,updated_at,is_published,related_schools';
+let blogListCache = { data: null, fetchedAt: 0 };
+const blogDetailCache = new Map();
+
+function invalidateBlogCache(postId = null) {
+    blogListCache = { data: null, fetchedAt: 0 };
+    if (postId) {
+        blogDetailCache.delete(String(postId));
+    } else {
+        blogDetailCache.clear();
+    }
+}
+
+function toBlogSummaryItem(post) {
+    if (!post) return null;
+    let thumb = post.thumbnail || '';
+    if (!thumb && post.content) {
+        const m = String(post.content).match(/!\[.*?\]\((.*?)\)/);
+        if (m && m[1]) thumb = m[1].trim();
+    }
+    if (!thumb && Array.isArray(post.images) && post.images[0] && post.images[0].url) {
+        thumb = String(post.images[0].url).trim();
+    }
+    return {
+        id: String(post.id),
+        slug: post.slug || String(post.id),
+        title: post.title || '',
+        category: post.category || '학군 분석',
+        summary: post.summary || '',
+        thumbnail: thumb,
+        tags: Array.isArray(post.tags) ? post.tags : [],
+        author: post.author || '학업여지도 리서치팀',
+        authorRole: post.authorRole || post.author_role || '수석연구원',
+        readTime: post.readTime || post.read_time || '4분',
+        views: Number(post.views) || 0,
+        likes: Number(post.likes) || 0,
+        createdAt: post.createdAt || post.created_at || new Date().toISOString(),
+        updatedAt: post.updatedAt || post.updated_at || new Date().toISOString(),
+        isPublished: post.isPublished !== undefined ? post.isPublished : (post.is_published !== undefined ? post.is_published : true),
+        relatedSchools: Array.isArray(post.relatedSchools) ? post.relatedSchools : (Array.isArray(post.related_schools) ? post.related_schools : [])
+    };
+}
+
 // 1. Supabase에서 글 목록 조회 헬퍼
 async function fetchBlogPostsFromDb(filters = {}) {
     try {
-        let url = `${SUPABASE_URL}/rest/v1/blog_posts?select=*&category=neq.__asset__`;
+        const selectCols = filters.includeContent ? '*' : BLOG_LIST_SELECT_COLS;
+        const buildUrl = (cols) => {
+            let url = `${SUPABASE_URL}/rest/v1/blog_posts?select=${cols}&category=neq.__asset__`;
+            if (filters.admin !== 'true') {
+                url += `&is_published=eq.true`;
+            }
+            if (filters.category && filters.category !== 'all') {
+                url += `&category=eq.${encodeURIComponent(filters.category)}`;
+            }
+            if (filters.sort === 'popular') {
+                url += `&order=views.desc,created_at.desc`;
+            } else if (filters.sort === 'likes') {
+                url += `&order=likes.desc,created_at.desc`;
+            } else {
+                url += `&order=created_at.desc`;
+            }
+            return url;
+        };
 
-        if (filters.admin !== 'true') {
-            url += `&is_published=eq.true`;
-        }
-        if (filters.category && filters.category !== 'all') {
-            url += `&category=eq.${encodeURIComponent(filters.category)}`;
-        }
-        if (filters.sort === 'popular') {
-            url += `&order=views.desc,created_at.desc`;
-        } else if (filters.sort === 'likes') {
-            url += `&order=likes.desc,created_at.desc`;
-        } else {
-            url += `&order=created_at.desc`;
-        }
-
-        const response = await fetch(url, {
+        let response = await fetch(buildUrl(selectCols), {
             headers: {
                 'apikey': SUPABASE_KEY,
                 'Authorization': `Bearer ${SUPABASE_KEY}`
             }
         });
+
+        // 컬럼 불일치 등으로 경량 select 실패 시 select=* 로 폴백
+        if (!response.ok && selectCols !== '*') {
+            response = await fetch(buildUrl('*'), {
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`
+                }
+            });
+        }
 
         if (response.ok) {
             const data = await response.json();
@@ -13324,51 +13383,94 @@ app.get(['/blog', '/blog/'], (req, res) => {
     res.sendFile(path.join(__dirname, 'blog.html'));
 });
 
-// 2. 블로그 글 목록 조회 (Supabase DB 우선 조회)
+// 2. 블로그 글 목록 조회 (Supabase DB 우선 조회 + #27 페이지네이션 + #24 캐시)
 app.get('/api/blog/posts', async (req, res) => {
     try {
-        const { category, search, sort, admin } = req.query;
+        const { category, search, sort, admin, page, limit, full } = req.query;
+        const isAdmin = admin === 'true';
+        const includeContent = isAdmin || full === 'true';
+        const hasPagination = page !== undefined || limit !== undefined;
 
-        // 1) Supabase DB 조회 시도
-        let posts = await fetchBlogPostsFromDb({ category, sort, admin });
+        let posts = null;
 
-        // 2) DB 미생성/연결 실패 시 로컬 파일 폴백
-        if (posts === null) {
-            console.log('[Blog API] Supabase DB 미응답 -> 로컬 JSON 저장소에서 조회합니다.');
-            posts = readJsonFileSafe(BLOG_POSTS_PATH, []).filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_'));
-            if (admin !== 'true') {
-                posts = posts.filter(p => p.isPublished !== false && p.is_published !== false);
+        // 1) 공개 목록은 인메모리 캐시 우선 사용 (#24 캐시)
+        if (!includeContent && blogListCache.data && (Date.now() - blogListCache.fetchedAt < BLOG_LIST_CACHE_TTL_MS)) {
+            posts = blogListCache.data;
+        } else {
+            // 캐시 미스 또는 관리자 전체 조회 시 DB 조회 (공개 목록은 전체 발행글 경량 메타데이터 캐싱)
+            let dbPosts = await fetchBlogPostsFromDb(
+                includeContent ? { category, sort, admin } : { includeContent: false }
+            );
+
+            if (dbPosts === null) {
+                console.log('[Blog API] Supabase DB 미응답 -> 로컬 JSON 저장소에서 조회합니다.');
+                dbPosts = readJsonFileSafe(BLOG_POSTS_PATH, []).filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_'));
             }
-            if (category && category !== 'all') {
-                posts = posts.filter(p => p.category === category);
-            }
-            if (sort === 'popular') {
-                posts.sort((a, b) => (b.views || 0) - (a.views || 0));
-            } else if (sort === 'likes') {
-                posts.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+
+            if (!includeContent) {
+                const summaryAll = dbPosts
+                    .filter(p => p.isPublished !== false && p.is_published !== false)
+                    .map(toBlogSummaryItem);
+                blogListCache = { data: summaryAll, fetchedAt: Date.now() };
+                posts = summaryAll;
             } else {
-                posts.sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
+                posts = dbPosts;
             }
+        }
+
+        // 필터링 및 정렬 (캐시된 전체 공개 목록 또는 관리자 목록 대상)
+        let filtered = Array.isArray(posts) ? [...posts] : [];
+        if (!isAdmin) {
+            filtered = filtered.filter(p => p.isPublished !== false && p.is_published !== false);
+        }
+        if (category && category !== 'all') {
+            filtered = filtered.filter(p => p.category === category);
         }
 
         // 검색 필터 적용
         if (search && search.trim()) {
             const q = search.trim().toLowerCase();
-            posts = posts.filter(p => {
+            filtered = filtered.filter(p => {
                 const titleMatch = (p.title || '').toLowerCase().includes(q);
                 const summaryMatch = (p.summary || '').toLowerCase().includes(q);
                 const contentMatch = (p.content || '').toLowerCase().includes(q);
-                const tagMatch = Array.isArray(p.tags) && p.tags.some(t => t.toLowerCase().includes(q));
+                const tagMatch = Array.isArray(p.tags) && p.tags.some(t => String(t).toLowerCase().includes(q));
                 return titleMatch || summaryMatch || contentMatch || tagMatch;
             });
         }
 
-        if (admin === 'true') {
+        if (sort === 'popular') {
+            filtered.sort((a, b) => (b.views || 0) - (a.views || 0) || new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
+        } else if (sort === 'likes') {
+            filtered.sort((a, b) => (b.likes || 0) - (a.likes || 0) || new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
+        } else {
+            filtered.sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
+        }
+
+        if (isAdmin) {
             res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         } else {
-            res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=60, stale-while-revalidate=300');
+            res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
         }
-        res.json(posts);
+
+        if (hasPagination) {
+            const parsedLimit = Math.min(50, Math.max(1, parseInt(limit, 10) || 15));
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / parsedLimit));
+            const parsedPage = Math.min(totalPages, Math.max(1, parseInt(page, 10) || 1));
+            const startIdx = (parsedPage - 1) * parsedLimit;
+            const pagePosts = filtered.slice(startIdx, startIdx + parsedLimit).map(p => includeContent ? p : toBlogSummaryItem(p));
+
+            return res.json({
+                posts: pagePosts,
+                total,
+                page: parsedPage,
+                limit: parsedLimit,
+                totalPages
+            });
+        }
+
+        res.json(includeContent ? filtered : filtered.map(toBlogSummaryItem));
     } catch (err) {
         console.error('[Blog API Error] GET /api/blog/posts:', err);
         res.status(500).json({ error: '게시글 목록을 불러오는 중 오류가 발생했습니다.' });
@@ -13379,6 +13481,12 @@ app.get('/api/blog/posts', async (req, res) => {
 app.get('/api/blog/posts/:id', async (req, res) => {
     try {
         const { id } = req.params;
+        const cacheKey = String(id);
+        const cached = blogDetailCache.get(cacheKey);
+        if (cached && (Date.now() - cached.fetchedAt < BLOG_DETAIL_CACHE_TTL_MS)) {
+            res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+            return res.json(cached.data);
+        }
 
         // DB 조회 시도
         let post = await fetchBlogPostByIdFromDb(id);
@@ -13390,8 +13498,10 @@ app.get('/api/blog/posts/:id', async (req, res) => {
         if (!post) {
             return res.status(404).json({ error: '게시글을 찾을 수 없습니다.' });
         }
-        res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=600, stale-while-revalidate=1800');
-        res.json(mapDbRowToBlogPost(post));
+        const mapped = mapDbRowToBlogPost(post);
+        blogDetailCache.set(cacheKey, { data: mapped, fetchedAt: Date.now() });
+        res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+        res.json(mapped);
     } catch (err) {
         console.error('[Blog API Error] GET /api/blog/posts/:id:', err);
         res.status(500).json({ error: '게시글 조회 중 오류가 발생했습니다.' });
@@ -13463,7 +13573,8 @@ app.post('/api/admin/blog/posts', async (req, res) => {
         posts.unshift(dbInserted || newPost);
         writeJsonFileSafe(BLOG_POSTS_PATH, posts);
 
-        // 3) sitemap.xml 자동 갱신 (발행 시점 반영)
+        // 3) sitemap.xml 자동 갱신 (발행 시점 반영) + 캐시 무효화
+        invalidateBlogCache();
         await regenerateSitemapXml();
 
         res.json({ success: true, post: dbInserted || newPost, dbSynced: !!dbInserted });
@@ -13503,7 +13614,8 @@ app.put('/api/admin/blog/posts/:id', async (req, res) => {
             writeJsonFileSafe(BLOG_POSTS_PATH, posts);
         }
 
-        // 3) sitemap.xml 자동 갱신 (수정 및 공개/비공개 전환 반영)
+        // 3) sitemap.xml 자동 갱신 (수정 및 공개/비공개 전환 반영) + 캐시 무효화
+        invalidateBlogCache(id);
         await regenerateSitemapXml();
 
         res.json({ success: true, post: dbUpdated || (idx !== -1 ? posts[idx] : null), dbSynced: !!dbUpdated });
@@ -13526,7 +13638,8 @@ app.delete('/api/admin/blog/posts/:id', async (req, res) => {
         posts = posts.filter(p => p.id !== id);
         writeJsonFileSafe(BLOG_POSTS_PATH, posts);
 
-        // 3) sitemap.xml 자동 갱신 (삭제 글 제거 반영)
+        // 3) sitemap.xml 자동 갱신 (삭제 글 제거 반영) + 캐시 무효화
+        invalidateBlogCache(id);
         await regenerateSitemapXml();
 
         res.json({ success: true, message: '게시글이 삭제되었습니다.', dbSynced: dbDeleted });

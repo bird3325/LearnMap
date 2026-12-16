@@ -10755,5 +10755,27 @@
       "school_name": "신원초등학교"
     },
     "createdAt": "2026-12-16T02:53:51.166Z"
+  },
+  {
+    "id": "evt_1797389833406_wadr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-16T02:57:13.406Z"
+  },
+  {
+    "id": "evt_1797389833437_a5z8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-16T02:57:13.437Z"
   }
 ]
