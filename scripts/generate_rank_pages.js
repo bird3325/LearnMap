@@ -3,7 +3,7 @@ import path from 'path';
 
 const DATA_PATH = path.join(process.cwd(), 'src', 'data', 'schools_seoul.json');
 const OUTPUT_DIR = path.join(process.cwd(), 'public', 'rank');
-const SITEMAP_PATH = path.join(process.cwd(), 'public', 'sitemap.xml');
+const SITEMAP_PATH = path.join(process.cwd(), 'sitemap.xml');
 
 if (!fs.existsSync(OUTPUT_DIR)) {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -1461,25 +1461,29 @@ console.log(`--- 총 ${generatedUrls.length}개 정적 랭킹 페이지 생성 �
 // 4. sitemap.xml 에 79개 정적 랭킹 URL 자동 추가/동기화
 // ============================================================================
 console.log('--- sitemap.xml 정적 랭킹 URL 동기화 시작 ---');
-let sitemapXml = fs.readFileSync(SITEMAP_PATH, 'utf8');
+if (!fs.existsSync(SITEMAP_PATH)) {
+  console.log('✓ 기준 sitemap.xml이 없어 랭킹 URL 동기화를 건너뜁니다.');
+} else {
+  let sitemapXml = fs.readFileSync(SITEMAP_PATH, 'utf8');
 
-// 기존 등록된 url들 외에 신규 generatedUrls 추가
-const sitemapUrlEntries = generatedUrls.map(url => {
-  // 우선순위: 허브 0.9, 서울 전체 0.9, 구별 0.8
-  const priority = url.includes('seoul-high.html') || url.includes('index.html') ? '0.9' : '0.8';
-  return `  <url>
+  // 기존 등록된 url들 외에 신규 generatedUrls 추가
+  const sitemapUrlEntries = generatedUrls.map(url => {
+    // 우선순위: 허브 0.9, 서울 전체 0.9, 구별 0.8
+    const priority = url.includes('seoul-high.html') || url.includes('index.html') ? '0.9' : '0.8';
+    return `  <url>
     <loc>${url}</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>${priority}</priority>
   </url>`;
-}).join('\n');
+  }).join('\n');
 
-// </urlset> 직전에 삽입 (기존 rank url이 없을 경우)
-if (!sitemapXml.includes('/rank/index.html')) {
-  sitemapXml = sitemapXml.replace('</urlset>', `  <!-- 2026 서울 학교 순위 정적 랭킹 페이지 79개 -->\n${sitemapUrlEntries}\n</urlset>`);
-  fs.writeFileSync(SITEMAP_PATH, sitemapXml, 'utf8');
-  console.log(`✓ sitemap.xml 에 ${generatedUrls.length}개 랭킹 URL 추가 완료`);
-} else {
-  console.log('✓ sitemap.xml 에 이미 rank URL이 존재하여 보존함');
+  // </urlset> 직전에 삽입 (기존 rank url이 없을 경우)
+  if (!sitemapXml.includes('/rank/index.html')) {
+    sitemapXml = sitemapXml.replace('</urlset>', `  <!-- 2026 서울 학교 순위 정적 랭킹 페이지 79개 -->\n${sitemapUrlEntries}\n</urlset>`);
+    fs.writeFileSync(SITEMAP_PATH, sitemapXml, 'utf8');
+    console.log(`✓ sitemap.xml 에 ${generatedUrls.length}개 랭킹 URL 추가 완료`);
+  } else {
+    console.log('✓ sitemap.xml 에 이미 rank URL이 존재하여 보존함');
+  }
 }
