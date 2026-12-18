@@ -309,11 +309,13 @@ window.openSidebarLogin = function () {
     const sidebar = document.querySelector('.sidebar-section');
     const btnToggle = document.getElementById('btnToggleSidebarTop');
 
-    if (sidebar) {
-        sidebar.style.display = 'flex';
-    }
-    if (container) {
-        container.classList.add('sidebar-open');
+    if (!container || !container.classList.contains('mypage-drawer-open')) {
+        if (sidebar) {
+            sidebar.style.display = 'flex';
+        }
+        if (container) {
+            container.classList.add('sidebar-open');
+        }
     }
     if (btnToggle) {
         btnToggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
@@ -1495,6 +1497,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return ordinals[idx] || `${idx + 1}째`;
     }
 
+    window.selectChildProfileById = function (childId) {
+        if (!childId) return;
+        selectedChildId = childId;
+        window.selectedChildId = childId;
+        if (settingsChildSelect) settingsChildSelect.value = childId;
+        if (settingsChildSelectPc) settingsChildSelectPc.value = childId;
+        updateFormWithSelectedChild();
+        renderChildPillTabs();
+        if (typeof window.syncDesktopDashboardChildSelector === 'function') window.syncDesktopDashboardChildSelector();
+        if (typeof window.syncDesktopDashboardKpis === 'function') window.syncDesktopDashboardKpis();
+    };
+
     // 자녀 알약(Pill) 탭 바 동적 렌더링 (시안 100% 매칭 - PC 및 모바일 공용)
     function renderChildPillTabs() {
         const containers = [
@@ -1520,10 +1534,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 btn.addEventListener('click', () => {
                     selectedChildId = child.id;
+                    window.selectedChildId = child.id;
                     if (settingsChildSelect) settingsChildSelect.value = child.id;
                     if (settingsChildSelectPc) settingsChildSelectPc.value = child.id;
                     updateFormWithSelectedChild();
                     renderChildPillTabs();
+                    if (typeof window.syncDesktopDashboardChildSelector === 'function') window.syncDesktopDashboardChildSelector();
+                    if (typeof window.syncDesktopDashboardKpis === 'function') window.syncDesktopDashboardKpis();
                 });
 
                 container.appendChild(btn);
@@ -2660,6 +2677,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 설정/마이페이지 모달 토글 및 안전한 동기화 함수 (학교 선택 상태에 영향 주지 않고 해당 카드 위에 노출)
     window.toggleSettingsModal = async function () {
+        // 데스크톱 웹에서는 우측 마이페이지 사이드바 전환 구조로 위임
+        if (window.innerWidth > 768 && typeof window.setDesktopViewMode === 'function') {
+            const container = document.querySelector('.app-container');
+            const isDrawerOpen = !!(container && container.classList.contains('mypage-drawer-open'));
+            await window.setDesktopViewMode(isDrawerOpen ? 'map' : 'mypage');
+            return;
+        }
         if (window.__isTogglingSettingsModal) return;
         window.__isTogglingSettingsModal = true;
 
@@ -6228,8 +6252,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const container = document.querySelector('.app-container');
             const sidebar = document.querySelector('.sidebar-section');
             if (window.innerWidth > 1024) {
-                if (container) container.classList.add('sidebar-open');
-                if (sidebar && sidebar.style.display === 'none') sidebar.style.display = 'block';
+                if (!container || !container.classList.contains('mypage-drawer-open')) {
+                    if (container) container.classList.add('sidebar-open');
+                    if (sidebar && sidebar.style.display === 'none') sidebar.style.display = 'block';
+                }
             }
 
             // 🌟 선택된 학교 핀이 지도(mapMarkers)에 아직 없다면 즉시 생성 및 지도에 즉시 노출
@@ -10176,12 +10202,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isMainOpen = mainSidebar && window.getComputedStyle(mainSidebar).display !== 'none';
                 const sidebarWidth = isMainOpen ? ((mainSidebar.offsetWidth > 0) ? mainSidebar.offsetWidth : 500) : 0;
                 
+                const containerEl = document.querySelector('.app-container');
                 let listWidth = 0;
-                if (housingSidebar && window.getComputedStyle(housingSidebar).display !== 'none' && housingSidebar.offsetWidth > 0) {
+                if (containerEl && containerEl.classList.contains('housing-open') && housingSidebar && window.getComputedStyle(housingSidebar).display !== 'none' && housingSidebar.offsetWidth > 0) {
                     listWidth = housingSidebar.offsetWidth || 340;
-                } else if (academySidebar && window.getComputedStyle(academySidebar).display !== 'none' && academySidebar.offsetWidth > 0) {
+                } else if (containerEl && containerEl.classList.contains('academy-open') && academySidebar && window.getComputedStyle(academySidebar).display !== 'none' && academySidebar.offsetWidth > 0) {
                     listWidth = academySidebar.offsetWidth || 340;
-                } else if (eduSidebar && window.getComputedStyle(eduSidebar).display !== 'none' && eduSidebar.offsetWidth > 0) {
+                } else if (containerEl && containerEl.classList.contains('edu-culture-open') && eduSidebar && window.getComputedStyle(eduSidebar).display !== 'none' && eduSidebar.offsetWidth > 0) {
                     listWidth = eduSidebar.offsetWidth || 340;
                 } else {
                     listWidth = 0; // 사이드 리스트가 닫혀있을 때는 정확히 0
@@ -10223,7 +10250,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // 화면 밖이거나 투영 계산 불가 시: 지도의 중심을 학원으로 잡고 가시 영역 오프셋을 딱 1회 정확하게 보정
+            // 화면 밖이거나 투영 계산 불가 시: 지도의 중심을 핀으로 잡고 다음 프레임에 가시 영역 오프셋을 보정
             if (typeof mapObj.setCenter === 'function') {
                 mapObj.setCenter(pos);
             } else if (typeof mapObj.panTo === 'function') {
@@ -10231,7 +10258,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if ((offsetX !== 0 || offsetY !== 0) && typeof mapObj.panBy === 'function') {
-                mapObj.panBy(offsetX, offsetY);
+                requestAnimationFrame(() => {
+                    mapObj.panBy(offsetX, offsetY);
+                });
             }
         };
         window.checkAndAdjustMapForHousingPin = window.checkAndAdjustMapForAcademyPin;
@@ -22406,8 +22435,6 @@ window.onMobileNavClick = function (menu, btnEl) {
             if (typeof window.updateAuthUI === 'function') {
                 window.updateAuthUI();
             }
-            const myActivityMobile = document.getElementById('settingsMyActivitySectionMobile');
-            if (myActivityMobile) myActivityMobile.style.display = 'flex';
             if (typeof window.switchMypageTab === 'function') {
                 window.switchMypageTab('child');
             }
@@ -22520,25 +22547,12 @@ window.addEventListener('resize', function () {
         const academySidebar = document.getElementById('academySidebar');
         const container = document.querySelector('.app-container');
 
-        // PC 화면으로 복원 시 모바일에서 적용된 인라인 display 스타일을 flex로 복구
-        if (sidebar) {
+        // PC 화면으로 복원 시 모바일에서 적용된 인라인 display 스타일을 flex로 복구 (마이페이지 열림 상태 제외)
+        if (sidebar && (!container || !container.classList.contains('mypage-drawer-open'))) {
             sidebar.style.display = 'flex';
         }
         if (academySidebar && academySidebar.style.display === 'none') {
             academySidebar.style.display = '';
-        }
-
-        // PC 화면으로 복원 시 모바일에서 적용된 인라인 display 스타일을 flex로 복구
-        if (sidebar) {
-            sidebar.style.display = 'flex';
-        }
-        if (academySidebar && academySidebar.style.display === 'none') {
-            academySidebar.style.display = '';
-        }
-
-        // PC 화면에서는 우측 사이드바가 기본적으로 열려있도록 클래스 복구
-        if (container && !container.classList.contains('sidebar-open')) {
-            container.classList.add('sidebar-open');
         }
 
         // 학부모 필터 설정창 PC 뷰 복원 시 map-search-container 내부로 복귀 및 스타일 초기화
@@ -25313,7 +25327,7 @@ const initMobileAndZoneModules = () => {
             // 6) 클릭한 학원 핀 위치 노출 및 플로팅 라벨 표시
             // 🌟 학원 리스트에서 학원 선택 시에는 선택한 학교의 위치가 왼쪽으로 밀리지 않도록 지도 위치를 절대 변경하지 않음!
             // (지도 위의 학원 핀을 직접 클릭하여 상세를 연 경우에만 지도 중앙 정렬 수행)
-            const isFromList = Boolean(window.__openingAcademyFromList || isAcaSideAlreadyOpen);
+            const isFromList = Boolean(window.__openingAcademyFromList);
             if (!isFromList && window.isOpeningFromAcademyPin && xCoord && yCoord && typeof window.checkAndAdjustMapForAcademyPin === 'function') {
                 setTimeout(() => {
                     window.checkAndAdjustMapForAcademyPin(xCoord, yCoord);
@@ -25673,7 +25687,10 @@ const initMobileAndZoneModules = () => {
             }
 
             const hSide = document.getElementById('housingSidebar');
-            const isHousingSideAlreadyOpen = hSide && (hSide.style.display === 'flex' || hSide.offsetWidth > 0);
+            const isHousingSideAlreadyOpen = Boolean(
+                container && container.classList.contains('housing-open') &&
+                hSide && window.getComputedStyle(hSide).display !== 'none' && hSide.offsetWidth > 0
+            );
             if (!isHousingSideAlreadyOpen) {
                 if (typeof window.toggleHousingSidebar === 'function') {
                     window.toggleHousingSidebar(true);
@@ -25854,13 +25871,18 @@ const initMobileAndZoneModules = () => {
             }
 
             // 5) 클릭한 주택 핀 위치 노출 (리스트에서 클릭 시에는 지도 위치를 변경하지 않고 고정)
-            const isFromHList = Boolean(window.__openingHousingFromList || isHousingSideAlreadyOpen);
+            const isFromHList = Boolean(window.__openingHousingFromList);
             const xCoord = place ? (place.x || place.lng) : '';
             const yCoord = place ? (place.y || place.lat) : '';
             if (!isFromHList && window.isOpeningFromHousingPin && xCoord && yCoord && typeof window.checkAndAdjustMapForHousingPin === 'function') {
                 setTimeout(() => {
                     window.checkAndAdjustMapForHousingPin(xCoord, yCoord);
                 }, 60);
+                if (!isHousingSideAlreadyOpen) {
+                    setTimeout(() => {
+                        window.checkAndAdjustMapForHousingPin(xCoord, yCoord);
+                    }, 380);
+                }
             }
 
             // 6) 🌟 주택 상세가 노출되어 있을 때 해당 주택 핀의 플로팅 라벨 자동 노출 (지도는 고정)
@@ -28730,11 +28752,13 @@ const initMobileAndZoneModules = () => {
                 const sidebar = document.querySelector('.sidebar-section');
                 const btnToggle = document.getElementById('btnToggleSidebarTop');
 
-                if (sidebar) {
-                    sidebar.style.display = 'flex';
-                }
-                if (container) {
-                    container.classList.add('sidebar-open');
+                if (!container || !container.classList.contains('mypage-drawer-open')) {
+                    if (sidebar) {
+                        sidebar.style.display = 'flex';
+                    }
+                    if (container) {
+                        container.classList.add('sidebar-open');
+                    }
                 }
                 if (btnToggle) {
                     btnToggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
@@ -29241,7 +29265,7 @@ const initMobileAndZoneModules = () => {
 
                     if (childPC) childPC.style.display = 'none';
                     if (childMobile) childMobile.style.display = 'none';
-                    if (myActivityMobile) myActivityMobile.style.display = 'flex';
+                    if (myActivityMobile) myActivityMobile.style.display = 'none';
                     if (neisBannerMobile) neisBannerMobile.style.display = 'none';
                     if (neisMobile) neisMobile.style.display = 'flex';
                     if (opacityPC) opacityPC.style.display = 'none';
@@ -30195,12 +30219,43 @@ const initMobileAndZoneModules = () => {
                         return;
                     }
 
+                    // 대시보드 전체 화면이 열려 있으면 모달이 아닌 대시보드 워크스페이스 내 통합 뷰로 전환
+                    const appContainer = document.querySelector('.app-container');
+                    const inlineHost = document.getElementById('desktopNeisInlineHost');
+                    if (window.innerWidth > 768 && appContainer && appContainer.classList.contains('mypage-drawer-open') && inlineHost) {
+                        if (!window.__neisOrigParent && m.parentNode && m.parentNode !== inlineHost) {
+                            window.__neisOrigParent = m.parentNode;
+                            window.__neisOrigNextSibling = m.nextSibling;
+                        }
+                        if (m.parentNode !== inlineHost) {
+                            inlineHost.appendChild(m);
+                        }
+                        if (typeof window.setDashboardSection === 'function') {
+                            window.setDashboardSection('neis', null, targetTab);
+                        } else {
+                            inlineHost.style.display = 'block';
+                        }
+                        m.style.display = 'block';
+                        window.switchNEISTab(targetTab);
+                        const drawerBody = document.getElementById('desktopMypageDrawerBody');
+                        if (drawerBody) drawerBody.scrollTop = 0;
+                        return;
+                    }
+
+                    // 지도/사이드바 뷰로 복귀해 열 경우 원래 사이드바 위치로 복원
+                    if (window.__neisOrigParent && m.parentNode !== window.__neisOrigParent) {
+                        if (window.__neisOrigNextSibling && window.__neisOrigNextSibling.parentNode === window.__neisOrigParent) {
+                            window.__neisOrigParent.insertBefore(m, window.__neisOrigNextSibling);
+                        } else {
+                            window.__neisOrigParent.appendChild(m);
+                        }
+                    }
+
                     // 사이드바가 닫혀있다면 사이드바 열기
                     const sb = document.querySelector('.sidebar-section');
                     if (sb && sb.style.display === 'none' && typeof toggleSidebar === 'function') {
                         toggleSidebar();
                     }
-                    const appContainer = document.querySelector('.app-container');
                     if (appContainer && !appContainer.classList.contains('sidebar-open') && typeof toggleSidebar === 'function') {
                         toggleSidebar();
                     }
@@ -30230,6 +30285,16 @@ const initMobileAndZoneModules = () => {
                     m.style.display = 'none';
                 }
 
+                const inlineHost = document.getElementById('desktopNeisInlineHost');
+                if (inlineHost && inlineHost.style.display !== 'none') {
+                    if (typeof window.setDashboardSection === 'function') {
+                        window.setDashboardSection('overview');
+                    } else {
+                        inlineHost.style.display = 'none';
+                    }
+                    return;
+                }
+
                 const wasFromMypage = window.__openedNEISFromMypage;
                 window.__openedNEISFromMypage = false;
 
@@ -30250,6 +30315,11 @@ const initMobileAndZoneModules = () => {
             };
 
             window.switchNEISTab = function (tabName, btnEl) {
+                // 대시보드 좌측 사이드 메뉴 active 상태도 함께 동기화
+                const appContainer = document.querySelector('.app-container');
+                if (appContainer && appContainer.classList.contains('mypage-drawer-open') && typeof window.setDashboardSection === 'function') {
+                    window.setDashboardSection('neis', null, tabName);
+                }
                 // ⚠️ 성적/내신 정밀 진단 및 AI 맞춤 학원 탭 선택 시 자녀 정보 등록 여부 확인
                 if ((tabName === 'grades' || tabName === 'academy') && typeof window.checkHasRegisteredChild === 'function' && !window.checkHasRegisteredChild()) {
                     alert('자녀 정보가 등록되어 있지 않습니다.\n먼저 자녀 정보를 등록해 주세요.', () => {
@@ -30673,22 +30743,39 @@ const initMobileAndZoneModules = () => {
 
         window.switchNEISChild = function (childId) {
             if (!childId) return;
-            if (typeof selectedChildId !== 'undefined') selectedChildId = childId;
             window.selectedChildId = childId;
             try {
                 localStorage.setItem('learnmap_default_child_id', childId);
             } catch (e) { }
-            const settingsChildSelect = document.getElementById('settingsChildSelect');
-            const settingsChildSelectPc = document.getElementById('settingsChildSelect-pc');
-            if (settingsChildSelect) settingsChildSelect.value = childId;
-            if (settingsChildSelectPc) settingsChildSelectPc.value = childId;
-            if (typeof updateFormWithSelectedChild === 'function') updateFormWithSelectedChild();
-            if (typeof renderChildPillTabs === 'function') renderChildPillTabs();
+            // 학생 변경 시 탭별 캐시(학사일정·급식·AI 학원 추천) 초기화하여 선택 학생 기준으로 재조회
+            window.__neisScheduleState = null;
+            window.__neisMealsState = null;
+            window.__aiAcademyAnalysisCache = null;
+
+            if (typeof window.selectChildProfileById === 'function') {
+                window.selectChildProfileById(childId);
+            } else {
+                const settingsChildSelect = document.getElementById('settingsChildSelect');
+                const settingsChildSelectPc = document.getElementById('settingsChildSelect-pc');
+                if (settingsChildSelect) settingsChildSelect.value = childId;
+                if (settingsChildSelectPc) settingsChildSelectPc.value = childId;
+                if (typeof window.syncDesktopDashboardChildSelector === 'function') window.syncDesktopDashboardChildSelector();
+                if (typeof window.syncDesktopDashboardKpis === 'function') window.syncDesktopDashboardKpis();
+            }
+            const dashGlobalChildSelect = document.getElementById('dashGlobalChildSelect');
+            if (dashGlobalChildSelect) dashGlobalChildSelect.value = childId;
+
             if (typeof onMapAction === 'function') onMapAction();
             if (typeof window.renderNEISTabContent === 'function') {
-                const activeTabBtn = document.querySelector('.neis-tab-btn.active');
-                const curTab = activeTabBtn ? activeTabBtn.dataset.tab : 'sync';
-                window.renderNEISTabContent(curTab);
+                const neisInlineHost = document.getElementById('desktopNeisInlineHost');
+                const isInlineVisible = !!(neisInlineHost && neisInlineHost.style.display !== 'none');
+                const neisModal = document.getElementById('neisModal');
+                const isNeisVisible = isInlineVisible || !!(neisModal && neisModal.style.display !== 'none' && neisModal.style.display !== '');
+                if (isNeisVisible) {
+                    const activeTabBtn = document.querySelector('.neis-tab-btn.active');
+                    const curTab = activeTabBtn ? activeTabBtn.dataset.tab : 'sync';
+                    window.renderNEISTabContent(curTab);
+                }
             }
         };
 
@@ -30701,10 +30788,13 @@ const initMobileAndZoneModules = () => {
                 ? window.getValidRegisteredChildren()
                 : [];
 
-            let curChildId = (typeof selectedChildId !== 'undefined' && selectedChildId)
-                ? selectedChildId
-                : (window.selectedChildId || localStorage.getItem('learnmap_default_child_id'));
-            let activeChild = currentChildProfiles.find(c => c && c.id === curChildId) || currentChildProfiles[0] || null;
+            let curChildId = window.selectedChildId
+                || localStorage.getItem('learnmap_default_child_id')
+                || (typeof selectedChildId !== 'undefined' ? selectedChildId : null);
+            let activeChild = currentChildProfiles.find(c => c && String(c.id) === String(curChildId)) || currentChildProfiles[0] || null;
+            if (activeChild && !window.selectedChildId) {
+                window.selectedChildId = activeChild.id;
+            }
 
             let savedNeisProfile = null;
             try {
@@ -31637,7 +31727,7 @@ const initMobileAndZoneModules = () => {
                     <span style="font-size: 10.5px; color: #94a3b8; margin-left: auto; white-space: nowrap;">총 ${allMeals.length}일치 식단 연동 중</span>
                 </div>
 
-                <!-- 알레르기 위험 경고 배너 (해당 일자 식단에 알레르기 반찬이 있는 경우) -->
+                <!-- 알레르기 위험 경고 또는 안심 배너 -->
                 ${totalRisks.length > 0 ? `
                     <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 11.5px; color: #991b1b; display: flex; align-items: flex-start; gap: 6px;">
                         <span style="font-size: 13px;">⚠️</span>
@@ -31645,7 +31735,14 @@ const initMobileAndZoneModules = () => {
                             <strong>알레르기 주의:</strong> 이 날 급식에 등록된 자녀 알레르기 유발 식품(<strong>${totalRisks.map(r => (r.matchedAllergies || []).join(',')).filter(Boolean).join(', ')}</strong>)이 포함되어 있습니다.
                         </div>
                     </div>
-                ` : ''}
+                ` : (userAllergies.length > 0 ? `
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 11.5px; color: #166534; display: flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 13px;">✅</span>
+                        <div>
+                            <strong>알레르기 안심:</strong> 등록된 알레르기(<strong>${userAllergies.join(', ')}</strong>) 유발 식품이 이 날 식단에 없습니다.
+                        </div>
+                    </div>
+                ` : '')}
 
                 <!-- 반찬 리스트 -->
                 ${menuItemsHtml}
@@ -31677,12 +31774,25 @@ const initMobileAndZoneModules = () => {
                     window.renderNEISMealView();
                 };
 
+                const allergyBadgesHtml = (currentAllergies && currentAllergies.length > 0)
+                    ? currentAllergies.map(a => `<span style="display:inline-flex;align-items:center;gap:4px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;">⚠️ ${a}</span>`).join('')
+                    : `<span style="font-size:12px;color:#64748b;">등록된 알레르기 식품이 없습니다.</span>`;
+
                 // 로딩 플레이스홀더 렌더링
                 el.innerHTML = `
             <div class="neis-card" style="background: #f0fdf4; border: 1px solid #bbf7d0; margin-bottom: 12px;">
                 <h4 style="margin: 0 0 4px 0; font-size: 13.5px; font-weight: 800; color: #166534;">🏃 PAPS 학생건강체력평가</h4>
                 <div style="font-size: 12px; color: #15803d;">
                     체력 등급: <strong style="font-size: 13px;">${healthObj.papsGrade || 1}등급 (우수)</strong> | 체질량: <strong>${healthObj.bmiStatus || '표준'}</strong>
+                </div>
+            </div>
+            <div class="neis-card" style="background: #fffdf5; border: 1px solid #fde68a; margin-bottom: 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <h4 style="margin: 0; font-size: 13.5px; font-weight: 800; color: #92400e;">🥗 ${currentChildName || '자녀'} 등록 알레르기 현황</h4>
+                    <button type="button" onclick="if(window.setDashboardSection){window.setDashboardSection('overview');} setTimeout(()=>{const inp=document.getElementById('settingsChildAllergies-pc');if(inp){inp.scrollIntoView({behavior:'smooth',block:'center'});inp.focus();}},120);" style="background:#ffffff;border:1px solid #fcd34d;color:#b45309;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">알레르기 설정 →</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    ${allergyBadgesHtml}
                 </div>
             </div>
             <div class="neis-card" id="neisLiveMealsContainer">
@@ -32922,6 +33032,383 @@ if (document.readyState === 'loading') {
         }
     };
 })();
+
+// =========================================================================
+// 데스크톱 웹 전용: "지도 ↔ 마이페이지" 전환 토글 및 사이드바 제어
+// =========================================================================
+(function initDesktopViewSwitcher() {
+    let isMounted = false;
+    let resizeTimers = [];
+
+    function isDesktopWeb() {
+        return window.innerWidth > 768;
+    }
+
+    function triggerMapLayoutSync() {
+        resizeTimers.forEach(t => clearTimeout(t));
+        resizeTimers = [
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 160),
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 340)
+        ];
+    }
+
+    function isLoggedInParent() {
+        try {
+            const raw = localStorage.getItem('learnmap_current_user');
+            if (!raw) return false;
+            const u = JSON.parse(raw);
+            return !!(u && u.email && u.email !== 'guest@learnmap.kr' && !u.isGuest);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function formatChildGradeShort(rawGrade) {
+        const g = String(rawGrade || '').trim();
+        if (!g) return '';
+        if (g.startsWith('e')) return `초${g.slice(1)}`;
+        if (g.startsWith('m')) return `중${g.slice(1)}`;
+        if (g.startsWith('h')) return `고${g.slice(1)}`;
+        return `${g}학년`;
+    }
+
+    function syncDesktopDashboardChildSelector() {
+        const box = document.getElementById('dashGlobalChildBox');
+        const sel = document.getElementById('dashGlobalChildSelect');
+        if (!box || !sel) return;
+        const children = typeof window.getValidRegisteredChildren === 'function'
+            ? window.getValidRegisteredChildren()
+            : [];
+        if (!isLoggedInParent() || children.length === 0) {
+            box.style.display = 'none';
+            sel.innerHTML = '';
+            return;
+        }
+        const curId = String(window.selectedChildId || localStorage.getItem('learnmap_default_child_id') || children[0].id || '');
+        sel.innerHTML = children.map(c => {
+            const gradeStr = formatChildGradeShort(c.grade);
+            const label = `${c.name || '자녀'}${gradeStr ? ` · ${gradeStr}` : ''} (${c.schoolName || '학교 미지정'})`;
+            const selected = String(c.id) === curId ? 'selected' : '';
+            return `<option value="${c.id}" ${selected}>${label}</option>`;
+        }).join('');
+        box.style.display = 'block';
+    }
+    window.syncDesktopDashboardChildSelector = syncDesktopDashboardChildSelector;
+    window.syncDesktopDashboardKpis = syncDesktopDashboardKpis;
+
+    function syncDesktopDashboardKpis() {
+        const avgEl = document.getElementById('avgScoreDisplay');
+        const rankEl = document.getElementById('schoolRankEstimateDisplay');
+        const stabEl = document.getElementById('stabilityBadgeDisplay');
+        const kpiAvg = document.getElementById('dashKpiAvgScore');
+        const kpiRank = document.getElementById('dashKpiRankEst');
+        const kpiStab = document.getElementById('dashKpiStability');
+
+        if (kpiAvg && avgEl) kpiAvg.textContent = `${avgEl.textContent.trim() || '--'}점`;
+        if (kpiRank && rankEl) kpiRank.textContent = rankEl.textContent.trim() || '성적 분석 대기';
+        if (kpiStab && stabEl) kpiStab.textContent = stabEl.textContent.trim() || '분석 중';
+
+        const countCards = (listId) => {
+            const el = document.getElementById(listId);
+            if (!el) return 0;
+            // 빈 안내 문구가 아닌 실제 저장 카드 개수 계산
+            const items = el.querySelectorAll('.mypage-fav-item, .fav-item-card, [data-school-id], [data-academy-id], [data-housing-id], button[onclick*="remove"]');
+            if (items.length > 0) return el.querySelectorAll('button[onclick*="remove"], .mypage-fav-item, .fav-item-card').length || items.length;
+            const text = (el.textContent || '').trim();
+            if (!text || text.includes('없습니다')) return 0;
+            return el.children.length;
+        };
+
+        const sCount = countCards('mypageFavoriteSchoolsListPC');
+        const aCount = countCards('mypageFavoriteAcademiesListPC');
+        const hCount = countCards('mypageFavoriteHousingListPC');
+
+        const kpiSchools = document.getElementById('dashKpiFavSchools');
+        const kpiEtc = document.getElementById('dashKpiFavEtc');
+        const kpiEtcSub = document.getElementById('dashKpiFavEtcSub');
+        if (kpiSchools) kpiSchools.textContent = `${sCount}개`;
+        if (kpiEtc) kpiEtc.textContent = `${aCount + hCount}건`;
+        if (kpiEtcSub) kpiEtcSub.textContent = `학원 ${aCount} · 주거 ${hCount}`;
+    }
+
+    function syncDesktopMypageAuthState() {
+        const guestHero = document.getElementById('desktopMypageGuestHero');
+        const kpiStrip = document.getElementById('desktopDashboardKpiStrip');
+        const drawerBody = document.getElementById('desktopMypageDrawerBody');
+        const accountBox = document.getElementById('dashNavAccountBox');
+        const userChip = document.getElementById('dashNavUserChip');
+        const loggedIn = isLoggedInParent();
+        if (guestHero) guestHero.style.display = loggedIn ? 'none' : 'block';
+        if (kpiStrip) kpiStrip.style.display = loggedIn ? 'grid' : 'none';
+        if (drawerBody) drawerBody.classList.toggle('is-logged-in', loggedIn);
+        if (accountBox) accountBox.style.display = (loggedIn && isMounted) ? 'flex' : 'none';
+        if (userChip) {
+            userChip.style.display = (loggedIn && isMounted) ? 'flex' : 'none';
+            if (loggedIn) {
+                const nameEl = document.getElementById('dashNavUserName');
+                const emailEl = document.getElementById('dashNavUserEmail');
+                const srcName = document.getElementById('settingsAuthUserName');
+                const srcEmail = document.getElementById('settingsAuthUserEmail');
+                if (nameEl && srcName) nameEl.textContent = srcName.textContent.trim() || '학부모 회원';
+                if (emailEl && srcEmail) emailEl.textContent = srcEmail.textContent.trim() || '';
+            }
+        }
+        if (loggedIn) {
+            // 대시보드 진입 시 자녀 성적 분석 카드가 기본적으로 펼쳐져 보이도록 처리 + 기본 페이지 클래스 보장
+            const childBody = document.getElementById('settingsChildSectionBody');
+            if (childBody && childBody.style.display === 'none') {
+                childBody.style.display = 'block';
+            }
+            if (drawerBody && !drawerBody.classList.contains('is-neis-mode') && !drawerBody.classList.contains('is-page-favorites') && !drawerBody.classList.contains('is-page-prefs')) {
+                drawerBody.classList.add('is-page-overview');
+            }
+            syncDesktopDashboardChildSelector();
+            syncDesktopDashboardKpis();
+        } else {
+            syncDesktopDashboardChildSelector();
+        }
+    }
+
+    function mountDesktopMypageContent() {
+        if (isMounted || !isDesktopWeb()) return;
+        const drawerBody = document.getElementById('desktopMypageDrawerBody');
+        const accountBox = document.getElementById('dashNavAccountBox');
+        const pcContent = document.querySelector('#settingsModal .pc-settings-content');
+        if (!drawerBody || !pcContent) return;
+
+        drawerBody.appendChild(pcContent);
+
+        const btnToggleChild = document.getElementById('btnToggleChildCard');
+        if (btnToggleChild) btnToggleChild.style.setProperty('display', 'none', 'important');
+
+        if (accountBox) {
+            const btnEdit = document.getElementById('btnSettingsEditProfile');
+            const btnLogout = document.getElementById('btnSettingsLogout');
+            const btnPartner = document.getElementById('btnSettingsSwitchPartner');
+
+            if (btnPartner) {
+                accountBox.appendChild(btnPartner);
+            }
+            if (btnEdit || btnLogout) {
+                const row = document.createElement('div');
+                row.className = 'dash-nav-account-row';
+                if (btnEdit) row.appendChild(btnEdit);
+                if (btnLogout) row.appendChild(btnLogout);
+                accountBox.appendChild(row);
+            }
+        }
+
+        isMounted = true;
+        syncDesktopMypageAuthState();
+    }
+
+    window.setDashboardSection = function (section, scrollTargetId = null, neisTab = null) {
+        const drawerBody = document.getElementById('desktopMypageDrawerBody');
+        const inlineHost = document.getElementById('desktopNeisInlineHost');
+        const kpiStrip = document.getElementById('desktopDashboardKpiStrip');
+        const navMap = {
+            overview: document.getElementById('dashNavOverview'),
+            favorites: document.getElementById('dashNavFavorites'),
+            prefs: document.getElementById('dashNavPrefs'),
+            sync: document.getElementById('dashNavSync'),
+            grades: document.getElementById('dashNavGrades'),
+            academy: document.getElementById('dashNavAcademy'),
+            record: document.getElementById('dashNavRecord'),
+            schedule: document.getElementById('dashNavSchedule'),
+            health: document.getElementById('dashNavHealth')
+        };
+
+        Object.values(navMap).forEach(el => {
+            if (el) el.classList.remove('active');
+        });
+        if (drawerBody) {
+            drawerBody.classList.remove('is-neis-mode', 'is-page-overview', 'is-page-favorites', 'is-page-prefs');
+        }
+
+        if (section === 'neis') {
+            if (drawerBody) drawerBody.classList.add('is-neis-mode');
+            if (kpiStrip) kpiStrip.style.display = 'none';
+            if (inlineHost) inlineHost.style.display = 'block';
+            const activeNav = navMap[neisTab || 'sync'] || navMap.sync;
+            if (activeNav) activeNav.classList.add('active');
+        } else if (section === 'favorites') {
+            if (drawerBody) drawerBody.classList.add('is-page-favorites');
+            if (kpiStrip) kpiStrip.style.display = 'none';
+            if (inlineHost) inlineHost.style.display = 'none';
+            if (navMap.favorites) navMap.favorites.classList.add('active');
+            if (drawerBody) drawerBody.scrollTop = 0;
+        } else if (section === 'prefs') {
+            if (drawerBody) drawerBody.classList.add('is-page-prefs');
+            if (kpiStrip) kpiStrip.style.display = 'none';
+            if (inlineHost) inlineHost.style.display = 'none';
+            if (navMap.prefs) navMap.prefs.classList.add('active');
+            if (drawerBody) drawerBody.scrollTop = 0;
+        } else {
+            if (drawerBody) drawerBody.classList.add('is-page-overview');
+            if (kpiStrip) kpiStrip.style.display = isLoggedInParent() ? 'grid' : 'none';
+            if (inlineHost) inlineHost.style.display = 'none';
+            if (navMap.overview) navMap.overview.classList.add('active');
+            if (scrollTargetId) {
+                const target = document.getElementById(scrollTargetId);
+                if (target) {
+                    setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+                }
+            } else if (drawerBody) {
+                drawerBody.scrollTop = 0;
+            }
+        }
+    };
+
+    window.setDesktopViewMode = async function (mode) {
+        if (!isDesktopWeb()) return;
+        const targetMode = mode === 'mypage' ? 'mypage' : 'map';
+        const container = document.querySelector('.app-container');
+        const switcher = document.getElementById('desktopViewSwitch');
+        const btnMap = document.getElementById('btnSwitchToMap');
+        const btnMypage = document.getElementById('btnSwitchToMypage');
+        const drawer = document.getElementById('desktopMypageDrawer');
+
+        if (switcher) switcher.setAttribute('data-active', targetMode);
+        if (btnMap) {
+            btnMap.classList.toggle('active', targetMode === 'map');
+            btnMap.setAttribute('aria-selected', targetMode === 'map' ? 'true' : 'false');
+        }
+        if (btnMypage) {
+            btnMypage.classList.toggle('active', targetMode === 'mypage');
+            btnMypage.setAttribute('aria-selected', targetMode === 'mypage' ? 'true' : 'false');
+        }
+
+        if (!container || !drawer) return;
+
+        if (targetMode === 'mypage') {
+            mountDesktopMypageContent();
+            window.__wasSidebarOpenBeforeMypage = container.classList.contains('sidebar-open');
+            container.classList.remove('sidebar-open');
+            const sb = document.querySelector('.sidebar-section');
+            if (sb) sb.style.display = 'none';
+            const nm = document.getElementById('neisModal');
+            if (nm) nm.style.display = 'none';
+            const t = document.getElementById('tutorialSidebarCard');
+            if (t) t.style.display = 'none';
+
+            container.classList.add('mypage-drawer-open');
+            drawer.setAttribute('aria-hidden', 'false');
+            triggerMapLayoutSync();
+
+            try {
+                if (typeof window.updateAuthUI === 'function') window.updateAuthUI();
+                syncDesktopMypageAuthState();
+                if (typeof loadChildProfilesFromSupabase === 'function') {
+                    await loadChildProfilesFromSupabase({ centerMap: false, preserveCurrentSchool: true });
+                }
+                if (typeof updateFavUI === 'function') updateFavUI();
+                if (typeof window.updateMypageFavoriteAcademiesUI === 'function') window.updateMypageFavoriteAcademiesUI();
+                if (typeof window.updateMypageFavoriteHousingsUI === 'function') window.updateMypageFavoriteHousingsUI();
+                if (typeof updateMypageComparisonUI === 'function') updateMypageComparisonUI();
+                if (typeof updateMypageSimulationUI === 'function') updateMypageSimulationUI();
+                if (typeof window.applyChildSettingsCardCollapseState === 'function') window.applyChildSettingsCardCollapseState();
+                const childBody = document.getElementById('settingsChildSectionBody');
+                if (isLoggedInParent() && childBody) childBody.style.display = 'block';
+                syncDesktopDashboardChildSelector();
+                syncDesktopDashboardKpis();
+            } catch (err) {
+                console.warn('[Desktop Mypage] 데이터 동기화 알림:', err);
+            } finally {
+                if (container.classList.contains('mypage-drawer-open')) {
+                    container.classList.remove('sidebar-open');
+                    if (sb) sb.style.display = 'none';
+                }
+            }
+        } else {
+            container.classList.remove('mypage-drawer-open');
+            const sb = document.querySelector('.sidebar-section');
+            if (sb) sb.style.display = '';
+            if (window.__wasSidebarOpenBeforeMypage !== false) {
+                container.classList.add('sidebar-open');
+            }
+            drawer.setAttribute('aria-hidden', 'true');
+            triggerMapLayoutSync();
+        }
+    };
+
+    function bindDesktopMypageListeners() {
+        // 1) 데스크톱 초기 화면은 기존처럼 지도 + 우측 기본 사이드바가 열린 상태로 시작
+        if (isDesktopWeb()) {
+            const container = document.querySelector('.app-container');
+            // 마이페이지 열림 상태에서만 비동기 콜백이 sidebar-open을 추가하지 못하도록 보호
+            if (container && typeof MutationObserver !== 'undefined') {
+                const observer = new MutationObserver(() => {
+                    if (container.classList.contains('mypage-drawer-open') && container.classList.contains('sidebar-open')) {
+                        container.classList.remove('sidebar-open');
+                    }
+                });
+                observer.observe(container, { attributes: true, attributeFilter: ['class'] });
+            }
+            mountDesktopMypageContent();
+            const dashChildSel = document.getElementById('dashGlobalChildSelect');
+            if (dashChildSel && !dashChildSel.__boundChange) {
+                dashChildSel.addEventListener('change', (e) => {
+                    if (typeof window.switchNEISChild === 'function') {
+                        window.switchNEISChild(e.target.value);
+                    }
+                });
+                dashChildSel.__boundChange = true;
+            }
+        }
+
+        // 2) updateAuthUI 호출 시 게스트 배너/푸터 상태 자동 동기화
+        if (typeof window.updateAuthUI === 'function' && !window.updateAuthUI.__desktopWrapped) {
+            const origUpdateAuthUI = window.updateAuthUI;
+            window.updateAuthUI = function (...args) {
+                const ret = origUpdateAuthUI.apply(this, args);
+                syncDesktopMypageAuthState();
+                return ret;
+            };
+            window.updateAuthUI.__desktopWrapped = true;
+        }
+
+        // 3) ESC 키: 대시보드 인라인 NEIS가 열려 있으면 먼저 닫고, 아니면 대시보드 닫기
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || !isDesktopWeb()) return;
+            const inlineHost = document.getElementById('desktopNeisInlineHost');
+            if (inlineHost && inlineHost.style.display !== 'none' && typeof window.closeNEISModal === 'function') {
+                window.closeNEISModal();
+                return;
+            }
+            const container = document.querySelector('.app-container');
+            if (container && container.classList.contains('mypage-drawer-open')) {
+                window.setDesktopViewMode('map');
+            }
+        });
+
+        // 4) 지도 영역(바깥 영역) 일반 클릭 시 마이페이지 닫기 (드래그/마커/컨트롤 클릭 제외)
+        const mapSection = document.querySelector('.map-section');
+        if (mapSection) {
+            let downX = 0;
+            let downY = 0;
+            mapSection.addEventListener('mousedown', (e) => {
+                downX = e.clientX;
+                downY = e.clientY;
+            });
+            mapSection.addEventListener('click', (e) => {
+                if (!isDesktopWeb()) return;
+                const container = document.querySelector('.app-container');
+                if (!container || !container.classList.contains('mypage-drawer-open')) return;
+                const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+                if (moved > 5) return;
+                if (e.target.closest('.leaflet-marker-icon, .leaflet-popup, .leaflet-control, button, a, input, select')) return;
+                window.setDesktopViewMode('map');
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindDesktopMypageListeners);
+    } else {
+        bindDesktopMypageListeners();
+    }
+})();
+
 
 
 

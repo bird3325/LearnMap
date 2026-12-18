@@ -10777,5 +10777,4444 @@
       "school_name": "신원초등학교"
     },
     "createdAt": "2026-12-16T02:57:13.437Z"
+  },
+  {
+    "id": "evt_1797495719789_k807",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:21:59.789Z"
+  },
+  {
+    "id": "evt_1797495719795_5grx",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:21:59.795Z"
+  },
+  {
+    "id": "evt_1797495925434_ozot",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:25:25.434Z"
+  },
+  {
+    "id": "evt_1797495925464_40aj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:25:25.464Z"
+  },
+  {
+    "id": "evt_1797495940357_vhka",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:25:40.357Z"
+  },
+  {
+    "id": "evt_1797495940371_y6er",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:25:40.371Z"
+  },
+  {
+    "id": "evt_1797496168688_pgjr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:29:28.688Z"
+  },
+  {
+    "id": "evt_1797496168738_uyx3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:29:28.738Z"
+  },
+  {
+    "id": "evt_1797496281733_fcba",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:31:21.733Z"
+  },
+  {
+    "id": "evt_1797496281745_thse",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:31:21.745Z"
+  },
+  {
+    "id": "evt_1797496367235_86t0",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:32:47.235Z"
+  },
+  {
+    "id": "evt_1797496367268_z6b3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:32:47.268Z"
+  },
+  {
+    "id": "evt_1797496467609_iwnu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:34:27.609Z"
+  },
+  {
+    "id": "evt_1797496467621_6jrh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:34:27.621Z"
+  },
+  {
+    "id": "evt_1797496568451_0jem",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:36:08.451Z"
+  },
+  {
+    "id": "evt_1797496568470_irqw",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:36:08.470Z"
+  },
+  {
+    "id": "evt_1797496640050_00xp",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:37:20.050Z"
+  },
+  {
+    "id": "evt_1797496640083_d8sa",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:37:20.083Z"
+  },
+  {
+    "id": "evt_1797496661555_7l68",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:37:41.555Z"
+  },
+  {
+    "id": "evt_1797496661574_noue",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:37:41.574Z"
+  },
+  {
+    "id": "evt_1797496801864_0aby",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:40:01.864Z"
+  },
+  {
+    "id": "evt_1797496801878_5wex",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:40:01.878Z"
+  },
+  {
+    "id": "evt_1797496899225_ri2g",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:41:39.225Z"
+  },
+  {
+    "id": "evt_1797496899239_htb0",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:41:39.240Z"
+  },
+  {
+    "id": "evt_1797497144673_392x",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:45:44.673Z"
+  },
+  {
+    "id": "evt_1797497144686_8774",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:45:44.686Z"
+  },
+  {
+    "id": "evt_1797497150394_6den",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:45:50.394Z"
+  },
+  {
+    "id": "evt_1797497150404_14ix",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:45:50.404Z"
+  },
+  {
+    "id": "evt_1797497155378_2d8b",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:45:55.378Z"
+  },
+  {
+    "id": "evt_1797497155388_un56",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T08:45:55.388Z"
+  },
+  {
+    "id": "evt_1797550222895_i4sl",
+    "businessId": null,
+    "academyName": "강남하이퍼학원 의대관",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "강남하이퍼학원 의대관",
+      "place_id": "1427411909",
+      "address": "서울 강남구 강남대로92길 33",
+      "lat": "37.4995265284029",
+      "lng": "127.03010426677207"
+    },
+    "createdAt": "2026-12-17T23:30:22.895Z"
+  },
+  {
+    "id": "evt_1797550224027_ekjt",
+    "businessId": null,
+    "academyName": "강남하이퍼학원 본원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "강남하이퍼학원 본원",
+      "place_id": "18602856",
+      "address": "서울 강남구 강남대로92길 35",
+      "lat": "37.49954901368166",
+      "lng": "127.03026033853223"
+    },
+    "createdAt": "2026-12-17T23:30:24.027Z"
+  },
+  {
+    "id": "evt_1797550224035_nojz",
+    "businessId": null,
+    "academyName": "강남하이퍼학원 본원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "강남하이퍼학원 본원",
+      "place_id": "18602856",
+      "address": "서울 강남구 강남대로92길 35",
+      "lat": "37.49954901368166",
+      "lng": "127.03026033853223"
+    },
+    "createdAt": "2026-12-17T23:30:24.035Z"
+  },
+  {
+    "id": "evt_1797550228394_2lws",
+    "businessId": null,
+    "academyName": "해커스어학원 강남역캠퍼스 제2별관",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "해커스어학원 강남역캠퍼스 제2별관",
+      "place_id": "12788617",
+      "address": "서울 서초구 강남대로61길 13",
+      "lat": "37.4989077091709",
+      "lng": "127.02554883489"
+    },
+    "createdAt": "2026-12-17T23:30:28.394Z"
+  },
+  {
+    "id": "evt_1797550228402_uy9c",
+    "businessId": null,
+    "academyName": "해커스어학원 강남역캠퍼스 제2별관",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "해커스어학원 강남역캠퍼스 제2별관",
+      "place_id": "12788617",
+      "address": "서울 서초구 강남대로61길 13",
+      "lat": "37.4989077091709",
+      "lng": "127.02554883489"
+    },
+    "createdAt": "2026-12-17T23:30:28.402Z"
+  },
+  {
+    "id": "evt_1797550231003_2g2z",
+    "businessId": null,
+    "academyName": "해커스어학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "해커스어학원",
+      "place_id": "18922077",
+      "address": "서울 서초구 강남대로61길 23",
+      "lat": "37.498480012266526",
+      "lng": "127.02421425872376"
+    },
+    "createdAt": "2026-12-17T23:30:31.003Z"
+  },
+  {
+    "id": "evt_1797550231011_grf6",
+    "businessId": null,
+    "academyName": "해커스어학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "해커스어학원",
+      "place_id": "18922077",
+      "address": "서울 서초구 강남대로61길 23",
+      "lat": "37.498480012266526",
+      "lng": "127.02421425872376"
+    },
+    "createdAt": "2026-12-17T23:30:31.011Z"
+  },
+  {
+    "id": "evt_1797551198392_r4qo",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:46:38.392Z"
+  },
+  {
+    "id": "evt_1797551198402_6j8l",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:46:38.402Z"
+  },
+  {
+    "id": "evt_1797551345641_03tj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:49:05.641Z"
+  },
+  {
+    "id": "evt_1797551345662_4n6t",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:49:05.662Z"
+  },
+  {
+    "id": "evt_1797551476711_2ul1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:51:16.712Z"
+  },
+  {
+    "id": "evt_1797551476728_xsi8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:51:16.728Z"
+  },
+  {
+    "id": "evt_1797551590551_azvn",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:53:10.551Z"
+  },
+  {
+    "id": "evt_1797551590570_k88n",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-17T23:53:10.570Z"
+  },
+  {
+    "id": "evt_1797552581444_pagv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:09:41.444Z"
+  },
+  {
+    "id": "evt_1797552581460_wrl2",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:09:41.460Z"
+  },
+  {
+    "id": "evt_1797552824277_8p07",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:13:44.277Z"
+  },
+  {
+    "id": "evt_1797552824290_aiwk",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:13:44.291Z"
+  },
+  {
+    "id": "evt_1797552967775_6xu1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:16:07.775Z"
+  },
+  {
+    "id": "evt_1797552967791_9xpb",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:16:07.791Z"
+  },
+  {
+    "id": "evt_1797553935362_v37k",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:32:15.362Z"
+  },
+  {
+    "id": "evt_1797553935372_2kir",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:32:15.372Z"
+  },
+  {
+    "id": "evt_1797554024627_3yq2",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:33:44.627Z"
+  },
+  {
+    "id": "evt_1797554024641_9y0a",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:33:44.641Z"
+  },
+  {
+    "id": "evt_1797554052179_8c9p",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:34:12.179Z"
+  },
+  {
+    "id": "evt_1797554052193_dbij",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:34:12.193Z"
+  },
+  {
+    "id": "evt_1797554427275_i498",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:40:27.275Z"
+  },
+  {
+    "id": "evt_1797554427291_rzyz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:40:27.292Z"
+  },
+  {
+    "id": "evt_1797555595598_h63i",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:59:55.598Z"
+  },
+  {
+    "id": "evt_1797555595612_40yq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T00:59:55.612Z"
+  },
+  {
+    "id": "evt_1797555788883_szt7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:03:08.883Z"
+  },
+  {
+    "id": "evt_1797555788894_mi12",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:03:08.894Z"
+  },
+  {
+    "id": "evt_1797555811479_z86l",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:03:31.479Z"
+  },
+  {
+    "id": "evt_1797555811493_qmvh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:03:31.493Z"
+  },
+  {
+    "id": "evt_1797556062316_dxxf",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:07:42.316Z"
+  },
+  {
+    "id": "evt_1797556062374_wm83",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:07:42.374Z"
+  },
+  {
+    "id": "evt_1797556235624_z5d8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:10:35.624Z"
+  },
+  {
+    "id": "evt_1797556235645_vota",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:10:35.645Z"
+  },
+  {
+    "id": "evt_1797556594295_1qdd",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:16:34.295Z"
+  },
+  {
+    "id": "evt_1797556594304_rylg",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:16:34.304Z"
+  },
+  {
+    "id": "evt_1797556672168_ip5y",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:17:52.168Z"
+  },
+  {
+    "id": "evt_1797556672184_jtow",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:17:52.184Z"
+  },
+  {
+    "id": "evt_1797557397012_e0vo",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:29:57.012Z"
+  },
+  {
+    "id": "evt_1797557397025_n896",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:29:57.025Z"
+  },
+  {
+    "id": "evt_1797557475243_8lkq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:31:15.243Z"
+  },
+  {
+    "id": "evt_1797557475257_rbei",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:31:15.257Z"
+  },
+  {
+    "id": "evt_1797557564436_z9x7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:32:44.436Z"
+  },
+  {
+    "id": "evt_1797557564456_dz1h",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:32:44.456Z"
+  },
+  {
+    "id": "evt_1797557647001_2bwu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:34:07.001Z"
+  },
+  {
+    "id": "evt_1797557647013_d3tr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:34:07.013Z"
+  },
+  {
+    "id": "evt_1797557745214_wylj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:35:45.214Z"
+  },
+  {
+    "id": "evt_1797557745232_d1qi",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:35:45.232Z"
+  },
+  {
+    "id": "evt_1797557795210_zsa4",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:36:35.211Z"
+  },
+  {
+    "id": "evt_1797557795239_73yz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:36:35.239Z"
+  },
+  {
+    "id": "evt_1797557985905_ydpa",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:39:45.905Z"
+  },
+  {
+    "id": "evt_1797557985988_em4f",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:39:45.988Z"
+  },
+  {
+    "id": "evt_1797558258109_uapg",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:44:18.109Z"
+  },
+  {
+    "id": "evt_1797558258120_m2ae",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:44:18.120Z"
+  },
+  {
+    "id": "evt_1797558318341_wf3f",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:45:18.341Z"
+  },
+  {
+    "id": "evt_1797558318352_mk4d",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:45:18.352Z"
+  },
+  {
+    "id": "evt_1797558861981_vvrg",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:54:21.981Z"
+  },
+  {
+    "id": "evt_1797558861994_eonv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T01:54:21.994Z"
+  },
+  {
+    "id": "evt_1797559252964_xcpo",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:00:52.964Z"
+  },
+  {
+    "id": "evt_1797559252970_wk4g",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:00:52.970Z"
+  },
+  {
+    "id": "evt_1797559259028_ukag",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:00:59.028Z"
+  },
+  {
+    "id": "evt_1797559267739_pduc",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:01:07.739Z"
+  },
+  {
+    "id": "evt_1797559267756_eb52",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:01:07.756Z"
+  },
+  {
+    "id": "evt_1797559268947_l5qz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:01:08.947Z"
+  },
+  {
+    "id": "evt_1797559268967_k7h8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:01:08.967Z"
+  },
+  {
+    "id": "evt_1797559270897_yx4g",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:01:10.897Z"
+  },
+  {
+    "id": "evt_1797559274721_brnm",
+    "businessId": null,
+    "academyName": "지축역북한산유보라",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "지축역북한산유보라",
+      "place_id": "master-hub-apt-1792721517102-t16fa",
+      "address": "경기 고양시 덕양구 오부자로 14",
+      "dong": "지축동",
+      "sigungu": "덕양구",
+      "lat": "37.6517649439656",
+      "lng": "126.911456334359"
+    },
+    "createdAt": "2026-12-18T02:01:14.721Z"
+  },
+  {
+    "id": "evt_1797559274736_ib7j",
+    "businessId": null,
+    "academyName": "지축역북한산유보라",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "지축역북한산유보라",
+      "place_id": "master-hub-apt-1792721517102-t16fa",
+      "address": "경기 고양시 덕양구 오부자로 14",
+      "dong": "지축동",
+      "sigungu": "덕양구",
+      "lat": "37.6517649439656",
+      "lng": "126.911456334359"
+    },
+    "createdAt": "2026-12-18T02:01:14.736Z"
+  },
+  {
+    "id": "evt_1797559576410_nag9",
+    "businessId": null,
+    "academyName": "래미안서초5차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "래미안서초5차",
+      "place_id": "master-hub-apt-1793176796063-mqjy0",
+      "address": "서울 서초구 반포대로21길 67",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4857895614081",
+      "lng": "127.007868868136"
+    },
+    "createdAt": "2026-12-18T02:06:16.410Z"
+  },
+  {
+    "id": "evt_1797559576428_e0wv",
+    "businessId": null,
+    "academyName": "래미안서초5차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "래미안서초5차",
+      "place_id": "master-hub-apt-1793176796063-mqjy0",
+      "address": "서울 서초구 반포대로21길 67",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4857895614081",
+      "lng": "127.007868868136"
+    },
+    "createdAt": "2026-12-18T02:06:16.428Z"
+  },
+  {
+    "id": "evt_1797559772857_wldb",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T02:09:32.857Z"
+  },
+  {
+    "id": "evt_1797559772868_hfea",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T02:09:32.868Z"
+  },
+  {
+    "id": "evt_1797559833629_qs4x",
+    "businessId": null,
+    "academyName": "넘버원헤어아카데미학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "넘버원헤어아카데미학원",
+      "place_id": "21722050",
+      "address": "서울 서초구 명달로20길 60",
+      "lat": "37.48639162009326",
+      "lng": "127.0077938533978"
+    },
+    "createdAt": "2026-12-18T02:10:33.629Z"
+  },
+  {
+    "id": "evt_1797559833640_27sc",
+    "businessId": null,
+    "academyName": "넘버원헤어아카데미학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "넘버원헤어아카데미학원",
+      "place_id": "21722050",
+      "address": "서울 서초구 명달로20길 60",
+      "lat": "37.48639162009326",
+      "lng": "127.0077938533978"
+    },
+    "createdAt": "2026-12-18T02:10:33.640Z"
+  },
+  {
+    "id": "evt_1797559860435_w79e",
+    "businessId": null,
+    "academyName": "넘버원헤어아카데미학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "넘버원헤어아카데미학원",
+      "place_id": "21722050",
+      "address": "서울 서초구 명달로20길 60",
+      "lat": "37.48639162009326",
+      "lng": "127.0077938533978"
+    },
+    "createdAt": "2026-12-18T02:11:00.435Z"
+  },
+  {
+    "id": "evt_1797559860446_9g0p",
+    "businessId": null,
+    "academyName": "넘버원헤어아카데미학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "넘버원헤어아카데미학원",
+      "place_id": "21722050",
+      "address": "서울 서초구 명달로20길 60",
+      "lat": "37.48639162009326",
+      "lng": "127.0077938533978"
+    },
+    "createdAt": "2026-12-18T02:11:00.446Z"
+  },
+  {
+    "id": "evt_1797559939287_zdxu",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:12:19.287Z"
+  },
+  {
+    "id": "evt_1797559939300_55la",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:12:19.300Z"
+  },
+  {
+    "id": "evt_1797560033123_d3qm",
+    "businessId": null,
+    "academyName": "한신(개포)",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "한신(개포)",
+      "place_id": "master-trade-apt-1793174479794-b2j26",
+      "address": "서울 강남구 언주로 123",
+      "dong": "도곡동",
+      "sigungu": "강남구",
+      "lat": "37.4868899273565",
+      "lng": "127.048897057659"
+    },
+    "createdAt": "2026-12-18T02:13:53.123Z"
+  },
+  {
+    "id": "evt_1797560033132_iv2z",
+    "businessId": null,
+    "academyName": "한신(개포)",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "한신(개포)",
+      "place_id": "master-trade-apt-1793174479794-b2j26",
+      "address": "서울 강남구 언주로 123",
+      "dong": "도곡동",
+      "sigungu": "강남구",
+      "lat": "37.4868899273565",
+      "lng": "127.048897057659"
+    },
+    "createdAt": "2026-12-18T02:13:53.132Z"
+  },
+  {
+    "id": "evt_1797560057351_925g",
+    "businessId": null,
+    "academyName": "뮤엠영어 개포구룡NEST",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "뮤엠영어 개포구룡NEST",
+      "place_id": "1045280749",
+      "address": "서울 강남구 개포로 303",
+      "lat": "37.4822588298716",
+      "lng": "127.054858105702"
+    },
+    "createdAt": "2026-12-18T02:14:17.352Z"
+  },
+  {
+    "id": "evt_1797560057370_tcf9",
+    "businessId": null,
+    "academyName": "뮤엠영어 개포구룡NEST",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "뮤엠영어 개포구룡NEST",
+      "place_id": "1045280749",
+      "address": "서울 강남구 개포로 303",
+      "lat": "37.4822588298716",
+      "lng": "127.054858105702"
+    },
+    "createdAt": "2026-12-18T02:14:17.370Z"
+  },
+  {
+    "id": "evt_1797560069877_l5jj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:14:29.877Z"
+  },
+  {
+    "id": "evt_1797560070224_u19i",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:14:30.224Z"
+  },
+  {
+    "id": "evt_1797560071082_zmkn",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:14:31.082Z"
+  },
+  {
+    "id": "evt_1797560071090_dskl",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:14:31.090Z"
+  },
+  {
+    "id": "evt_1797560074037_5wmt",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:14:34.037Z"
+  },
+  {
+    "id": "evt_1797560074058_assg",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:14:34.058Z"
+  },
+  {
+    "id": "evt_1797560076045_x548",
+    "businessId": null,
+    "academyName": "배움찬수학교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "배움찬수학교습소",
+      "place_id": "1532107099",
+      "address": "경기 고양시 덕양구 권율대로 886",
+      "lat": "37.6627450268356",
+      "lng": "126.889556296476"
+    },
+    "createdAt": "2026-12-18T02:14:36.045Z"
+  },
+  {
+    "id": "evt_1797560077293_rhk0",
+    "businessId": null,
+    "academyName": "윤선생영어교실 고양삼송센터",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "윤선생영어교실 고양삼송센터",
+      "place_id": "564688836",
+      "address": "경기 고양시 덕양구 권율대로 886",
+      "lat": "37.66273510333054",
+      "lng": "126.8895427108594"
+    },
+    "createdAt": "2026-12-18T02:14:37.293Z"
+  },
+  {
+    "id": "evt_1797560077301_mpfh",
+    "businessId": null,
+    "academyName": "윤선생영어교실 고양삼송센터",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "윤선생영어교실 고양삼송센터",
+      "place_id": "564688836",
+      "address": "경기 고양시 덕양구 권율대로 886",
+      "lat": "37.66273510333054",
+      "lng": "126.8895427108594"
+    },
+    "createdAt": "2026-12-18T02:14:37.301Z"
+  },
+  {
+    "id": "evt_1797560079172_fc6j",
+    "businessId": null,
+    "academyName": "배움찬수학교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "배움찬수학교습소",
+      "place_id": "1532107099",
+      "address": "경기 고양시 덕양구 권율대로 886",
+      "lat": "37.6627450268356",
+      "lng": "126.889556296476"
+    },
+    "createdAt": "2026-12-18T02:14:39.172Z"
+  },
+  {
+    "id": "evt_1797560079179_3cp9",
+    "businessId": null,
+    "academyName": "배움찬수학교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "배움찬수학교습소",
+      "place_id": "1532107099",
+      "address": "경기 고양시 덕양구 권율대로 886",
+      "lat": "37.6627450268356",
+      "lng": "126.889556296476"
+    },
+    "createdAt": "2026-12-18T02:14:39.179Z"
+  },
+  {
+    "id": "evt_1797560081775_4gp0",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:14:41.775Z"
+  },
+  {
+    "id": "evt_1797560081784_hs5t",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:14:41.784Z"
+  },
+  {
+    "id": "evt_1797560084873_do6k",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:14:44.873Z"
+  },
+  {
+    "id": "evt_1797560084882_1mj9",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:14:44.882Z"
+  },
+  {
+    "id": "evt_1797560093931_usm1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:14:53.931Z"
+  },
+  {
+    "id": "evt_1797560093949_mr28",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:14:53.949Z"
+  },
+  {
+    "id": "evt_1797560387873_i5vy",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:19:47.873Z"
+  },
+  {
+    "id": "evt_1797560387886_79ev",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:19:47.886Z"
+  },
+  {
+    "id": "evt_1797560438259_s9pj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:20:38.259Z"
+  },
+  {
+    "id": "evt_1797560438273_p9ak",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:20:38.273Z"
+  },
+  {
+    "id": "evt_1797560439907_ic0n",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:20:39.907Z"
+  },
+  {
+    "id": "evt_1797560439918_kkx2",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:20:39.918Z"
+  },
+  {
+    "id": "evt_1797560688578_g0vt",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:24:48.578Z"
+  },
+  {
+    "id": "evt_1797560688600_3bvr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:24:48.600Z"
+  },
+  {
+    "id": "evt_1797560689684_hu1z",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:24:49.684Z"
+  },
+  {
+    "id": "evt_1797560689690_8zfy",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:24:49.690Z"
+  },
+  {
+    "id": "evt_1797560692487_b3ws",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:24:52.487Z"
+  },
+  {
+    "id": "evt_1797560692494_ouqq",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:24:52.494Z"
+  },
+  {
+    "id": "evt_1797560694342_31h3",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:24:54.342Z"
+  },
+  {
+    "id": "evt_1797560694354_y0ep",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:24:54.354Z"
+  },
+  {
+    "id": "evt_1797560698255_jmwl",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T02:24:58.255Z"
+  },
+  {
+    "id": "evt_1797560698262_9yer",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T02:24:58.262Z"
+  },
+  {
+    "id": "evt_1797560705976_kp34",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:25:05.976Z"
+  },
+  {
+    "id": "evt_1797560705990_pg95",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:25:05.990Z"
+  },
+  {
+    "id": "evt_1797560708023_cc9y",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T02:25:08.023Z"
+  },
+  {
+    "id": "evt_1797560708032_35ws",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T02:25:08.032Z"
+  },
+  {
+    "id": "evt_1797560709968_3spb",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:25:09.968Z"
+  },
+  {
+    "id": "evt_1797560709979_t03j",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:25:09.979Z"
+  },
+  {
+    "id": "evt_1797560716786_uj78",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:25:16.786Z"
+  },
+  {
+    "id": "evt_1797560716794_bfwm",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T02:25:16.794Z"
+  },
+  {
+    "id": "evt_1797560723944_lilz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:25:23.944Z"
+  },
+  {
+    "id": "evt_1797560723971_om3b",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:25:23.971Z"
+  },
+  {
+    "id": "evt_1797560726187_vrjw",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:25:26.187Z"
+  },
+  {
+    "id": "evt_1797560726196_nvrs",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T02:25:26.196Z"
+  },
+  {
+    "id": "evt_1797560792066_hx02",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:26:32.066Z"
+  },
+  {
+    "id": "evt_1797560792081_e8c4",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:26:32.081Z"
+  },
+  {
+    "id": "evt_1797560794404_scnj",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T02:26:34.404Z"
+  },
+  {
+    "id": "evt_1797560794412_nvmd",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T02:26:34.412Z"
+  },
+  {
+    "id": "evt_1797560985551_z2vx",
+    "businessId": null,
+    "academyName": "서리풀e편한세상",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "서리풀e편한세상",
+      "place_id": "master-trade-apt-1793176922129-zvbwb",
+      "address": "서울 서초구 효령로33길 50",
+      "dong": "방배동",
+      "sigungu": "서초구",
+      "lat": "37.4839077851151",
+      "lng": "126.998323240686"
+    },
+    "createdAt": "2026-12-18T02:29:45.551Z"
+  },
+  {
+    "id": "evt_1797560985636_9ihd",
+    "businessId": null,
+    "academyName": "서리풀e편한세상",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "서리풀e편한세상",
+      "place_id": "master-trade-apt-1793176922129-zvbwb",
+      "address": "서울 서초구 효령로33길 50",
+      "dong": "방배동",
+      "sigungu": "서초구",
+      "lat": "37.4839077851151",
+      "lng": "126.998323240686"
+    },
+    "createdAt": "2026-12-18T02:29:45.636Z"
+  },
+  {
+    "id": "evt_1797561200306_uonw",
+    "businessId": null,
+    "academyName": "고양이피아노교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "고양이피아노교습소",
+      "place_id": "1382649848",
+      "address": "서울 서초구 효령로34길 23-3",
+      "lat": "37.4806929972957",
+      "lng": "126.999776140175"
+    },
+    "createdAt": "2026-12-18T02:33:20.306Z"
+  },
+  {
+    "id": "evt_1797561200317_uem2",
+    "businessId": null,
+    "academyName": "고양이피아노교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "고양이피아노교습소",
+      "place_id": "1382649848",
+      "address": "서울 서초구 효령로34길 23-3",
+      "lat": "37.4806929972957",
+      "lng": "126.999776140175"
+    },
+    "createdAt": "2026-12-18T02:33:20.317Z"
+  },
+  {
+    "id": "evt_1797561373256_7nsp",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T02:36:13.256Z"
+  },
+  {
+    "id": "evt_1797561373266_54ul",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T02:36:13.266Z"
+  },
+  {
+    "id": "evt_1797561535089_m5ub",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T02:38:55.089Z"
+  },
+  {
+    "id": "evt_1797561535105_zxqa",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T02:38:55.105Z"
+  },
+  {
+    "id": "evt_1797561605136_0x5x",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:40:05.136Z"
+  },
+  {
+    "id": "evt_1797561605163_e5oc",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:40:05.163Z"
+  },
+  {
+    "id": "evt_1797561611231_ji3z",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:40:11.231Z"
+  },
+  {
+    "id": "evt_1797561611252_puyr",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T02:40:11.252Z"
+  },
+  {
+    "id": "evt_1797561724512_56r9",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T02:42:04.512Z"
+  },
+  {
+    "id": "evt_1797561724521_rrhu",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T02:42:04.521Z"
+  },
+  {
+    "id": "evt_1797561790570_9nha",
+    "businessId": null,
+    "academyName": "도무스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "도무스",
+      "place_id": "master-hub-apt-1793176792019-d64b5",
+      "address": "서울 서초구 명달로 109",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4870694634728",
+      "lng": "127.003825162381"
+    },
+    "createdAt": "2026-12-18T02:43:10.570Z"
+  },
+  {
+    "id": "evt_1797561790577_qgi2",
+    "businessId": null,
+    "academyName": "도무스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "도무스",
+      "place_id": "master-hub-apt-1793176792019-d64b5",
+      "address": "서울 서초구 명달로 109",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4870694634728",
+      "lng": "127.003825162381"
+    },
+    "createdAt": "2026-12-18T02:43:10.577Z"
+  },
+  {
+    "id": "evt_1797561848528_cb3g",
+    "businessId": null,
+    "academyName": "고도문예창작학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "고도문예창작학원",
+      "place_id": "15701884",
+      "address": "서울 서초구 서초중앙로18길 43",
+      "lat": "37.4916687974729",
+      "lng": "127.016721835475"
+    },
+    "createdAt": "2026-12-18T02:44:08.528Z"
+  },
+  {
+    "id": "evt_1797561848536_m44h",
+    "businessId": null,
+    "academyName": "고도문예창작학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "고도문예창작학원",
+      "place_id": "15701884",
+      "address": "서울 서초구 서초중앙로18길 43",
+      "lat": "37.4916687974729",
+      "lng": "127.016721835475"
+    },
+    "createdAt": "2026-12-18T02:44:08.536Z"
+  },
+  {
+    "id": "evt_1797564905766_opzz",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:35:05.766Z"
+  },
+  {
+    "id": "evt_1797564905777_7iu3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:35:05.777Z"
+  },
+  {
+    "id": "evt_1797564959143_tprg",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T03:35:59.143Z"
+  },
+  {
+    "id": "evt_1797564959149_ex3r",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T03:35:59.149Z"
+  },
+  {
+    "id": "evt_1797564962390_mcen",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T03:36:02.390Z"
+  },
+  {
+    "id": "evt_1797564962396_q2if",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T03:36:02.396Z"
+  },
+  {
+    "id": "evt_1797564964303_yvqg",
+    "businessId": null,
+    "academyName": "눈높이러닝센터 삼송신원학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "눈높이러닝센터 삼송신원학원",
+      "place_id": "1053251777",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.6637828838133",
+      "lng": "126.888521120045"
+    },
+    "createdAt": "2026-12-18T03:36:04.303Z"
+  },
+  {
+    "id": "evt_1797564965265_u17x",
+    "businessId": null,
+    "academyName": "대교하이캠퍼스 삼송신원학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "대교하이캠퍼스 삼송신원학원",
+      "place_id": "1120843104",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.66375588655707",
+      "lng": "126.88855516168188"
+    },
+    "createdAt": "2026-12-18T03:36:05.265Z"
+  },
+  {
+    "id": "evt_1797564965273_7ohb",
+    "businessId": null,
+    "academyName": "대교하이캠퍼스 삼송신원학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "대교하이캠퍼스 삼송신원학원",
+      "place_id": "1120843104",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.66375588655707",
+      "lng": "126.88855516168188"
+    },
+    "createdAt": "2026-12-18T03:36:05.273Z"
+  },
+  {
+    "id": "evt_1797564967509_eo7a",
+    "businessId": null,
+    "academyName": "에꼴노르말음악학원",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "에꼴노르말음악학원",
+      "place_id": "26409314",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.663772964470915",
+      "lng": "126.88851206787405"
+    },
+    "createdAt": "2026-12-18T03:36:07.509Z"
+  },
+  {
+    "id": "evt_1797564967530_o0zf",
+    "businessId": null,
+    "academyName": "에꼴노르말음악학원",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "에꼴노르말음악학원",
+      "place_id": "26409314",
+      "address": "경기 고양시 덕양구 신원로 36",
+      "lat": "37.663772964470915",
+      "lng": "126.88851206787405"
+    },
+    "createdAt": "2026-12-18T03:36:07.530Z"
+  },
+  {
+    "id": "evt_1797564968555_x0mb",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T03:36:08.555Z"
+  },
+  {
+    "id": "evt_1797564968565_zpbv",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T03:36:08.565Z"
+  },
+  {
+    "id": "evt_1797564970441_qk63",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T03:36:10.441Z"
+  },
+  {
+    "id": "evt_1797564970451_qjms",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T03:36:10.451Z"
+  },
+  {
+    "id": "evt_1797565030950_7sz1",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:37:10.950Z"
+  },
+  {
+    "id": "evt_1797565030964_l03i",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:37:10.964Z"
+  },
+  {
+    "id": "evt_1797565222504_37yk",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T03:40:22.504Z"
+  },
+  {
+    "id": "evt_1797565222513_x0bb",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T03:40:22.513Z"
+  },
+  {
+    "id": "evt_1797565387553_z1ea",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:43:07.553Z"
+  },
+  {
+    "id": "evt_1797565387566_j1i9",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:43:07.566Z"
+  },
+  {
+    "id": "evt_1797565439379_d7w6",
+    "businessId": null,
+    "academyName": "래미안서초5차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "래미안서초5차",
+      "place_id": "master-hub-apt-1793176796063-mqjy0",
+      "address": "서울 서초구 반포대로21길 67",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4857895614081",
+      "lng": "127.007868868136"
+    },
+    "createdAt": "2026-12-18T03:43:59.379Z"
+  },
+  {
+    "id": "evt_1797565439391_ua5q",
+    "businessId": null,
+    "academyName": "래미안서초5차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "래미안서초5차",
+      "place_id": "master-hub-apt-1793176796063-mqjy0",
+      "address": "서울 서초구 반포대로21길 67",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4857895614081",
+      "lng": "127.007868868136"
+    },
+    "createdAt": "2026-12-18T03:43:59.391Z"
+  },
+  {
+    "id": "evt_1797565478393_jye3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:44:38.393Z"
+  },
+  {
+    "id": "evt_1797565478406_eax0",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T03:44:38.406Z"
+  },
+  {
+    "id": "evt_1797566431611_h5sv",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:00:31.611Z"
+  },
+  {
+    "id": "evt_1797566431638_31oq",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:00:31.638Z"
+  },
+  {
+    "id": "evt_1797566434725_y658",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:00:34.725Z"
+  },
+  {
+    "id": "evt_1797566434732_yko7",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:00:34.732Z"
+  },
+  {
+    "id": "evt_1797566437102_d1uk",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:00:37.102Z"
+  },
+  {
+    "id": "evt_1797566437116_vqxh",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:00:37.116Z"
+  },
+  {
+    "id": "evt_1797566438796_8mow",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:00:38.796Z"
+  },
+  {
+    "id": "evt_1797566438802_51hn",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:00:38.802Z"
+  },
+  {
+    "id": "evt_1797566439929_tnv9",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:00:39.929Z"
+  },
+  {
+    "id": "evt_1797566439935_owz2",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:00:39.935Z"
+  },
+  {
+    "id": "evt_1797566442228_85u7",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:00:42.228Z"
+  },
+  {
+    "id": "evt_1797566442239_68qo",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:00:42.239Z"
+  },
+  {
+    "id": "evt_1797566443987_5gy7",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:00:43.987Z"
+  },
+  {
+    "id": "evt_1797566443994_mp4b",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:00:43.994Z"
+  },
+  {
+    "id": "evt_1797566451158_8c9d",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:00:51.158Z"
+  },
+  {
+    "id": "evt_1797566451170_7ain",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:00:51.170Z"
+  },
+  {
+    "id": "evt_1797566453419_snqj",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:00:53.419Z"
+  },
+  {
+    "id": "evt_1797566453427_5sdb",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:00:53.427Z"
+  },
+  {
+    "id": "evt_1797566459211_w0g2",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:00:59.211Z"
+  },
+  {
+    "id": "evt_1797566459222_j8ve",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:00:59.222Z"
+  },
+  {
+    "id": "evt_1797566461187_2fqy",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:01:01.187Z"
+  },
+  {
+    "id": "evt_1797566461193_dpzp",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:01:01.193Z"
+  },
+  {
+    "id": "evt_1797566463018_xwgq",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:01:03.018Z"
+  },
+  {
+    "id": "evt_1797566463027_vtt3",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:01:03.027Z"
+  },
+  {
+    "id": "evt_1797566464722_6hav",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:01:04.722Z"
+  },
+  {
+    "id": "evt_1797566464743_cied",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:01:04.743Z"
+  },
+  {
+    "id": "evt_1797566468556_jsaw",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:01:08.556Z"
+  },
+  {
+    "id": "evt_1797566468565_tb4x",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:01:08.565Z"
+  },
+  {
+    "id": "evt_1797566470166_r8gh",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:01:10.166Z"
+  },
+  {
+    "id": "evt_1797566470176_3a7r",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:01:10.176Z"
+  },
+  {
+    "id": "evt_1797566472308_nvhn",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:01:12.308Z"
+  },
+  {
+    "id": "evt_1797566472317_0hgf",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:01:12.317Z"
+  },
+  {
+    "id": "evt_1797566474714_gs7o",
+    "businessId": null,
+    "academyName": "신원마을엘에이치3단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을엘에이치3단지",
+      "place_id": "master-hub-apt-1792721516136-0zbxd",
+      "address": "경기 고양시 덕양구 오금로 7",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.663890193778",
+      "lng": "126.893298145545"
+    },
+    "createdAt": "2026-12-18T04:01:14.714Z"
+  },
+  {
+    "id": "evt_1797566474723_4qn1",
+    "businessId": null,
+    "academyName": "신원마을엘에이치3단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을엘에이치3단지",
+      "place_id": "master-hub-apt-1792721516136-0zbxd",
+      "address": "경기 고양시 덕양구 오금로 7",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.663890193778",
+      "lng": "126.893298145545"
+    },
+    "createdAt": "2026-12-18T04:01:14.723Z"
+  },
+  {
+    "id": "evt_1797566547996_eupk",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:02:27.996Z"
+  },
+  {
+    "id": "evt_1797566548009_kl3u",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:02:28.009Z"
+  },
+  {
+    "id": "evt_1797566574857_hga9",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:02:54.857Z"
+  },
+  {
+    "id": "evt_1797566574866_bvjk",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:02:54.866Z"
+  },
+  {
+    "id": "evt_1797566636109_4110",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:03:56.109Z"
+  },
+  {
+    "id": "evt_1797566636115_6and",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:03:56.115Z"
+  },
+  {
+    "id": "evt_1797566640791_600j",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T04:04:00.791Z"
+  },
+  {
+    "id": "evt_1797566640800_eqqu",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T04:04:00.800Z"
+  },
+  {
+    "id": "evt_1797566760719_kwxp",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:06:00.719Z"
+  },
+  {
+    "id": "evt_1797566760732_z5ky",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:06:00.732Z"
+  },
+  {
+    "id": "evt_1797566792271_7ofv",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:06:32.271Z"
+  },
+  {
+    "id": "evt_1797566792282_uv6x",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:06:32.282Z"
+  },
+  {
+    "id": "evt_1797566795143_9wnr",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T04:06:35.143Z"
+  },
+  {
+    "id": "evt_1797566795156_wvs6",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T04:06:35.156Z"
+  },
+  {
+    "id": "evt_1797567940536_q7zm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:25:40.536Z"
+  },
+  {
+    "id": "evt_1797567940550_jxrh",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:25:40.550Z"
+  },
+  {
+    "id": "evt_1797567951061_9hwj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:25:51.061Z"
+  },
+  {
+    "id": "evt_1797567951394_7ud8",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:25:51.394Z"
+  },
+  {
+    "id": "evt_1797567952681_bgtz",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:25:52.681Z"
+  },
+  {
+    "id": "evt_1797567952690_mxvu",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:25:52.690Z"
+  },
+  {
+    "id": "evt_1797567959220_16a7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:25:59.220Z"
+  },
+  {
+    "id": "evt_1797567959230_a0pm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:25:59.230Z"
+  },
+  {
+    "id": "evt_1797567960480_swx7",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:26:00.480Z"
+  },
+  {
+    "id": "evt_1797567960486_h3dx",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:26:00.486Z"
+  },
+  {
+    "id": "evt_1797567962746_d17c",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:26:02.746Z"
+  },
+  {
+    "id": "evt_1797567962754_cnbb",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:26:02.754Z"
+  },
+  {
+    "id": "evt_1797567964279_okno",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:26:04.279Z"
+  },
+  {
+    "id": "evt_1797567964298_ha9b",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:26:04.298Z"
+  },
+  {
+    "id": "evt_1797567970143_7rtp",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:26:10.143Z"
+  },
+  {
+    "id": "evt_1797567970154_n10m",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:26:10.154Z"
+  },
+  {
+    "id": "evt_1797567971431_d9eu",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:26:11.431Z"
+  },
+  {
+    "id": "evt_1797567971438_od0m",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:26:11.438Z"
+  },
+  {
+    "id": "evt_1797568036670_nls3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:27:16.670Z"
+  },
+  {
+    "id": "evt_1797568036683_8i0u",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:27:16.683Z"
+  },
+  {
+    "id": "evt_1797568056811_ty8w",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:27:36.811Z"
+  },
+  {
+    "id": "evt_1797568056818_jjlq",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:27:36.818Z"
+  },
+  {
+    "id": "evt_1797568120849_ekhm",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:28:40.849Z"
+  },
+  {
+    "id": "evt_1797568120881_3w5e",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:28:40.881Z"
+  },
+  {
+    "id": "evt_1797568144834_4jmr",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:29:04.834Z"
+  },
+  {
+    "id": "evt_1797568144852_yhkm",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:29:04.852Z"
+  },
+  {
+    "id": "evt_1797568187793_o7l3",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:29:47.793Z"
+  },
+  {
+    "id": "evt_1797568187826_46jn",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:29:47.826Z"
+  },
+  {
+    "id": "evt_1797568193640_turx",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:29:53.640Z"
+  },
+  {
+    "id": "evt_1797568193670_gwva",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:29:53.670Z"
+  },
+  {
+    "id": "evt_1797568235708_t9lf",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:30:35.708Z"
+  },
+  {
+    "id": "evt_1797568235724_wslc",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:30:35.724Z"
+  },
+  {
+    "id": "evt_1797568247348_1enl",
+    "businessId": null,
+    "academyName": "티에스프리우스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "티에스프리우스",
+      "place_id": "master-trade-apt-1793176921994-dfvir",
+      "address": "서울 서초구 서초중앙로12길 19",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4879080818283",
+      "lng": "127.016070384395"
+    },
+    "createdAt": "2026-12-18T04:30:47.348Z"
+  },
+  {
+    "id": "evt_1797568247417_h4tt",
+    "businessId": null,
+    "academyName": "티에스프리우스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "티에스프리우스",
+      "place_id": "master-trade-apt-1793176921994-dfvir",
+      "address": "서울 서초구 서초중앙로12길 19",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4879080818283",
+      "lng": "127.016070384395"
+    },
+    "createdAt": "2026-12-18T04:30:47.417Z"
+  },
+  {
+    "id": "evt_1797568303216_mxv1",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T04:31:43.216Z"
+  },
+  {
+    "id": "evt_1797568303226_w36m",
+    "businessId": null,
+    "academyName": "햄프턴코트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "햄프턴코트",
+      "place_id": "master-trade-apt-1793176922655-wa0ej",
+      "address": "서울 서초구 서초중앙로2길 48",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.484035388528",
+      "lng": "127.020061673405"
+    },
+    "createdAt": "2026-12-18T04:31:43.226Z"
+  },
+  {
+    "id": "evt_1797568926557_yiyd",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:42:06.557Z"
+  },
+  {
+    "id": "evt_1797568926589_2ow7",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:42:06.589Z"
+  },
+  {
+    "id": "evt_1797568935169_hwqn",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:42:15.169Z"
+  },
+  {
+    "id": "evt_1797568935177_wizv",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:42:15.177Z"
+  },
+  {
+    "id": "evt_1797568936827_p34b",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:42:16.827Z"
+  },
+  {
+    "id": "evt_1797568936835_xix3",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:42:16.835Z"
+  },
+  {
+    "id": "evt_1797568938540_wco4",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:42:18.540Z"
+  },
+  {
+    "id": "evt_1797568938546_ftm9",
+    "businessId": null,
+    "academyName": "고양삼송 동일스위트 1차",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "고양삼송 동일스위트 1차",
+      "place_id": "master-hub-apt-1792721516135-a34mf",
+      "address": "경기 고양시 덕양구 신원2로 50",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6668814823408",
+      "lng": "126.88361556511"
+    },
+    "createdAt": "2026-12-18T04:42:18.546Z"
+  },
+  {
+    "id": "evt_1797569052507_xicl",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:44:12.507Z"
+  },
+  {
+    "id": "evt_1797569052521_im2v",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:44:12.521Z"
+  },
+  {
+    "id": "evt_1797569085897_5r6m",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:44:45.897Z"
+  },
+  {
+    "id": "evt_1797569085907_jf0b",
+    "businessId": null,
+    "academyName": "다솔멤버스",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "다솔멤버스",
+      "place_id": "master-hub-apt-1793176794298-ugoes",
+      "address": "서울 서초구 명달로22길 33",
+      "dong": "서초동",
+      "sigungu": "서초구",
+      "lat": "37.4866830208804",
+      "lng": "127.005997547826"
+    },
+    "createdAt": "2026-12-18T04:44:45.907Z"
+  },
+  {
+    "id": "evt_1797569316047_pkhi",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:48:36.047Z"
+  },
+  {
+    "id": "evt_1797569316063_ajgj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:48:36.063Z"
+  },
+  {
+    "id": "evt_1797569317304_xcxt",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:48:37.304Z"
+  },
+  {
+    "id": "evt_1797569317315_b877",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:48:37.315Z"
+  },
+  {
+    "id": "evt_1797569319862_pg97",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:48:39.862Z"
+  },
+  {
+    "id": "evt_1797569319873_1szo",
+    "businessId": null,
+    "academyName": "신원마을 호반베르디움 9단지",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "신원마을 호반베르디움 9단지",
+      "place_id": "master-hub-apt-1792721516136-vgdkz",
+      "address": "경기 고양시 덕양구 권율대로 831",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6615466975788",
+      "lng": "126.885004757845"
+    },
+    "createdAt": "2026-12-18T04:48:39.873Z"
+  },
+  {
+    "id": "evt_1797569322375_5z51",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T04:48:42.375Z"
+  },
+  {
+    "id": "evt_1797569322384_8q3q",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T04:48:42.384Z"
+  },
+  {
+    "id": "evt_1797569364872_sjoj",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:49:24.872Z"
+  },
+  {
+    "id": "evt_1797569364885_eotk",
+    "businessId": "biz_1795693060096",
+    "academyName": null,
+    "eventType": "premium_impression",
+    "metadata": {
+      "place_name": "미래탐구",
+      "school_name": "신원초등학교"
+    },
+    "createdAt": "2026-12-18T04:49:24.885Z"
+  },
+  {
+    "id": "evt_1797569366965_wepy",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:49:26.965Z"
+  },
+  {
+    "id": "evt_1797569366976_du9f",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:49:26.976Z"
+  },
+  {
+    "id": "evt_1797569372581_0jsv",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "pin_click",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T04:49:32.581Z"
+  },
+  {
+    "id": "evt_1797569372598_3hj9",
+    "businessId": null,
+    "academyName": "신원이화음악교습소",
+    "eventType": "profile_view",
+    "metadata": {
+      "academy_name": "신원이화음악교습소",
+      "place_id": "741284794",
+      "address": "경기 고양시 덕양구 통일로 374",
+      "lat": "37.668541863646325",
+      "lng": "126.89044653124826"
+    },
+    "createdAt": "2026-12-18T04:49:32.598Z"
+  },
+  {
+    "id": "evt_1797569375489_o2mg",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_pin_click",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:49:35.489Z"
+  },
+  {
+    "id": "evt_1797569375504_6pdc",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:49:35.504Z"
+  },
+  {
+    "id": "evt_1797569376884_egaq",
+    "businessId": null,
+    "academyName": "삼송 동일스위트",
+    "eventType": "housing_view",
+    "metadata": {
+      "category": "housing",
+      "housing_name": "삼송 동일스위트",
+      "place_id": "master-hub-apt-1792721516136-p6pm4",
+      "address": "경기 고양시 덕양구 신원1로 70",
+      "dong": "신원동",
+      "sigungu": "덕양구",
+      "lat": "37.6599941090525",
+      "lng": "126.886474459749"
+    },
+    "createdAt": "2026-12-18T04:49:36.884Z"
   }
 ]

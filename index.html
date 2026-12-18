@@ -50,12 +50,38 @@
     <meta name="naver-site-verification" content="e9069c6ebc833440c7859323acf51457">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
-    <link rel="stylesheet" href="style.css?v=20261126_comparebtn1">
+    <link rel="stylesheet" href="style.css?v=20261218_view_switch_side_pos">
 </head>
 
 <body>
 
     <div class="app-container sidebar-open" style="position: relative;">
+        <!-- Desktop Top Right View Switcher (지도 ↔ 대시보드 아이콘 전용 토글) -->
+        <div id="desktopViewSwitch" class="desktop-view-switch" role="tablist" aria-label="화면 전환" data-active="map">
+            <div class="desktop-view-switch-indicator" aria-hidden="true"></div>
+            <button type="button" id="btnSwitchToMap" class="desktop-view-switch-btn active" role="tab"
+                aria-selected="true" aria-label="지도" title="지도" data-tooltip="지도" data-mode="map"
+                onclick="if(window.setDesktopViewMode) window.setDesktopViewMode('map')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                    <line x1="8" y1="2" x2="8" y2="18"></line>
+                    <line x1="16" y1="6" x2="16" y2="22"></line>
+                </svg>
+            </button>
+            <button type="button" id="btnSwitchToMypage" class="desktop-view-switch-btn" role="tab"
+                aria-selected="false" aria-label="대시보드" title="대시보드" data-tooltip="대시보드" data-mode="mypage"
+                onclick="if(window.setDesktopViewMode) window.setDesktopViewMode('mypage')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                    <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                    <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+                </svg>
+            </button>
+        </div>
+
         <!-- Top Right Floating Toggle Button -->
         <button id="btnToggleSidebarTop" class="floating-action-btn" style="position: absolute; right: 24px; top: 24px;"
             onclick="toggleSidebar()">
@@ -591,7 +617,7 @@
                                 let sLat = schoolObj && (schoolObj.lat || schoolObj.y || schoolObj.latitude) ? parseFloat(schoolObj.lat || schoolObj.y || schoolObj.latitude) : null;
                                 let sLng = schoolObj && (schoolObj.lng || schoolObj.x || schoolObj.longitude) ? parseFloat(schoolObj.lng || schoolObj.x || schoolObj.longitude) : null;
 
-                                if (sLat && sLng && typeof window.centerAcademyPinWithSidebarOffset === 'function') {
+                                if (!window.isOpeningFromHousingPin && !window.isOpeningFromHousingDetail && sLat && sLng && typeof window.centerAcademyPinWithSidebarOffset === 'function') {
                                     window.centerAcademyPinWithSidebarOffset(sLng, sLat, schoolObj.school_name);
                                 }
                             }, 100);
@@ -2015,6 +2041,176 @@
                 style="position: absolute; top: -5px; right: -5px; background: var(--danger-red, #ff3b30); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">0</span>
         </button>
 
+        <!-- Desktop Right Mypage Drawer (지도를 옆으로 밀며 슬라이드 인) -->
+        <aside id="desktopMypageDrawer" class="desktop-mypage-drawer" aria-label="대시보드" aria-hidden="true">
+            <div class="desktop-mypage-drawer-header">
+                <div class="desktop-mypage-drawer-title-wrap">
+                    <span class="desktop-mypage-drawer-badge" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="desktop-mypage-drawer-title">학부모 학습 대시보드</h2>
+                        <p class="desktop-mypage-drawer-sub">자녀 내신 진단 · AI 학원 추천 · 학사·급식 리포트 · 관심 학교</p>
+                    </div>
+                </div>
+                <!-- 로그인 시 대시보드 헤더 우측 통합 회원 프로필 바 -->
+                <div id="dashNavUserChip" class="dash-nav-user-chip" style="display: none;">
+                    <div class="dash-user-avatar" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div class="dash-user-meta">
+                        <div class="dash-user-name-row">
+                            <strong id="dashNavUserName">학부모 회원</strong>
+                            <span id="dashNavUserTier" class="dash-user-tier">정회원</span>
+                        </div>
+                        <div id="dashNavUserEmail" class="dash-user-email"></div>
+                    </div>
+                    <button type="button" class="dash-user-noti-btn" title="알림" aria-label="알림"
+                        onclick="if(window.openUserNotificationModal) window.openUserNotificationModal(); else alert('새로운 알림이 없습니다.');">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="desktop-dashboard-shell">
+                <nav class="dash-nav-rail" aria-label="대시보드 메뉴">
+                    <!-- 전역 학생(자녀) 선택기: 어느 메뉴를 보든 선택한 학생 기준으로 즉시 조회 -->
+                    <div id="dashGlobalChildBox" class="dash-global-child-box" style="display: none;">
+                        <label for="dashGlobalChildSelect" class="dash-global-child-label">현재 조회 중인 학생</label>
+                        <select id="dashGlobalChildSelect" class="dash-global-child-select"
+                            onchange="if(window.switchNEISChild) window.switchNEISChild(this.value);">
+                        </select>
+                    </div>
+                    <div class="dash-nav-group-label">마이페이지</div>
+                    <button type="button" id="dashNavOverview" class="dash-nav-item active"
+                        onclick="if(window.setDashboardSection) window.setDashboardSection('overview');">
+                        <span class="dash-nav-icon">🏠</span>
+                        <span>학습 종합</span>
+                    </button>
+                    <button type="button" id="dashNavFavorites" class="dash-nav-item"
+                        onclick="if(window.setDashboardSection) window.setDashboardSection('favorites');">
+                        <span class="dash-nav-icon">⭐</span>
+                        <span>관심 학교 · 학원 · 주거</span>
+                    </button>
+                    <button type="button" id="dashNavPrefs" class="dash-nav-item"
+                        onclick="if(window.setDashboardSection) window.setDashboardSection('prefs');">
+                        <span class="dash-nav-icon">⚙️</span>
+                        <span>지도 · 알림 설정</span>
+                    </button>
+                    <div class="dash-nav-divider"></div>
+                    <div class="dash-nav-group-label">내신 정밀 진단 & 학사·급식</div>
+                    <button type="button" id="dashNavSync" class="dash-nav-item"
+                        onclick="if(window.openNEISModal) window.openNEISModal('sync');">
+                        <span class="dash-nav-icon">📋</span>
+                        <span>진단 프로필</span>
+                    </button>
+                    <button type="button" id="dashNavGrades" class="dash-nav-item"
+                        onclick="if(window.openNEISModal) window.openNEISModal('grades');">
+                        <span class="dash-nav-icon">📊</span>
+                        <span>성적/내신 정밀 진단</span>
+                    </button>
+                    <button type="button" id="dashNavAcademy" class="dash-nav-item"
+                        onclick="if(window.openNEISModal) window.openNEISModal('academy');">
+                        <span class="dash-nav-icon">🎯</span>
+                        <span>AI 맞춤 학원</span>
+                    </button>
+                    <button type="button" id="dashNavRecord" class="dash-nav-item"
+                        onclick="if(window.openNEISModal) window.openNEISModal('record');">
+                        <span class="dash-nav-icon">📜</span>
+                        <span>생기부/세특 AI</span>
+                    </button>
+                    <button type="button" id="dashNavSchedule" class="dash-nav-item"
+                        onclick="if(window.openNEISModal) window.openNEISModal('schedule');">
+                        <span class="dash-nav-icon">📅</span>
+                        <span>실시간 학사·수행</span>
+                    </button>
+                    <button type="button" id="dashNavHealth" class="dash-nav-item"
+                        onclick="if(window.openNEISModal) window.openNEISModal('health');">
+                        <span class="dash-nav-icon">🍱</span>
+                        <span>실시간 급식 &amp; 건강</span>
+                    </button>
+                    <div class="dash-nav-divider"></div>
+                    <div class="dash-nav-group-label">리서치</div>
+                    <button type="button" id="btnDashOpenBlog" class="dash-nav-item"
+                        onclick="window.open('blog.html', '_blank', 'noopener,noreferrer');">
+                        <span class="dash-nav-icon">📄</span>
+                        <span>칼럼 · 리서치 블로그</span>
+                    </button>
+                    <div id="dashNavAccountBox" class="dash-nav-account-box" style="display: none;">
+                        <div class="dash-nav-group-label" style="padding-left: 4px;">계정 · 파트너</div>
+                    </div>
+                </nav>
+                <div id="desktopMypageDrawerBody" class="desktop-mypage-drawer-body hide-scrollbar">
+                <!-- 로그인 시 노출되는 상단 대시보드 KPI 요약 스트립 -->
+                <div id="desktopDashboardKpiStrip" class="desktop-dashboard-kpi-strip" style="display: none;">
+                    <div class="dash-kpi-card dash-kpi-primary">
+                        <div class="dash-kpi-head">
+                            <span class="dash-kpi-label">6과목 평균 · 예상 위치</span>
+                            <span id="dashKpiStability" class="dash-kpi-pill">상위권 안정</span>
+                        </div>
+                        <div class="dash-kpi-value-row">
+                            <strong id="dashKpiAvgScore" class="dash-kpi-value">--점</strong>
+                            <span id="dashKpiRankEst" class="dash-kpi-sub">성적 분석 대기</span>
+                        </div>
+                    </div>
+                    <div class="dash-kpi-card">
+                        <div class="dash-kpi-head">
+                            <span class="dash-kpi-label">저장한 관심 학교</span>
+                            <span class="dash-kpi-icon">🏫</span>
+                        </div>
+                        <div class="dash-kpi-value-row">
+                            <strong id="dashKpiFavSchools" class="dash-kpi-value">0개</strong>
+                            <span class="dash-kpi-sub">맞춤 비교 대상</span>
+                        </div>
+                    </div>
+                    <div class="dash-kpi-card">
+                        <div class="dash-kpi-head">
+                            <span class="dash-kpi-label">관심 학원 · 주거</span>
+                            <span class="dash-kpi-icon">📍</span>
+                        </div>
+                        <div class="dash-kpi-value-row">
+                            <strong id="dashKpiFavEtc" class="dash-kpi-value">0건</strong>
+                            <span id="dashKpiFavEtcSub" class="dash-kpi-sub">학원 0 · 주거 0</span>
+                        </div>
+                    </div>
+                    <button type="button" class="dash-kpi-card dash-kpi-action"
+                        onclick="if(window.openNEISModal) window.openNEISModal('academy');">
+                        <div class="dash-kpi-head">
+                            <span class="dash-kpi-label">AI 맞춤 진단</span>
+                            <span class="dash-kpi-icon">🎯</span>
+                        </div>
+                        <div class="dash-kpi-value-row">
+                            <strong class="dash-kpi-value" style="font-size:15px;color:#1d4ed8;">성적·학원 분석</strong>
+                            <span class="dash-kpi-sub">주변 추천 학원 바로가기 →</span>
+                        </div>
+                    </button>
+                </div>
+                <div id="desktopMypageGuestHero" class="desktop-mypage-guest-hero" style="display: none;">
+                    <div class="guest-hero-icon">🎓</div>
+                    <h3>우리 아이 맞춤 학군·성적 진단</h3>
+                    <p>로그인하시면 자녀 학교 진단, 성적 기반 AI 학원 추천, 저장한 학교 관리 기능을 바로 이용하실 수 있습니다.</p>
+                    <div class="guest-hero-features">
+                        <span>✓ 자녀 학교 진단</span>
+                        <span>✓ 성적 AI 분석</span>
+                        <span>✓ 저장한 학교</span>
+                    </div>
+                </div>
+                <!-- 대시보드 본문 내 인라인 자녀 내신 정밀 진단 & 학사·급식 리포트 영역 -->
+                <div id="desktopNeisInlineHost" class="desktop-neis-inline-host" style="display: none;"></div>
+                </div>
+            </div>
+        </aside>
+
         <!-- Right Section: Sidebar (Details, Child Diagnostic, etc.) -->
         <section class="sidebar-section">
             <div class="sidebar-header" style="position: relative;">
@@ -2387,7 +2583,7 @@
                                             style="display: block; font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 6px;">학년</label>
                                         <div style="position: relative;">
                                             <select id="settingsChildGrade-pc"
-                                                style="width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 28px 0 12px; font-size: 13px; color: #1e293b; background: #ffffff; box-sizing: border-box; outline: none; appearance: none; -webkit-appearance: none; cursor: pointer;">
+                                                style="width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font-size: 13px; color: #1e293b; background: #ffffff; box-sizing: border-box; outline: none; cursor: pointer;">
                                                 <option value="e1">초등 1학년</option>
                                                 <option value="e2">초등 2학년</option>
                                                 <option value="e3">초등 3학년</option>
@@ -2401,8 +2597,6 @@
                                                 <option value="h2">고등 2학년</option>
                                                 <option value="h3">고등 3학년</option>
                                             </select>
-                                            <span
-                                                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #64748b; font-size: 11px;">▼</span>
                                         </div>
                                     </div>
                                 </div>
@@ -2695,15 +2889,15 @@
                         <div id="settingsFavoritesSection-pc" class="settings-card-item card"
                             style="margin-bottom: 16px; box-sizing: border-box;">
                             <div
-                                style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
+                                style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
                                 <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
                                     <span style="font-size: 16px; flex-shrink: 0;">⭐</span>
                                     <div style="min-width: 0;">
                                         <h3
-                                            style="font-size: 15px; font-weight: 800; color: #1e293b; margin: 0; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            style="font-size: 15px; font-weight: 800; color: #1e293b; margin: 0; letter-spacing: -0.3px;">
                                             관심리스트</h3>
                                         <div
-                                            style="font-size: 11.5px; color: #64748b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            style="font-size: 11.5px; color: #64748b; margin-top: 2px; line-height: 1.4;">
                                             즐겨찾는 학교, 학원, 주택을 바로 확인하고 이동할 수 있습니다</div>
                                     </div>
                                 </div>
@@ -3168,7 +3362,7 @@
 
                         <!-- Section: 나의 활동 -->
                         <div id="settingsMyActivitySectionMobile"
-                            style="display: flex; flex-direction: column; gap: 1px; background: white; border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; flex-shrink: 0;">
+                            style="display: none; flex-direction: column; gap: 1px; background: white; border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; flex-shrink: 0;">
                             <div
                                 style="font-size: 11px; font-weight: 700; color: var(--text-muted); background: #f8f9fa; padding: 10px 16px; border-bottom: 1px solid var(--border-color); text-align: left;">
                                 나의 활동</div>
@@ -8690,7 +8884,7 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script type="module" src="app.js?v=20261130_rank_modal_sync_v2"></script>
+    <script type="module" src="app.js?v=20261218_mobile_activity_auth"></script>
 
     <!-- 이용약관 및 개인정보처리방침 통합 모달 -->
     <div id="termsModal"

@@ -43,6 +43,7 @@ body {
     height: 100vh;
     width: 100vw;
     overflow: hidden;
+    overflow: clip;
 }
 
 /* Map Section */
@@ -519,7 +520,7 @@ body {
 .housing-sidebar-section {
     position: absolute;
     top: 0;
-    right: var(--sidebar-width, 400px);
+    right: var(--sidebar-width, 500px);
     width: 340px;
     height: 100%;
     background-color: var(--bg-card);
@@ -535,15 +536,15 @@ body {
 
 .app-container:not(.sidebar-open) .academy-sidebar-section,
 .app-container:not(.sidebar-open) .housing-sidebar-section {
-    transform: translateX(calc(100% + var(--sidebar-width, 400px)));
+    transform: translateX(calc(100% + var(--sidebar-width, 500px)));
 }
 
 .app-container.sidebar-open:not(.academy-open) .academy-sidebar-section {
-    transform: translateX(calc(100% + var(--sidebar-width, 400px)));
+    transform: translateX(calc(100% + var(--sidebar-width, 500px)));
 }
 
 .app-container.sidebar-open:not(.housing-open) .housing-sidebar-section {
-    transform: translateX(calc(100% + var(--sidebar-width, 400px)));
+    transform: translateX(calc(100% + var(--sidebar-width, 500px)));
 }
 
 .app-container.sidebar-open.academy-open .academy-sidebar-section {
@@ -3678,6 +3679,936 @@ body.is-resizing-sidebar .housing-sidebar-section {
     fill: #2563eb !important;
     stroke: #2563eb !important;
 }
+
+/* =========================================================================
+   데스크톱 웹 전용: "지도 ↔ 마이페이지" 전환 토글 및 지도 밀림 사이드바
+   ========================================================================= */
+@media (max-width: 768px) {
+    .desktop-view-switch,
+    .desktop-mypage-drawer {
+        display: none !important;
+    }
+}
+
+@media (min-width: 769px) {
+    :root {
+        --mypage-drawer-width: clamp(420px, 32vw, 480px);
+    }
+
+    /* 사이드바가 닫혀 있을 때만 우측 상단 플로팅 버튼을 전환 토글 왼쪽으로 배치 */
+    .app-container:not(.sidebar-open) #btnToggleSidebarTop {
+        right: 130px !important;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, box-shadow 0.2s !important;
+    }
+    .app-container:not(.sidebar-open) #btnOpenSettings {
+        right: 180px !important;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, box-shadow 0.2s !important;
+    }
+    .app-container:not(.sidebar-open) #btnShowTutorial {
+        right: 230px !important;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, box-shadow 0.2s !important;
+    }
+    .app-container:not(.sidebar-open) #btnOpenNEISModal {
+        right: 280px !important;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, box-shadow 0.2s !important;
+    }
+
+    /* 기본 지도+사이드바 상태에서는 닫기·로그인·블로그·내신진단 아이콘을 기존 사이드바 헤더 우측에 그대로 배치 */
+    .app-container.sidebar-open:not(.mypage-drawer-open) #btnToggleSidebarTop {
+        right: 24px !important;
+    }
+    .app-container.sidebar-open:not(.mypage-drawer-open) #btnOpenSettings {
+        right: 74px !important;
+    }
+    .app-container.sidebar-open:not(.mypage-drawer-open) #btnShowTutorial {
+        right: 124px !important;
+    }
+    .app-container.sidebar-open:not(.mypage-drawer-open) #btnOpenNEISModal {
+        right: 174px !important;
+    }
+
+    /* [지도 | 대시보드] 전환 토글을 항상 지도 사이드 버튼(.pc-floating-filters) 위치(우측 여백)에 맞춰 배치 */
+    .app-container.sidebar-open:not(.academy-open):not(.housing-open):not(.edu-culture-open):not(.mypage-drawer-open) .desktop-view-switch {
+        right: calc(var(--sidebar-width, 500px) + 24px);
+        transform: none;
+    }
+
+    .app-container.sidebar-open.academy-open:not(.mypage-drawer-open) .desktop-view-switch,
+    .app-container.sidebar-open.housing-open:not(.mypage-drawer-open) .desktop-view-switch,
+    .app-container.sidebar-open.edu-culture-open:not(.mypage-drawer-open) .desktop-view-switch {
+        right: calc(var(--sidebar-width, 500px) + 364px);
+        transform: none;
+    }
+
+    .app-container.mypage-drawer-open #btnToggleSidebarTop,
+    .app-container.mypage-drawer-open #btnOpenSettings,
+    .app-container.mypage-drawer-open #btnShowTutorial,
+    .app-container.mypage-drawer-open #btnOpenNEISModal {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transform: translateX(-100vw);
+    }
+
+    /* 대시보드 전체 화면 열림 시 기존 학교 상세 사이드바가 뒤로 삐져나오지 않도록 강제 숨김 */
+    .app-container.mypage-drawer-open .sidebar-section,
+    .app-container.mypage-drawer-open .academy-sidebar-section,
+    .app-container.mypage-drawer-open .housing-sidebar-section,
+    .app-container.mypage-drawer-open .pc-map-filter-dock,
+    .app-container.mypage-drawer-open #btnOpenCompareFloating {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transform: translateX(-100vw) !important;
+    }
+
+    /* 지도 영역이 화면 왼쪽 밖으로 완전히 밀려남 (줌·좌표·필터 상태 100% 보존) */
+    .app-container .map-section {
+        width: 100%;
+        transform: translateX(0);
+        opacity: 1;
+        transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-container.mypage-drawer-open .map-section {
+        width: 100%;
+        transform: translateX(-100%);
+        opacity: 0.25;
+        pointer-events: none;
+    }
+
+    /* 상단 우측 고정 [지도 | 대시보드] 아이콘 전용 전환 토글 (슬라이딩 인디케이터 + 호버 툴팁) */
+    .desktop-view-switch {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        z-index: 10110;
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        width: 92px;
+        height: 44px;
+        padding: 4px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 999px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+        box-sizing: border-box;
+        transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s;
+    }
+
+    .desktop-view-switch:hover {
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 2px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .desktop-view-switch-indicator {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: calc(50% - 4px);
+        height: calc(100% - 8px);
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border-radius: 999px;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+    }
+
+    .desktop-view-switch[data-active="mypage"] .desktop-view-switch-indicator {
+        transform: translateX(100%);
+    }
+
+    .desktop-view-switch-btn {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: transparent;
+        border-radius: 999px;
+        color: #64748b;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition: color 240ms ease, transform 180ms ease;
+    }
+
+    .desktop-view-switch-btn:hover:not(.active) {
+        color: #1e293b;
+    }
+
+    .desktop-view-switch-btn:active {
+        transform: scale(0.94);
+    }
+
+    .desktop-view-switch-btn.active {
+        color: #ffffff;
+    }
+
+    .desktop-view-switch-btn[data-tooltip]::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%) translateY(-4px);
+        background: rgba(15, 23, 42, 0.9);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms ease, transform 160ms ease;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .desktop-view-switch-btn[data-tooltip]:hover::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* 전체 화면 마이페이지 패널 (100% 너비 · 지도를 왼쪽 밖으로 밀고 슬라이드 인) */
+    .desktop-mypage-drawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        background: #f8fafc;
+        border-left: none;
+        box-shadow: none;
+        z-index: 10095;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(100%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 350ms;
+    }
+
+    .app-container.mypage-drawer-open .desktop-mypage-drawer {
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .desktop-mypage-drawer-header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 72px;
+        padding: 0 128px 0 24px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid #e2e8f0;
+        box-sizing: border-box;
+        flex-shrink: 0;
+    }
+
+    .desktop-mypage-drawer-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+        flex-shrink: 0;
+    }
+
+    .desktop-mypage-drawer-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.35px;
+        line-height: 1.2;
+    }
+
+    .desktop-mypage-drawer-sub {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    /* 대시보드 2단 셸: 좌측 네비 레일 + 우측 메인 워크스페이스 */
+    .desktop-dashboard-shell {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: row;
+        background: #f1f5f9;
+    }
+
+    .dash-nav-rail {
+        width: 232px;
+        flex-shrink: 0;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        padding: 18px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .dash-global-child-box {
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 10px 10px 11px;
+        margin-bottom: 10px;
+    }
+
+    .dash-global-child-label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #1d4ed8;
+        margin-bottom: 6px;
+    }
+
+    .dash-global-child-select {
+        width: 100%;
+        height: 36px;
+        border: 1px solid #93c5fd;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 0 8px;
+        cursor: pointer;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .dash-global-child-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .dash-nav-group-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: #94a3b8;
+        letter-spacing: 0.3px;
+        padding: 6px 12px 4px;
+        text-transform: uppercase;
+    }
+
+    .dash-nav-item {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 11px;
+        background: transparent;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.16s, color 0.16s;
+    }
+
+    .dash-nav-item:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .dash-nav-item.active {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .dash-nav-icon {
+        font-size: 16px;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .dash-nav-divider {
+        height: 1px;
+        background: #f1f5f9;
+        margin: 8px 6px;
+    }
+
+    @media (max-width: 960px) {
+        .dash-nav-rail {
+            width: 196px;
+        }
+    }
+
+    .desktop-mypage-drawer-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .desktop-mypage-drawer-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .desktop-mypage-drawer-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.3px;
+    }
+
+    .desktop-mypage-drawer-sub {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .desktop-mypage-drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        background: #f1f5f9;
+        padding: 24px 32px 40px;
+        box-sizing: border-box;
+    }
+
+    .desktop-mypage-drawer-body > .desktop-dashboard-kpi-strip,
+    .desktop-mypage-drawer-body > .pc-settings-content {
+        max-width: 1180px;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* 비로그인 상태에서는 중앙 집중형 레이아웃 */
+    .desktop-mypage-drawer-body:not(.is-logged-in) > .desktop-mypage-guest-hero,
+    .desktop-mypage-drawer-body:not(.is-logged-in) > .pc-settings-content {
+        max-width: 520px;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* 상단 대시보드 KPI 요약 스트립 (4열) */
+    .desktop-dashboard-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 1060px) {
+        .desktop-dashboard-kpi-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .dash-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px 18px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        box-sizing: border-box;
+    }
+
+    .dash-kpi-card.dash-kpi-primary {
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+        border-color: #bfdbfe;
+    }
+
+    .dash-kpi-card.dash-kpi-action {
+        cursor: pointer;
+        text-align: left;
+        border-color: #bfdbfe;
+        background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .dash-kpi-card.dash-kpi-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+        border-color: #60a5fa;
+    }
+
+    .dash-kpi-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .dash-kpi-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    .dash-kpi-pill {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #1d4ed8;
+        background: #dbeafe;
+        padding: 3px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .dash-kpi-icon {
+        font-size: 16px;
+        line-height: 1;
+    }
+
+    .dash-kpi-value-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .dash-kpi-value {
+        font-size: 21px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+    }
+
+    .dash-kpi-sub {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    /* 로그인 상태: 2열 학부모 학습 대시보드 그리드 */
+    .desktop-mypage-drawer-body.is-logged-in .pc-settings-scroll {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+        grid-auto-flow: dense;
+        gap: 18px;
+        align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+        .desktop-mypage-drawer-body.is-logged-in .pc-settings-scroll {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .desktop-mypage-drawer-body.is-logged-in #settingsChildSection {
+        grid-column: 1;
+        grid-row: 1 / span 5;
+        margin-bottom: 0 !important;
+    }
+
+    .desktop-mypage-drawer-body.is-logged-in #settingsAuthSection,
+    .desktop-mypage-drawer-body.is-logged-in #settingsFavoritesSection-pc,
+    .desktop-mypage-drawer-body.is-logged-in #settingsSimulationSection-pc,
+    .desktop-mypage-drawer-body.is-logged-in #settingsOpacitySection-pc,
+    .desktop-mypage-drawer-body.is-logged-in #settingsNotificationSection-pc {
+        grid-column: 2;
+        margin-bottom: 0 !important;
+    }
+
+    @media (max-width: 1060px) {
+        .desktop-mypage-drawer-body.is-logged-in #settingsChildSection,
+        .desktop-mypage-drawer-body.is-logged-in #settingsAuthSection,
+        .desktop-mypage-drawer-body.is-logged-in #settingsFavoritesSection-pc,
+        .desktop-mypage-drawer-body.is-logged-in #settingsSimulationSection-pc,
+        .desktop-mypage-drawer-body.is-logged-in #settingsOpacitySection-pc,
+        .desktop-mypage-drawer-body.is-logged-in #settingsNotificationSection-pc {
+            grid-column: 1;
+            grid-row: auto;
+        }
+    }
+
+    .desktop-mypage-drawer-body .settings-card-item.card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+        padding: 20px !important;
+    }
+
+    /* 비로그인 안내 히어로 카드 */
+    .desktop-mypage-guest-hero {
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+        border: 1px solid #bfdbfe;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+    }
+
+    .desktop-mypage-guest-hero .guest-hero-icon {
+        font-size: 26px;
+        margin-bottom: 8px;
+        line-height: 1;
+    }
+
+    .desktop-mypage-guest-hero h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #1e3a8a;
+        letter-spacing: -0.3px;
+    }
+
+    .desktop-mypage-guest-hero p {
+        margin: 0 0 12px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: #475569;
+    }
+
+    .desktop-mypage-guest-hero .guest-hero-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .desktop-mypage-guest-hero .guest-hero-features span {
+        font-size: 11px;
+        font-weight: 700;
+        color: #1d4ed8;
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 999px;
+        padding: 4px 10px;
+    }
+
+    /* 마운트된 기존 PC 마이페이지 내부 카드 정리 */
+    .desktop-mypage-drawer-body .pc-settings-content {
+        display: block !important;
+    }
+
+    .desktop-mypage-drawer-body #btnCloseSettings-pc {
+        display: none !important;
+    }
+
+    .desktop-mypage-drawer-body #settingsAuthSection {
+        margin-bottom: 14px !important;
+    }
+
+    /* 좌측 사이드바 하단 계정 · 파트너 메뉴 영역 */
+    .dash-nav-account-box {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .dash-nav-account-box #btnSettingsSwitchPartner,
+    .dash-nav-account-box #btnSettingsEditProfile,
+    .dash-nav-account-box #btnSettingsLogout {
+        width: 100% !important;
+        height: 36px !important;
+        margin-top: 0 !important;
+        font-size: 12px !important;
+        border-radius: 9px !important;
+    }
+
+    .dash-nav-account-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    /* 대시보드 페이지 내 인라인 NEIS 정밀 진단 & 학사·급식 리포트 워크스페이스 */
+    .desktop-mypage-drawer-body.is-neis-mode .pc-settings-content {
+        display: none !important;
+    }
+
+    .desktop-neis-inline-host {
+        max-width: 1180px;
+        width: 100%;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    .desktop-neis-inline-host #neisModal {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .desktop-neis-inline-host .neis-modal-content {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    /* 모달 느낌을 주는 닫기(×) 버튼과 중복 상단 탭 바 숨김 (좌측 메뉴로 통합 제어) */
+    .desktop-neis-inline-host #btnCloseNEISModal,
+    .desktop-neis-inline-host .neis-tab-nav {
+        display: none !important;
+    }
+
+    .desktop-neis-inline-host .neis-modal-content > div:nth-child(2) {
+        display: none !important;
+    }
+
+    /* =====================================================================
+       UI/UX 점검 기반 디테일 고도화 (데스크톱 대시보드 전용)
+       ===================================================================== */
+    /* 1. NEIS 진단·학사·급식 뷰 전환 시 상단 KPI 스트립을 숨겨 리포트 표가 한눈에 크게 보이도록 확보 */
+    .desktop-mypage-drawer-body.is-neis-mode .desktop-dashboard-kpi-strip {
+        display: none !important;
+    }
+
+    /* 2. 회원 서비스 카드: 하단 버튼 이동 후 남은 빈 여백을 정리해 컴팩트한 프로필 카드로 정돈 */
+    .desktop-mypage-drawer-body.is-logged-in #settingsAuthSection {
+        padding: 16px 20px !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in #settingsAuthSection > div:first-child {
+        padding-bottom: 10px !important;
+        margin-bottom: 12px !important;
+    }
+
+    /* 3. 자녀 정보 카드: 항상 펼쳐진 대시보드에서는 어색한 '열기 ▼' 토글 버튼 숨김 + 하단 구분 여백 */
+    .desktop-mypage-drawer-body.is-logged-in #btnToggleChildCard {
+        display: none !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in #settingsChildSectionBody {
+        display: block !important;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    /* 4. 학년 <select> 이중 화살표 제거 (네이티브 화살표 숨김) */
+    #settingsChildGrade-pc {
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        padding-right: 28px !important;
+    }
+
+    /* 5. 관심리스트 카드 헤더 부제목 잘림(...) 방지: 필터 탭과 자연스럽게 줄바꿈 허용 */
+    .desktop-mypage-drawer-body #settingsFavoritesSection-pc > div:first-child {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+    .desktop-mypage-drawer-body #settingsFavoritesSection-pc > div:first-child p {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    /* =====================================================================
+       대시보드 메뉴별 독립 페이지 분리 (혼합 노출 방지)
+       ===================================================================== */
+    .app-container.mypage-drawer-open .desktop-view-switch {
+        top: 15px;
+        right: 24px;
+        height: 42px;
+        transform: none;
+    }
+
+    /* 대시보드 헤더 우측 통합 회원 프로필 바 (토글과 동일 42px · 클린 SVG 아이콘) */
+    .dash-nav-user-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 42px;
+        padding: 0 5px 0 6px;
+        margin-bottom: 0;
+        margin-left: auto;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        max-width: 280px;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dash-nav-user-chip:hover {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .dash-user-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .dash-user-meta {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.15;
+    }
+
+    .dash-user-name-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .dash-user-name-row strong {
+        font-size: 12px;
+        font-weight: 800;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dash-user-tier {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1d4ed8;
+        background: #dbeafe;
+        padding: 1px 6px;
+        border-radius: 999px;
+        flex-shrink: 0;
+    }
+
+    .dash-user-email {
+        font-size: 10.5px;
+        color: #64748b;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dash-user-noti-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    }
+
+    .dash-user-noti-btn:hover {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #2563eb;
+    }
+
+    /* 1) 학습 종합(overview): 회원 서비스 카드는 좌측 레일로 통합하고, 본문은 KPI + 자녀 성적 풀폭 워크스페이스로 정돈 */
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview #settingsAuthSection,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview #settingsFavoritesSection-pc,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview #settingsSimulationSection-pc,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview #settingsOpacitySection-pc,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview #settingsNotificationSection-pc {
+        display: none !important;
+    }
+
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview .pc-settings-scroll {
+        grid-template-columns: 1fr !important;
+    }
+
+    .desktop-mypage-drawer-body.is-logged-in.is-page-overview #settingsChildSection {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+    }
+
+    /* 2) 관심 학교·학원·주거(favorites): 관심리스트 + 시뮬레이션 보관함만 독립 노출 */
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites .desktop-dashboard-kpi-strip,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsChildSection,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsAuthSection,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsOpacitySection-pc,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsNotificationSection-pc {
+        display: none !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites .pc-settings-scroll {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsFavoritesSection-pc {
+        grid-column: 1 !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsSimulationSection-pc {
+        grid-column: 2 !important;
+    }
+
+    /* 3) 지도·알림 설정(prefs): 투명도 + 알림 설정만 독립 노출 */
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs .desktop-dashboard-kpi-strip,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsChildSection,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsAuthSection,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsFavoritesSection-pc,
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsSimulationSection-pc {
+        display: none !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs .pc-settings-scroll {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsOpacitySection-pc {
+        grid-column: 1 !important;
+    }
+    .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsNotificationSection-pc {
+        grid-column: 2 !important;
+    }
+
+    @media (max-width: 1060px) {
+        .desktop-mypage-drawer-body.is-logged-in.is-page-favorites .pc-settings-scroll,
+        .desktop-mypage-drawer-body.is-logged-in.is-page-prefs .pc-settings-scroll {
+            grid-template-columns: 1fr !important;
+        }
+        .desktop-mypage-drawer-body.is-logged-in.is-page-favorites #settingsSimulationSection-pc,
+        .desktop-mypage-drawer-body.is-logged-in.is-page-prefs #settingsNotificationSection-pc {
+            grid-column: 1 !important;
+        }
+    }
+}
+
 
 
 
