@@ -2699,7 +2699,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 다른 모달(NEIS, 튜토리얼) 닫기
             const nm = document.getElementById('neisModal');
-            if (nm) nm.style.display = 'none';
+            const inlineHost = document.getElementById('desktopNeisInlineHost');
+            if (nm && (!inlineHost || nm.parentNode !== inlineHost)) {
+                nm.style.display = 'none';
+            }
             const t = document.getElementById('tutorialSidebarCard');
             if (t) t.style.display = 'none';
 
@@ -22303,25 +22306,49 @@ window.onMobileNavClick = function (menu, btnEl) {
     const filterAccordion = document.querySelector('.parents-filter-accordion');
 
     // [공통] 다른 하단 메뉴를 터치할 때 화면을 덮고 있던 학교/학원 상세 페이지와 목록창을 우선 전부 닫고 걷어냅니다.
+    if (menu !== 'mypage') {
+        const dashDrawer = document.getElementById('desktopMypageDrawer');
+        if (dashDrawer) {
+            dashDrawer.classList.remove('mobile-menu-open');
+            dashDrawer.setAttribute('aria-hidden', 'true');
+        }
+        const mMenuBtn = document.getElementById('btnDashMobileMenu');
+        if (mMenuBtn) mMenuBtn.setAttribute('aria-expanded', 'false');
+    }
     if (container) {
         container.classList.remove('sidebar-open');
         container.classList.remove('academy-open');
+        if (menu !== 'mypage') {
+            container.classList.remove('mypage-drawer-open');
+        }
     }
     if (sidebar) sidebar.style.display = 'none';
     if (academySidebar) academySidebar.style.display = 'none';
 
-    // 다른 하단 탭 이동 시 학교 미니바 및 아이템 미니바 숨김
+    // 다른 하단 탭 이동 시 노출 중이던 미니바 상태 저장 후 숨김, 지도 복귀 시 복원
+    const navPeekCard = document.getElementById('mobileSchoolPeekCard');
+    const navItemPeek = document.getElementById('mobileItemPeekCard');
     if (menu !== 'map') {
-        const navPeekCard = document.getElementById('mobileSchoolPeekCard');
+        if (navItemPeek && window.getComputedStyle(navItemPeek).display !== 'none') {
+            window.__savedMobilePeekState = 'item';
+            window.__savedMobilePeekDisplay = window.getComputedStyle(navItemPeek).display || 'flex';
+        } else if (navPeekCard && window.getComputedStyle(navPeekCard).display !== 'none') {
+            window.__savedMobilePeekState = 'school';
+            window.__savedMobilePeekDisplay = window.getComputedStyle(navPeekCard).display || 'flex';
+        }
         if (navPeekCard) navPeekCard.style.display = 'none';
-        const navItemPeek = document.getElementById('mobileItemPeekCard');
         if (navItemPeek) navItemPeek.style.display = 'none';
     } else {
-        // 지도 탭으로 복귀 시에도 사용자가 학교핀을 선택한 상태가 아니면 미니바 숨김 유지
-        if (!window.__isSchoolPinSelectedByUser) {
-            const navPeekCard = document.getElementById('mobileSchoolPeekCard');
+        if (window.__savedMobilePeekState === 'item' && navItemPeek) {
+            navItemPeek.style.display = window.__savedMobilePeekDisplay || 'flex';
+            if (navPeekCard) navPeekCard.style.display = 'none';
+        } else if ((window.__savedMobilePeekState === 'school' || window.__isSchoolPinSelectedByUser) && navPeekCard && navPeekCard.innerHTML.trim()) {
+            navPeekCard.style.display = window.__savedMobilePeekDisplay || 'flex';
+            if (navItemPeek) navItemPeek.style.display = 'none';
+        } else {
             if (navPeekCard) navPeekCard.style.display = 'none';
         }
+        window.__savedMobilePeekState = null;
     }
 
     // 모든 팝업 모달 및 리뷰 닫기 목록
@@ -22428,37 +22455,14 @@ window.onMobileNavClick = function (menu, btnEl) {
             }
         }
     } else if (menu === 'mypage') {
-        // 마이페이지 보기: 설정 모달 팝업 노출 (최상위 컨테이너로 이동되어 단독 노출 가능)
+        // 모바일에서도 데스크톱과 동일한 통합 대시보드(#desktopMypageDrawer) 노출
         const setModal = document.getElementById('settingsModal');
-        if (setModal) {
+        if (setModal) setModal.style.display = 'none';
+        if (typeof window.setDesktopViewMode === 'function') {
+            window.setDesktopViewMode('mypage');
+        } else if (setModal) {
             setModal.style.display = 'block';
-            if (typeof window.updateAuthUI === 'function') {
-                window.updateAuthUI();
-            }
-            if (typeof window.switchMypageTab === 'function') {
-                window.switchMypageTab('child');
-            }
-            // 모바일 탭 이동 시 최신 즐겨찾기 및 비교 목록 렌더링 강제 업데이트
-            if (typeof updateFavUI === 'function') {
-                updateFavUI();
-            }
-            if (typeof window.updateMypageFavoriteAcademiesUI === 'function') {
-                window.updateMypageFavoriteAcademiesUI();
-            }
-
-            if (typeof window.updateMypageFavoriteHousingsUI === 'function') {
-                window.updateMypageFavoriteHousingsUI();
-            }
-            if (typeof updateMypageComparisonUI === 'function') {
-                updateMypageComparisonUI();
-            }
-            if (typeof updateMypageSimulationUI === 'function') {
-                updateMypageSimulationUI();
-            }
-
-            if (typeof window.applyChildSettingsCardCollapseState === 'function') {
-                window.applyChildSettingsCardCollapseState();
-            }
+            if (typeof window.updateAuthUI === 'function') window.updateAuthUI();
         }
     } else if (menu === 'story') {
         // 이야기 보기: 이야기 모달 노출 및 기본 학교 탭 로드
@@ -28764,10 +28768,18 @@ const initMobileAndZoneModules = () => {
                     btnToggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
                 }
 
-                // 모바일 하단 네비게이션 환경일 경우 마이페이지 탭 활성화
+                // 모바일 하단 네비게이션 환경일 경우 마이페이지(대시보드) 탭 활성화 및 로그인 카드 노출
                 if (window.innerWidth <= 1024 && typeof window.onMobileNavClick === 'function') {
+                    if (typeof window.toggleMobileDashMenu === 'function') {
+                        window.toggleMobileDashMenu(false);
+                    }
                     const mypageTabBtn = document.querySelector('.mobile-bottom-nav .nav-item[onclick*="mypage"]');
                     window.onMobileNavClick('mypage', mypageTabBtn);
+                    const authSec = document.getElementById('settingsAuthSection');
+                    if (authSec) {
+                        setTimeout(() => authSec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+                    }
+                    return;
                 }
 
                 // 3. 사이드바 내 겹칠 수 있는 튜토리얼 등 안내 카드 닫기
@@ -30175,8 +30187,14 @@ const initMobileAndZoneModules = () => {
                 window.__isOpeningNEISModal = true;
                 setTimeout(() => { window.__isOpeningNEISModal = false; }, 400);
 
-                // 🔒 미로그인 사용자 검증 및 사이드바 로그인 창 유도
+                // 🔒 미로그인 사용자 검증 및 사이드바/대시보드 로그인 창 유도
                 if (!authService.isLoggedIn()) {
+                    if (window.innerWidth <= 1024 || targetTab === 'academy') {
+                        if (typeof window.openSidebarLogin === 'function') {
+                            window.openSidebarLogin();
+                        }
+                        return;
+                    }
                     alert('🔒 자녀 내신 정밀 진단 및 학사·급식 리포트는\n회원가입/로그인 후 이용할 수 있는\n회원 전용 서비스입니다.', () => {
                         if (typeof window.openSidebarLogin === 'function') {
                             window.openSidebarLogin();
@@ -30222,7 +30240,7 @@ const initMobileAndZoneModules = () => {
                     // 대시보드 전체 화면이 열려 있으면 모달이 아닌 대시보드 워크스페이스 내 통합 뷰로 전환
                     const appContainer = document.querySelector('.app-container');
                     const inlineHost = document.getElementById('desktopNeisInlineHost');
-                    if (window.innerWidth > 768 && appContainer && appContainer.classList.contains('mypage-drawer-open') && inlineHost) {
+                    if (appContainer && appContainer.classList.contains('mypage-drawer-open') && inlineHost) {
                         if (!window.__neisOrigParent && m.parentNode && m.parentNode !== inlineHost) {
                             window.__neisOrigParent = m.parentNode;
                             window.__neisOrigNextSibling = m.nextSibling;
@@ -33170,7 +33188,7 @@ if (document.readyState === 'loading') {
     }
 
     function mountDesktopMypageContent() {
-        if (isMounted || !isDesktopWeb()) return;
+        if (isMounted) return;
         const drawerBody = document.getElementById('desktopMypageDrawerBody');
         const accountBox = document.getElementById('dashNavAccountBox');
         const pcContent = document.querySelector('#settingsModal .pc-settings-content');
@@ -33202,7 +33220,19 @@ if (document.readyState === 'loading') {
         syncDesktopMypageAuthState();
     }
 
+    window.toggleMobileDashMenu = function (forceState) {
+        const drawer = document.getElementById('desktopMypageDrawer');
+        const btn = document.getElementById('btnDashMobileMenu');
+        if (!drawer) return;
+        const nextOpen = typeof forceState === 'boolean'
+            ? forceState
+            : !drawer.classList.contains('mobile-menu-open');
+        drawer.classList.toggle('mobile-menu-open', nextOpen);
+        if (btn) btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    };
+
     window.setDashboardSection = function (section, scrollTargetId = null, neisTab = null) {
+        if (typeof window.toggleMobileDashMenu === 'function') window.toggleMobileDashMenu(false);
         const drawerBody = document.getElementById('desktopMypageDrawerBody');
         const inlineHost = document.getElementById('desktopNeisInlineHost');
         const kpiStrip = document.getElementById('desktopDashboardKpiStrip');
@@ -33260,7 +33290,7 @@ if (document.readyState === 'loading') {
     };
 
     window.setDesktopViewMode = async function (mode) {
-        if (!isDesktopWeb()) return;
+        const isDesktop = isDesktopWeb();
         const targetMode = mode === 'mypage' ? 'mypage' : 'map';
         const container = document.querySelector('.app-container');
         const switcher = document.getElementById('desktopViewSwitch');
@@ -33278,18 +33308,52 @@ if (document.readyState === 'loading') {
             btnMypage.setAttribute('aria-selected', targetMode === 'mypage' ? 'true' : 'false');
         }
 
+        if (!isDesktop) {
+            document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
+            const activeMobileTab = document.querySelector(
+                targetMode === 'mypage'
+                    ? '.mobile-bottom-nav .nav-item[onclick*="\'mypage\'"]'
+                    : '.mobile-bottom-nav .nav-item[onclick*="\'map\'"]'
+            );
+            if (activeMobileTab) activeMobileTab.classList.add('active');
+        }
+
         if (!container || !drawer) return;
 
         if (targetMode === 'mypage') {
             mountDesktopMypageContent();
-            window.__wasSidebarOpenBeforeMypage = container.classList.contains('sidebar-open');
-            container.classList.remove('sidebar-open');
+            window.__wasSidebarOpenBeforeMypage = isDesktop ? container.classList.contains('sidebar-open') : false;
+            container.classList.remove('sidebar-open', 'academy-open', 'housing-open', 'edu-culture-open');
             const sb = document.querySelector('.sidebar-section');
             if (sb) sb.style.display = 'none';
+            const acaS = document.getElementById('academySidebar');
+            if (acaS) acaS.style.display = 'none';
+            const hS = document.getElementById('housingSidebar');
+            if (hS) hS.style.display = 'none';
+            const eduS = document.getElementById('eduCultureSidebar');
+            if (eduS) eduS.style.display = 'none';
+            const setModal = document.getElementById('settingsModal');
+            if (setModal) setModal.style.display = 'none';
             const nm = document.getElementById('neisModal');
-            if (nm) nm.style.display = 'none';
+            const inlineHost = document.getElementById('desktopNeisInlineHost');
+            if (nm && (!inlineHost || nm.parentNode !== inlineHost)) {
+                nm.style.display = 'none';
+            }
             const t = document.getElementById('tutorialSidebarCard');
             if (t) t.style.display = 'none';
+            const navPeekCard = document.getElementById('mobileSchoolPeekCard');
+            const navItemPeek = document.getElementById('mobileItemPeekCard');
+            if (!isDesktop) {
+                if (navItemPeek && window.getComputedStyle(navItemPeek).display !== 'none') {
+                    window.__savedMobilePeekState = 'item';
+                    window.__savedMobilePeekDisplay = window.getComputedStyle(navItemPeek).display || 'flex';
+                } else if (navPeekCard && window.getComputedStyle(navPeekCard).display !== 'none') {
+                    window.__savedMobilePeekState = 'school';
+                    window.__savedMobilePeekDisplay = window.getComputedStyle(navPeekCard).display || 'flex';
+                }
+            }
+            if (navPeekCard) navPeekCard.style.display = 'none';
+            if (navItemPeek) navItemPeek.style.display = 'none';
 
             container.classList.add('mypage-drawer-open');
             drawer.setAttribute('aria-hidden', 'false');
@@ -33311,6 +33375,20 @@ if (document.readyState === 'loading') {
                 if (isLoggedInParent() && childBody) childBody.style.display = 'block';
                 syncDesktopDashboardChildSelector();
                 syncDesktopDashboardKpis();
+                const drawerBodyEl = document.getElementById('desktopMypageDrawerBody');
+                if (drawerBodyEl && drawerBodyEl.classList.contains('is-neis-mode')) {
+                    const neisVisible = Boolean(
+                        isLoggedInParent() &&
+                        inlineHost &&
+                        inlineHost.style.display !== 'none' &&
+                        nm &&
+                        nm.parentNode === inlineHost &&
+                        nm.style.display !== 'none'
+                    );
+                    if (!neisVisible && typeof window.setDashboardSection === 'function') {
+                        window.setDashboardSection('overview');
+                    }
+                }
             } catch (err) {
                 console.warn('[Desktop Mypage] 데이터 동기화 알림:', err);
             } finally {
@@ -33321,10 +33399,25 @@ if (document.readyState === 'loading') {
             }
         } else {
             container.classList.remove('mypage-drawer-open');
+            drawer.classList.remove('mobile-menu-open');
+            const mMenuBtn = document.getElementById('btnDashMobileMenu');
+            if (mMenuBtn) mMenuBtn.setAttribute('aria-expanded', 'false');
             const sb = document.querySelector('.sidebar-section');
-            if (sb) sb.style.display = '';
-            if (window.__wasSidebarOpenBeforeMypage !== false) {
+            if (sb) sb.style.display = isDesktop ? '' : 'none';
+            if (isDesktop && window.__wasSidebarOpenBeforeMypage !== false) {
                 container.classList.add('sidebar-open');
+            }
+            if (!isDesktop) {
+                const navPeekCard = document.getElementById('mobileSchoolPeekCard');
+                const navItemPeek = document.getElementById('mobileItemPeekCard');
+                if (window.__savedMobilePeekState === 'item' && navItemPeek) {
+                    navItemPeek.style.display = window.__savedMobilePeekDisplay || 'flex';
+                    if (navPeekCard) navPeekCard.style.display = 'none';
+                } else if ((window.__savedMobilePeekState === 'school' || window.__isSchoolPinSelectedByUser) && navPeekCard && navPeekCard.innerHTML.trim()) {
+                    navPeekCard.style.display = window.__savedMobilePeekDisplay || 'flex';
+                    if (navItemPeek) navItemPeek.style.display = 'none';
+                }
+                window.__savedMobilePeekState = null;
             }
             drawer.setAttribute('aria-hidden', 'true');
             triggerMapLayoutSync();
@@ -33332,8 +33425,8 @@ if (document.readyState === 'loading') {
     };
 
     function bindDesktopMypageListeners() {
-        // 1) 데스크톱 초기 화면은 기존처럼 지도 + 우측 기본 사이드바가 열린 상태로 시작
-        if (isDesktopWeb()) {
+        // 1) 초기 바인딩: 데스크톱/모바일 공통 대시보드 마운트 및 자녀 선택기 바인딩
+        if (true) {
             const container = document.querySelector('.app-container');
             // 마이페이지 열림 상태에서만 비동기 콜백이 sidebar-open을 추가하지 못하도록 보호
             if (container && typeof MutationObserver !== 'undefined') {
@@ -33353,6 +33446,17 @@ if (document.readyState === 'loading') {
                     }
                 });
                 dashChildSel.__boundChange = true;
+            }
+            const dashNavRail = document.querySelector('.dash-nav-rail');
+            if (dashNavRail && !dashNavRail.__boundMobileMenuAutoClose) {
+                dashNavRail.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768 && e.target && e.target.closest('button')) {
+                        if (typeof window.toggleMobileDashMenu === 'function') {
+                            window.toggleMobileDashMenu(false);
+                        }
+                    }
+                });
+                dashNavRail.__boundMobileMenuAutoClose = true;
             }
         }
 

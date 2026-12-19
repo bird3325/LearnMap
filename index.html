@@ -50,7 +50,7 @@
     <meta name="naver-site-verification" content="e9069c6ebc833440c7859323acf51457">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
-    <link rel="stylesheet" href="style.css?v=20261218_view_switch_side_pos">
+    <link rel="stylesheet" href="style.css?v=20261218_mobile_dashboard_v17">
 </head>
 
 <body>
@@ -2081,6 +2081,14 @@
                         </svg>
                     </button>
                 </div>
+                <button type="button" id="btnDashMobileMenu" class="dash-mobile-menu-btn" aria-label="대시보드 메뉴 열기" aria-expanded="false"
+                    onclick="if(window.toggleMobileDashMenu) window.toggleMobileDashMenu();">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
             <div class="desktop-dashboard-shell">
                 <nav class="dash-nav-rail" aria-label="대시보드 메뉴">
@@ -8384,7 +8392,7 @@
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <span>마이</span>
+            <span>대시보드</span>
         </button>
     </div>
 
@@ -8884,7 +8892,7 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script type="module" src="app.js?v=20261218_mobile_activity_auth"></script>
+    <script type="module" src="app.js?v=20261218_mobile_dashboard_v14"></script>
 
     <!-- 이용약관 및 개인정보처리방침 통합 모달 -->
     <div id="termsModal"
