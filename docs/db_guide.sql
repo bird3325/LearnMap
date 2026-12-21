@@ -486,6 +486,27 @@ GRANT ALL ON TABLE public.partner_favorites TO service_role;
 --    - subjects.korean / english / math: { avg: NUMBER, dist: [A, B, C, D+E] } (학교알리미 apiType=09 pbanYr=2026 실측 공시 기준)
 --    - disclosure_ym: '2026.04', subjects_source: '학교알리미(schoolinfo.go.kr) 2026년 4월 정기공시'
 
+-- ==============================================================================
+-- 22. 교육 지원금 · 바우처 안내 데이터 규격 (2026-12-21)
+-- ==============================================================================
+-- 1) 이중 영속화: 로컬 data/edu_subsidies.json + public.blog_posts 시스템 에셋(id='asset_edu_subsidies', category='__asset__', is_published=false)
+-- 2) 지원금 레코드 필드:
+--    - id: VARCHAR(100)            -- 지원금 고유 ID (예: 'sub_edu_voucher_seoul')
+--    - title: VARCHAR(120)         -- 지원금 명칭 (예: '교육급여 바우처')
+--    - provider: VARCHAR(100)      -- 주관 기관 (예: '서울시교육청')
+--    - regionSido: VARCHAR(30)     -- 대상 시도 ('서울', '전국' 등)
+--    - targetGrades: STRING[]      -- 대상 학교급 (['elementary', 'middle', 'high'])
+--    - incomeCriteria: TEXT        -- 소득/자격 요건 (예: '기준 중위소득 50% 이하 가구')
+--    - benefits: JSONB             -- 학교급별 지급액 ({ elementary, middle, high })
+--    - benefitCycle: VARCHAR(60)   -- 지급 주기/방식 ('연 1회 지급' 등)
+--    - applyStart, applyEnd: DATE  -- 신청 시작일 / 마감일 (YYYY-MM-DD)
+--    - useEnd: DATE                -- 바우처 사용 마감일 (YYYY-MM-DD)
+--    - onsiteStart, onsiteEnd: DATE, onsiteNotice: TEXT -- 현장 접수 기간 및 안내 문구
+--    - documents: TEXT             -- 구비서류 및 신청 방법 안내
+--    - applyUrl: TEXT              -- 공식 신청 사이트 URL
+--    - isActive: BOOLEAN, priority: INT
+-- 3) 조회 API: GET /api/subsidies (?sido=&grade=&includeExpired=1) -> KST 기준 만료 자동 제외 및 현장접수 활성 여부(isOnsiteOpen)·잔여일(daysLeft) 계산 반환
+
 
 
 

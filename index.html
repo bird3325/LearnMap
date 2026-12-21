@@ -50,7 +50,7 @@
     <meta name="naver-site-verification" content="e9069c6ebc833440c7859323acf51457">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
-    <link rel="stylesheet" href="style.css?v=20261218_mobile_dashboard_v17">
+    <link rel="stylesheet" href="style.css?v=20261221_edu_subsidies_v2">
 </head>
 
 <body>
@@ -2115,6 +2115,11 @@
                         <span class="dash-nav-icon">⚙️</span>
                         <span>지도 · 알림 설정</span>
                     </button>
+                    <button type="button" id="dashNavSubsidies" class="dash-nav-item"
+                        onclick="if(window.setDashboardSection) window.setDashboardSection('subsidies');">
+                        <span class="dash-nav-icon">🎁</span>
+                        <span>교육 지원금 · 바우처</span>
+                    </button>
                     <div class="dash-nav-divider"></div>
                     <div class="dash-nav-group-label">내신 정밀 진단 & 학사·급식</div>
                     <button type="button" id="dashNavSync" class="dash-nav-item"
@@ -2213,6 +2218,20 @@
                         <span>✓ 저장한 학교</span>
                     </div>
                 </div>
+                <!-- 교육 지원금 · 바우처 상단 요약 배너 (학습 종합 & 비로그인 미리보기 공용) -->
+                <button type="button" id="dashSubsidyAlertBanner" class="dash-subsidy-alert-banner" style="display: none;"
+                    onclick="if(window.setDashboardSection) window.setDashboardSection('subsidies');">
+                    <div class="dash-subsidy-alert-left">
+                        <span id="dashSubsidyAlertBadge" class="dash-subsidy-alert-badge">현장접수 중</span>
+                        <div class="dash-subsidy-alert-text">
+                            <strong id="dashSubsidyAlertTitle">교육급여 바우처 (서울시교육청)</strong>
+                            <span id="dashSubsidyAlertDesc">초등 50.2만 · 중등 69.9만 · 고등 86만원 · ~2027.02.28 신청</span>
+                        </div>
+                    </div>
+                    <span class="dash-subsidy-alert-arrow">자세히 →</span>
+                </button>
+                <!-- 대시보드 본문 내 교육 지원금 · 바우처 전용 페이지 -->
+                <div id="desktopSubsidiesHost" class="desktop-subsidies-host" style="display: none;"></div>
                 <!-- 대시보드 본문 내 인라인 자녀 내신 정밀 진단 & 학사·급식 리포트 영역 -->
                 <div id="desktopNeisInlineHost" class="desktop-neis-inline-host" style="display: none;"></div>
                 </div>
@@ -8892,7 +8911,7 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script type="module" src="app.js?v=20261218_mobile_dashboard_v14"></script>
+    <script type="module" src="app.js?v=20261221_edu_subsidies_v1"></script>
 
     <!-- 이용약관 및 개인정보처리방침 통합 모달 -->
     <div id="termsModal"

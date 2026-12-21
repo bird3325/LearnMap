@@ -33177,7 +33177,7 @@ if (document.readyState === 'loading') {
             if (childBody && childBody.style.display === 'none') {
                 childBody.style.display = 'block';
             }
-            if (drawerBody && !drawerBody.classList.contains('is-neis-mode') && !drawerBody.classList.contains('is-page-favorites') && !drawerBody.classList.contains('is-page-prefs')) {
+            if (drawerBody && !drawerBody.classList.contains('is-neis-mode') && !drawerBody.classList.contains('is-page-favorites') && !drawerBody.classList.contains('is-page-prefs') && !drawerBody.classList.contains('is-page-subsidies')) {
                 drawerBody.classList.add('is-page-overview');
             }
             syncDesktopDashboardChildSelector();
@@ -33185,7 +33185,181 @@ if (document.readyState === 'loading') {
         } else {
             syncDesktopDashboardChildSelector();
         }
+        if (typeof window.refreshDashboardSubsidyBanner === 'function') {
+            window.refreshDashboardSubsidyBanner();
+        }
     }
+
+    function getActiveChildGradeInfo() {
+        try {
+            const children = typeof window.getValidRegisteredChildren === 'function'
+                ? window.getValidRegisteredChildren()
+                : [];
+            if (!isLoggedInParent() || !children.length) return { bucket: null, label: '' };
+            const curId = String(window.selectedChildId || localStorage.getItem('learnmap_default_child_id') || children[0].id || '');
+            const child = children.find(c => String(c.id) === curId) || children[0];
+            if (!child) return { bucket: null, label: '' };
+            const g = String(child.grade || '').trim().toLowerCase();
+            const school = String(child.schoolName || '');
+            let bucket = null;
+            if (g.startsWith('e') || school.includes('초등')) bucket = 'elementary';
+            else if (g.startsWith('m') || school.includes('중학') || school.endsWith('중')) bucket = 'middle';
+            else if (g.startsWith('h') || school.includes('고등') || school.endsWith('고')) bucket = 'high';
+            const gradeText = formatChildGradeShort(child.grade);
+            const label = [child.name || '자녀', gradeText].filter(Boolean).join(' · ');
+            return { bucket, label };
+        } catch (_) {
+            return { bucket: null, label: '' };
+        }
+    }
+
+    function escSubText(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderSubsidyBannerFromItems(items) {
+        const banner = document.getElementById('dashSubsidyAlertBanner');
+        const badgeEl = document.getElementById('dashSubsidyAlertBadge');
+        const titleEl = document.getElementById('dashSubsidyAlertTitle');
+        const descEl = document.getElementById('dashSubsidyAlertDesc');
+        if (!banner || !Array.isArray(items) || items.length === 0) {
+            if (banner) banner.style.display = 'none';
+            return;
+        }
+        const top = items[0];
+        const childInfo = getActiveChildGradeInfo();
+        const b = top.benefits || {};
+        const gradeSummary = childInfo.bucket && b[childInfo.bucket]
+            ? `${childInfo.label} 기준 ${b[childInfo.bucket]} (${top.benefitCycle || '지급'})`
+            : [b.elementary ? `초등 ${b.elementary}` : '', b.middle ? `중등 ${b.middle}` : '', b.high ? `고등 ${b.high}` : ''].filter(Boolean).join(' · ');
+
+        if (badgeEl) {
+            badgeEl.textContent = top.isOnsiteOpen
+                ? '현장접수 중'
+                : (typeof top.daysLeft === 'number' && top.daysLeft <= 14 ? `마감 D-${Math.max(0, top.daysLeft)}` : '신청 가능');
+        }
+        if (titleEl) {
+            titleEl.textContent = `${top.title} (${top.provider || '교육청'})`;
+        }
+        if (descEl) {
+            const period = top.applyEnd ? `~${top.applyEnd.replace(/-/g, '.')} 신청` : '';
+            const onsite = top.isOnsiteOpen && top.onsiteNotice ? top.onsiteNotice : '';
+            descEl.textContent = [gradeSummary, period, onsite].filter(Boolean).join(' · ');
+        }
+        banner.style.display = 'flex';
+    }
+
+    function renderSubsidiesPage(items, selectedGrade) {
+        const host = document.getElementById('desktopSubsidiesHost');
+        if (!host) return;
+        const childInfo = getActiveChildGradeInfo();
+        const activeFilter = selectedGrade || 'all';
+        const filtered = (Array.isArray(items) ? items : []).filter(item => {
+            if (activeFilter === 'all') return true;
+            return Array.isArray(item.targetGrades) && item.targetGrades.includes(activeFilter);
+        });
+
+        const filterButtons = [
+            { key: 'all', label: '전체' },
+            { key: 'elementary', label: '초등' },
+            { key: 'middle', label: '중등' },
+            { key: 'high', label: '고등' }
+        ].map(f => `<button type="button" class="subsidy-filter-btn ${activeFilter === f.key ? 'active' : ''}" onclick="if(window.loadAndRenderDashboardSubsidies) window.loadAndRenderDashboardSubsidies('${f.key}');">${f.label}</button>`).join('');
+
+        const cardsHtml = filtered.length === 0
+            ? `<div class="subsidy-card"><p class="subsidy-card-criteria">선택한 조건에 해당하는 지원금 정보가 없습니다.</p></div>`
+            : filtered.map(item => {
+                const b = item.benefits || {};
+                const statusBadge = item.isOnsiteOpen
+                    ? `<span class="subsidy-status-badge onsite">현장접수 중</span>`
+                    : (typeof item.daysLeft === 'number' && item.daysLeft <= 14
+                        ? `<span class="subsidy-status-badge urgent">마감 D-${Math.max(0, item.daysLeft)}</span>`
+                        : `<span class="subsidy-status-badge open">접수중</span>`);
+
+                const gradePills = [
+                    { k: 'elementary', label: '초등' },
+                    { k: 'middle', label: '중등' },
+                    { k: 'high', label: '고등' }
+                ]
+                    .filter(g => b[g.k])
+                    .map(g => `<span class="subsidy-benefit-pill ${childInfo.bucket === g.k ? 'is-child-match' : ''}">${g.label} ${escSubText(b[g.k])}</span>`)
+                    .join('');
+
+                const applyPeriod = item.applyEnd ? `${item.applyStart ? `${item.applyStart.replace(/-/g, '.')} ~ ` : '~ '}${item.applyEnd.replace(/-/g, '.')}` : '상시';
+                const usePeriod = item.useEnd ? `~ ${item.useEnd.replace(/-/g, '.')}` : '';
+                const onsiteHtml = item.isOnsiteOpen && item.onsiteNotice
+                    ? `<div class="subsidy-onsite-box">📢 ${escSubText(item.onsiteNotice)}</div>`
+                    : '';
+                const applyLinkHtml = item.applyUrl
+                    ? `<a href="${escSubText(item.applyUrl)}" target="_blank" rel="noopener noreferrer" class="subsidy-apply-btn">공식 안내 · 신청 바로가기 ↗</a>`
+                    : '';
+
+                return `
+                    <article class="subsidy-card ${item.isOnsiteOpen ? 'is-onsite' : ''}">
+                        <div class="subsidy-card-badges">
+                            ${statusBadge}
+                            <span class="subsidy-provider-badge">${escSubText(item.provider || '교육청')}</span>
+                            ${item.benefitCycle ? `<span class="subsidy-provider-badge">${escSubText(item.benefitCycle)}</span>` : ''}
+                        </div>
+                        <h4 class="subsidy-card-title">${escSubText(item.title)}</h4>
+                        <p class="subsidy-card-criteria">대상: ${escSubText(item.incomeCriteria || '안내 기준 확인')}</p>
+                        ${gradePills ? `<div class="subsidy-benefits-row">${gradePills}</div>` : ''}
+                        <div class="subsidy-dates-box">
+                            <div><strong>신청 기간:</strong> ${escSubText(applyPeriod)}</div>
+                            ${usePeriod ? `<div><strong>사용 기한:</strong> ${escSubText(usePeriod)}</div>` : ''}
+                        </div>
+                        ${onsiteHtml}
+                        ${item.documents ? `<p class="subsidy-docs-note">📎 ${escSubText(item.documents)}</p>` : ''}
+                        ${applyLinkHtml ? `<div class="subsidy-card-actions">${applyLinkHtml}</div>` : ''}
+                    </article>
+                `;
+            }).join('');
+
+        host.innerHTML = `
+            <div class="subsidy-page-header">
+                <div class="subsidy-page-title-row">
+                    <h3>🎁 교육 지원금 · 바우처 안내</h3>
+                    ${childInfo.label ? `<span class="subsidy-child-match-pill">맞춤 기준: ${escSubText(childInfo.label)}</span>` : ''}
+                </div>
+                <p class="subsidy-page-sub">우리 아이 학교급과 지역에 맞춰 신청 가능한 교육비·바우처·현장 접수 일정을 한눈에 확인하세요.</p>
+                <div class="subsidy-filter-bar">${filterButtons}</div>
+            </div>
+            <div class="subsidy-cards-grid">${cardsHtml}</div>
+        `;
+    }
+
+    async function fetchDashboardSubsidies(force = false) {
+        if (!force && Array.isArray(window.__cachedEduSubsidies) && window.__cachedEduSubsidies.length > 0) {
+            return window.__cachedEduSubsidies;
+        }
+        try {
+            const res = await fetch('/api/subsidies');
+            const data = await res.json();
+            if (data && data.success && Array.isArray(data.items)) {
+                window.__cachedEduSubsidies = data.items;
+                return data.items;
+            }
+        } catch (err) {
+            console.warn('[Subsidies] 지원금 목록 조회 실패:', err);
+        }
+        return Array.isArray(window.__cachedEduSubsidies) ? window.__cachedEduSubsidies : [];
+    }
+
+    window.refreshDashboardSubsidyBanner = async function () {
+        const items = await fetchDashboardSubsidies(false);
+        renderSubsidyBannerFromItems(items);
+    };
+
+    window.loadAndRenderDashboardSubsidies = async function (filterGrade = null) {
+        const items = await fetchDashboardSubsidies(false);
+        renderSubsidyBannerFromItems(items);
+        renderSubsidiesPage(items, filterGrade || window.__selectedSubsidyGradeFilter || 'all');
+        if (filterGrade) window.__selectedSubsidyGradeFilter = filterGrade;
+    };
 
     function mountDesktopMypageContent() {
         if (isMounted) return;
@@ -33235,11 +33409,13 @@ if (document.readyState === 'loading') {
         if (typeof window.toggleMobileDashMenu === 'function') window.toggleMobileDashMenu(false);
         const drawerBody = document.getElementById('desktopMypageDrawerBody');
         const inlineHost = document.getElementById('desktopNeisInlineHost');
+        const subsidiesHost = document.getElementById('desktopSubsidiesHost');
         const kpiStrip = document.getElementById('desktopDashboardKpiStrip');
         const navMap = {
             overview: document.getElementById('dashNavOverview'),
             favorites: document.getElementById('dashNavFavorites'),
             prefs: document.getElementById('dashNavPrefs'),
+            subsidies: document.getElementById('dashNavSubsidies'),
             sync: document.getElementById('dashNavSync'),
             grades: document.getElementById('dashNavGrades'),
             academy: document.getElementById('dashNavAcademy'),
@@ -33252,31 +33428,45 @@ if (document.readyState === 'loading') {
             if (el) el.classList.remove('active');
         });
         if (drawerBody) {
-            drawerBody.classList.remove('is-neis-mode', 'is-page-overview', 'is-page-favorites', 'is-page-prefs');
+            drawerBody.classList.remove('is-neis-mode', 'is-page-overview', 'is-page-favorites', 'is-page-prefs', 'is-page-subsidies');
         }
 
         if (section === 'neis') {
             if (drawerBody) drawerBody.classList.add('is-neis-mode');
             if (kpiStrip) kpiStrip.style.display = 'none';
+            if (subsidiesHost) subsidiesHost.style.display = 'none';
             if (inlineHost) inlineHost.style.display = 'block';
             const activeNav = navMap[neisTab || 'sync'] || navMap.sync;
             if (activeNav) activeNav.classList.add('active');
+        } else if (section === 'subsidies') {
+            if (drawerBody) drawerBody.classList.add('is-page-subsidies');
+            if (kpiStrip) kpiStrip.style.display = 'none';
+            if (inlineHost) inlineHost.style.display = 'none';
+            if (subsidiesHost) subsidiesHost.style.display = 'block';
+            if (navMap.subsidies) navMap.subsidies.classList.add('active');
+            if (typeof window.loadAndRenderDashboardSubsidies === 'function') {
+                window.loadAndRenderDashboardSubsidies();
+            }
+            if (drawerBody) drawerBody.scrollTop = 0;
         } else if (section === 'favorites') {
             if (drawerBody) drawerBody.classList.add('is-page-favorites');
             if (kpiStrip) kpiStrip.style.display = 'none';
             if (inlineHost) inlineHost.style.display = 'none';
+            if (subsidiesHost) subsidiesHost.style.display = 'none';
             if (navMap.favorites) navMap.favorites.classList.add('active');
             if (drawerBody) drawerBody.scrollTop = 0;
         } else if (section === 'prefs') {
             if (drawerBody) drawerBody.classList.add('is-page-prefs');
             if (kpiStrip) kpiStrip.style.display = 'none';
             if (inlineHost) inlineHost.style.display = 'none';
+            if (subsidiesHost) subsidiesHost.style.display = 'none';
             if (navMap.prefs) navMap.prefs.classList.add('active');
             if (drawerBody) drawerBody.scrollTop = 0;
         } else {
             if (drawerBody) drawerBody.classList.add('is-page-overview');
             if (kpiStrip) kpiStrip.style.display = isLoggedInParent() ? 'grid' : 'none';
             if (inlineHost) inlineHost.style.display = 'none';
+            if (subsidiesHost) subsidiesHost.style.display = 'none';
             if (navMap.overview) navMap.overview.classList.add('active');
             if (scrollTargetId) {
                 const target = document.getElementById(scrollTargetId);

@@ -523,6 +523,8 @@ const PARTNER_PROMOS_PATH = path.join(DATA_DIR, 'partner_promos.json');
 const NOTIFICATION_PREFS_ASSET_ID = 'asset_notification_prefs';
 const PARTNER_PROMOS_ASSET_ID = 'asset_partner_promos';
 const INQUIRIES_ASSET_ID = 'asset_partner_inquiries';
+const EDU_SUBSIDIES_PATH = path.join(DATA_DIR, 'edu_subsidies.json');
+const EDU_SUBSIDIES_ASSET_ID = 'asset_edu_subsidies';
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -14796,6 +14798,233 @@ app.post('/api/parent/ai-academy-recommendation', async (req, res) => {
     } catch (err) {
         console.error('[Parent AI Academy Recommendation Error]:', err);
         return res.status(500).json({ error: '성적 기반 주변 학원 AI 분석 중 오류가 발생했습니다.' });
+    }
+});
+
+// =========================================================================
+// 🎁 교육 지원금 · 바우처 (교육급여 바우처 등) 조회 및 관리 API
+// =========================================================================
+const DEFAULT_EDU_SUBSIDIES = [
+    {
+        id: 'sub_edu_voucher_seoul',
+        title: '교육급여 바우처',
+        provider: '서울시교육청',
+        regionSido: '서울',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '기준 중위소득 50% 이하 가구',
+        benefits: {
+            elementary: '50만 2천원',
+            middle: '69만 9천원',
+            high: '86만원'
+        },
+        benefitCycle: '연 1회 지급',
+        applyStart: '2026-03-01',
+        applyEnd: '2027-02-28',
+        useEnd: '2027-03-31',
+        onsiteStart: '2026-12-21',
+        onsiteEnd: '2026-12-30',
+        onsiteNotice: '12/21~12/30 교육지원청 현장 접수 진행',
+        documents: '신청인 신분증, 교육급여 바우처 신청서 (온라인 또는 관할 교육지원청 방문 접수)',
+        applyUrl: 'https://e-voucher.kosaf.go.kr',
+        isActive: true,
+        priority: 1
+    },
+    {
+        id: 'sub_entrance_prep_seoul',
+        title: '입학준비금 지원',
+        provider: '서울시교육청',
+        regionSido: '서울',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '서울시 국·공·사립 초·중·고 신입생 (소득 무관)',
+        benefits: {
+            elementary: '20만원',
+            middle: '30만원',
+            high: '30만원'
+        },
+        benefitCycle: '입학 시 1회 (모바일 포인트/제로페이)',
+        applyStart: '2026-02-01',
+        applyEnd: '2027-03-15',
+        useEnd: '2027-05-31',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        documents: '배정 학교 안내 가정통신문 확인 후 온라인 신청',
+        applyUrl: 'https://www.sen.go.kr',
+        isActive: true,
+        priority: 2
+    },
+    {
+        id: 'sub_afterschool_voucher',
+        title: '방과후학교 자유수강권',
+        provider: '서울시교육청 · 교육부',
+        regionSido: '전국',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '기초생활수급자·차상위·한부모 및 중위소득 60% 이하',
+        benefits: {
+            elementary: '연 60만원 내외',
+            middle: '연 60만원 내외',
+            high: '연 60만원 내외'
+        },
+        benefitCycle: '연간 수강료 지원',
+        applyStart: '2026-01-01',
+        applyEnd: '2027-12-31',
+        useEnd: '2027-12-31',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        documents: '주민센터 또는 복지로 온라인 교육비 지원 신청',
+        applyUrl: 'https://oneclick.neis.go.kr',
+        isActive: true,
+        priority: 3
+    },
+    {
+        id: 'sub_edu_it_support',
+        title: '교육정보화(PC·인터넷) 지원',
+        provider: '서울시교육청 · 교육부',
+        regionSido: '전국',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '기초생활수급자·한부모·차상위 등 저소득층 가구',
+        benefits: {
+            elementary: '인터넷 통신비 지원',
+            middle: '인터넷 통신비 지원',
+            high: '인터넷 통신비 지원'
+        },
+        benefitCycle: '월 인터넷 요금 및 학습용 기기 지원',
+        applyStart: '2026-01-01',
+        applyEnd: '2027-12-31',
+        useEnd: '2027-12-31',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        documents: '복지로 또는 주소지 관할 주민센터 연중 신청 가능',
+        applyUrl: 'https://oneclick.neis.go.kr',
+        isActive: true,
+        priority: 4
+    }
+];
+
+function getTodayKstDateStr() {
+    const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+    return now.toISOString().slice(0, 10);
+}
+
+async function loadEduSubsidiesList() {
+    let list = null;
+    if (typeof fetchJsonAssetFromBlogPosts === 'function') {
+        try {
+            list = await fetchJsonAssetFromBlogPosts(EDU_SUBSIDIES_ASSET_ID, null);
+        } catch (_) {}
+    }
+    if (!Array.isArray(list) || list.length === 0) {
+        list = readJsonFileSafe(EDU_SUBSIDIES_PATH, null);
+    }
+    if (!Array.isArray(list) || list.length === 0) {
+        list = DEFAULT_EDU_SUBSIDIES;
+    }
+    return list;
+}
+
+app.get('/api/subsidies', async (req, res) => {
+    try {
+        const sido = String(req.query.sido || '').trim();
+        const grade = String(req.query.grade || '').trim();
+        const includeExpired = req.query.includeExpired === '1';
+        const today = getTodayKstDateStr();
+        const todayMs = Date.parse(`${today}T00:00:00Z`);
+
+        const rawList = await loadEduSubsidiesList();
+        const mapped = rawList
+            .filter(item => item && item.isActive !== false)
+            .map(item => {
+                const applyEnd = String(item.applyEnd || '').trim();
+                const onsiteStart = String(item.onsiteStart || '').trim();
+                const onsiteEnd = String(item.onsiteEnd || '').trim();
+                const isExpired = Boolean(applyEnd && applyEnd < today);
+                const isOnsiteOpen = Boolean(onsiteStart && onsiteEnd && today >= onsiteStart && today <= onsiteEnd);
+                let daysLeft = null;
+                if (applyEnd) {
+                    const endMs = Date.parse(`${applyEnd}T00:00:00Z`);
+                    if (!isNaN(endMs) && !isNaN(todayMs)) {
+                        daysLeft = Math.ceil((endMs - todayMs) / (1000 * 60 * 60 * 24));
+                    }
+                }
+                return {
+                    ...item,
+                    isExpired,
+                    isOnsiteOpen,
+                    daysLeft
+                };
+            })
+            .filter(item => (includeExpired ? true : !item.isExpired))
+            .filter(item => {
+                if (!sido || sido === '전체') return true;
+                const r = String(item.regionSido || '전국');
+                return r === '전국' || sido.includes(r) || r.includes(sido.replace(/특별시|광역시|특별자치시|특별자치도|도$/g, ''));
+            })
+            .filter(item => {
+                if (!grade || grade === 'all') return true;
+                return Array.isArray(item.targetGrades) && item.targetGrades.includes(grade);
+            })
+            .sort((a, b) => {
+                if (a.isOnsiteOpen !== b.isOnsiteOpen) return a.isOnsiteOpen ? -1 : 1;
+                return (Number(a.priority || 99) - Number(b.priority || 99));
+            });
+
+        return res.json({ success: true, today, items: mapped });
+    } catch (err) {
+        console.error('[GET /api/subsidies Error]:', err);
+        return res.status(500).json({ error: '교육 지원금 목록 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.get('/api/admin/subsidies', requireAdminAuth, async (req, res) => {
+    try {
+        const items = await loadEduSubsidiesList();
+        return res.json({ success: true, items });
+    } catch (err) {
+        return res.status(500).json({ error: '지원금 관리자 목록 조회 실패' });
+    }
+});
+
+app.post('/api/admin/subsidies', requireAdminAuth, async (req, res) => {
+    try {
+        const body = req.body || {};
+        if (!body.title || !String(body.title).trim()) {
+            return res.status(400).json({ error: '지원금 제목을 입력해 주세요.' });
+        }
+        const list = await loadEduSubsidiesList();
+        const id = body.id || `sub_${Date.now()}`;
+        const nextItem = {
+            id,
+            title: String(body.title).trim(),
+            provider: String(body.provider || '교육청').trim(),
+            regionSido: String(body.regionSido || '전국').trim(),
+            targetGrades: Array.isArray(body.targetGrades) && body.targetGrades.length > 0 ? body.targetGrades : ['elementary', 'middle', 'high'],
+            incomeCriteria: String(body.incomeCriteria || '').trim(),
+            benefits: body.benefits || {},
+            benefitCycle: String(body.benefitCycle || '').trim(),
+            applyStart: String(body.applyStart || '').trim(),
+            applyEnd: String(body.applyEnd || '').trim(),
+            useEnd: String(body.useEnd || '').trim(),
+            onsiteStart: String(body.onsiteStart || '').trim(),
+            onsiteEnd: String(body.onsiteEnd || '').trim(),
+            onsiteNotice: String(body.onsiteNotice || '').trim(),
+            documents: String(body.documents || '').trim(),
+            applyUrl: String(body.applyUrl || '').trim(),
+            isActive: body.isActive !== false,
+            priority: Number(body.priority || 10)
+        };
+        const idx = list.findIndex(x => x.id === id);
+        if (idx >= 0) list[idx] = nextItem;
+        else list.unshift(nextItem);
+
+        writeJsonFileSafe(EDU_SUBSIDIES_PATH, list);
+        if (typeof saveJsonAssetToBlogPosts === 'function') {
+            await saveJsonAssetToBlogPosts(EDU_SUBSIDIES_ASSET_ID, 'edu_subsidies.json', list);
+        }
+        return res.json({ success: true, item: nextItem });
+    } catch (err) {
+        return res.status(500).json({ error: '지원금 저장 실패' });
     }
 });
 
