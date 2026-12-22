@@ -1100,7 +1100,7 @@ function requireBusinessOrAdminAuth(req, res, next) {
 
 // 🔒 /api/business/* 전역 인증 미들웨어 (신규 가입 및 사업자번호 검증 등 공개 API 제외 401 차단)
 app.use('/api/business', (req, res, next) => {
-    const publicPaths = ['/register', '/verify-biznumber', '/geocode', '/verify-map-academy'];
+    const publicPaths = ['/register', '/verify-biznumber', '/geocode', '/verify-map-academy', '/check-approval'];
     const reqPath = (req.path || '').replace(/\/+$/, '');
     if (publicPaths.includes(reqPath)) {
         return next();

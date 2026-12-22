@@ -961,13 +961,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const userId = await getEffectiveUserId();
             let data = null;
 
-            if (!window.__skipNestedGradesJoin) {
+            // 외래키(FK) 관계 캐시가 없는 신규 Supabase 프로젝트에서도 400 에러 없이 즉시 조회되도록 분리 조회 사용
+            if (window.__useNestedGradesJoin === true) {
                 const url = `${DB_SUPABASE_URL}/rest/v1/user_neis_profiles?user_id=eq.${userId}&select=*,user_student_grades(*)&order=created_at.asc`;
                 const res = await fetch(url, { headers: getDbHeaders() });
                 if (res.ok) {
                     data = await res.json();
                 } else {
-                    window.__skipNestedGradesJoin = true;
+                    window.__useNestedGradesJoin = false;
                 }
             }
 
