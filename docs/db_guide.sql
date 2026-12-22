@@ -505,7 +505,12 @@ GRANT ALL ON TABLE public.partner_favorites TO service_role;
 --    - documents: TEXT             -- 구비서류 및 신청 방법 안내
 --    - applyUrl: TEXT              -- 공식 신청 사이트 URL
 --    - isActive: BOOLEAN, priority: INT
--- 3) 조회 API: GET /api/subsidies (?sido=&grade=&includeExpired=1) -> KST 기준 만료 자동 제외 및 현장접수 활성 여부(isOnsiteOpen)·잔여일(daysLeft) 계산 반환
+-- 3) 조회 API: GET /api/subsidies (?sido=&grade=&includeExpired=1) -> KST 기준 만료 자동 제외 및 현장접수 활성 여부(isOnsiteOpen)·잔여일(daysLeft)·syncMeta 반환
+-- 4) 주 1회(7일) 자동 갱신 및 만료 정리:
+--    - 메타 파일: data/edu_subsidies_meta.json (cycle: 'weekly', intervalDays: 7, lastSyncedAt, nextSyncAt, source, activeCount, expiredDeactivatedCount)
+--    - 실행 방식: 로컬 서버 기동 10초 후 + setInterval(7일) / Vercel 서버리스는 GET /api/subsidies 요청 시 7일 경과 여부 확인 후 지연 실행
+--    - 외부 API 연동: MOIS_SUBSIDY_API_KEY(보조금24 공공데이터 API) 환경변수 설정 시 교육 지원금 자동 병합, 미설정 시 기본 지원금 보강 및 마감 후 30일 경과 항목 자동 비활성화
+--    - 수동 동기화 API: POST /api/admin/subsidies/sync (관리자 인증 필요)
 
 
 

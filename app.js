@@ -33236,21 +33236,32 @@ if (document.readyState === 'loading') {
             const children = typeof window.getValidRegisteredChildren === 'function'
                 ? window.getValidRegisteredChildren()
                 : [];
-            if (!isLoggedInParent() || !children.length) return { bucket: null, label: '' };
-            const curId = String(window.selectedChildId || localStorage.getItem('learnmap_default_child_id') || children[0].id || '');
-            const child = children.find(c => String(c.id) === curId) || children[0];
-            if (!child) return { bucket: null, label: '' };
-            const g = String(child.grade || '').trim().toLowerCase();
-            const school = String(child.schoolName || '');
-            let bucket = null;
-            if (g.startsWith('e') || school.includes('초등')) bucket = 'elementary';
-            else if (g.startsWith('m') || school.includes('중학') || school.endsWith('중')) bucket = 'middle';
-            else if (g.startsWith('h') || school.includes('고등') || school.endsWith('고')) bucket = 'high';
-            const gradeText = formatChildGradeShort(child.grade);
-            const label = [child.name || '자녀', gradeText].filter(Boolean).join(' · ');
-            return { bucket, label };
+            if (!isLoggedInParent() || !children.length) return { bucket: null, buckets: [], count: 0, label: '' };
+            const levelNames = { elementary: '초등', middle: '중등', high: '고등' };
+            const levelOrder = ['elementary', 'middle', 'high'];
+            const bucketSet = new Set();
+            const childLabels = [];
+
+            children.forEach(child => {
+                if (!child) return;
+                const g = String(child.grade || '').trim().toLowerCase();
+                const school = String(child.schoolName || '');
+                let b = null;
+                if (g.startsWith('e') || school.includes('초등')) b = 'elementary';
+                else if (g.startsWith('m') || school.includes('중학') || school.endsWith('중')) b = 'middle';
+                else if (g.startsWith('h') || school.includes('고등') || school.endsWith('고')) b = 'high';
+                if (b) bucketSet.add(b);
+                const gradeText = formatChildGradeShort(child.grade);
+                childLabels.push([child.name || '자녀', gradeText].filter(Boolean).join(' · '));
+            });
+
+            const buckets = levelOrder.filter(k => bucketSet.has(k));
+            const label = children.length === 1
+                ? childLabels[0]
+                : `전체 자녀 ${children.length}명 (${buckets.map(k => levelNames[k]).join(' · ') || '전 학교급'})`;
+            return { bucket: buckets[0] || null, buckets, count: children.length, label };
         } catch (_) {
-            return { bucket: null, label: '' };
+            return { bucket: null, buckets: [], count: 0, label: '' };
         }
     }
 
@@ -33274,9 +33285,18 @@ if (document.readyState === 'loading') {
         const top = items[0];
         const childInfo = getActiveChildGradeInfo();
         const b = top.benefits || {};
-        const gradeSummary = childInfo.bucket && b[childInfo.bucket]
-            ? `${childInfo.label} 기준 ${b[childInfo.bucket]} (${top.benefitCycle || '지급'})`
-            : [b.elementary ? `초등 ${b.elementary}` : '', b.middle ? `중등 ${b.middle}` : '', b.high ? `고등 ${b.high}` : ''].filter(Boolean).join(' · ');
+        const levelNames = { elementary: '초등', middle: '중등', high: '고등' };
+        let gradeSummary = '';
+        if (childInfo.buckets.length === 1 && b[childInfo.buckets[0]]) {
+            gradeSummary = `${childInfo.label} 기준 ${b[childInfo.buckets[0]]} (${top.benefitCycle || '지급'})`;
+        } else if (childInfo.buckets.length > 1) {
+            const matched = childInfo.buckets.filter(k => b[k]).map(k => `${levelNames[k]} ${b[k]}`).join(' · ');
+            gradeSummary = matched
+                ? `자녀 ${childInfo.count}명 기준 · ${matched} (${top.benefitCycle || '지급'})`
+                : [b.elementary ? `초등 ${b.elementary}` : '', b.middle ? `중등 ${b.middle}` : '', b.high ? `고등 ${b.high}` : ''].filter(Boolean).join(' · ');
+        } else {
+            gradeSummary = [b.elementary ? `초등 ${b.elementary}` : '', b.middle ? `중등 ${b.middle}` : '', b.high ? `고등 ${b.high}` : ''].filter(Boolean).join(' · ');
+        }
 
         if (badgeEl) {
             badgeEl.textContent = top.isOnsiteOpen
@@ -33327,7 +33347,7 @@ if (document.readyState === 'loading') {
                     { k: 'high', label: '고등' }
                 ]
                     .filter(g => b[g.k])
-                    .map(g => `<span class="subsidy-benefit-pill ${childInfo.bucket === g.k ? 'is-child-match' : ''}">${g.label} ${escSubText(b[g.k])}</span>`)
+                    .map(g => `<span class="subsidy-benefit-pill ${Array.isArray(childInfo.buckets) && childInfo.buckets.includes(g.k) ? 'is-child-match' : ''}">${g.label} ${escSubText(b[g.k])}</span>`)
                     .join('');
 
                 const applyPeriod = item.applyEnd ? `${item.applyStart ? `${item.applyStart.replace(/-/g, '.')} ~ ` : '~ '}${item.applyEnd.replace(/-/g, '.')}` : '상시';
@@ -33360,13 +33380,18 @@ if (document.readyState === 'loading') {
                 `;
             }).join('');
 
+        const syncMeta = window.__cachedEduSubsidiesMeta || null;
+        const syncDateText = syncMeta && syncMeta.lastSyncedAt
+            ? `기준일 ${String(syncMeta.lastSyncedAt).slice(0, 10).replace(/-/g, '.')}`
+            : '';
+
         host.innerHTML = `
             <div class="subsidy-page-header">
                 <div class="subsidy-page-title-row">
                     <h3>🎁 교육 지원금 · 바우처 안내</h3>
                     ${childInfo.label ? `<span class="subsidy-child-match-pill">맞춤 기준: ${escSubText(childInfo.label)}</span>` : ''}
                 </div>
-                <p class="subsidy-page-sub">우리 아이 학교급과 지역에 맞춰 신청 가능한 교육비·바우처·현장 접수 일정을 한눈에 확인하세요.</p>
+                <p class="subsidy-page-sub">우리 아이 학교급과 지역에 맞춰 신청 가능한 교육비·바우처·현장 접수 일정을 한눈에 확인하세요.${syncDateText ? ` <span style="color:#64748b;font-weight:600;">· ${escSubText(syncDateText)}</span>` : ''}</p>
                 <div class="subsidy-filter-bar">${filterButtons}</div>
             </div>
             <div class="subsidy-cards-grid">${cardsHtml}</div>
@@ -33382,6 +33407,7 @@ if (document.readyState === 'loading') {
             const data = await res.json();
             if (data && data.success && Array.isArray(data.items)) {
                 window.__cachedEduSubsidies = data.items;
+                window.__cachedEduSubsidiesMeta = data.syncMeta || null;
                 return data.items;
             }
         } catch (err) {

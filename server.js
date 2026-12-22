@@ -14896,12 +14896,165 @@ const DEFAULT_EDU_SUBSIDIES = [
     }
 ];
 
+const SUBSIDY_SYNC_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // 주 1회(7일) 자동 갱신
+const EDU_SUBSIDIES_META_PATH = path.join(DATA_DIR, 'edu_subsidies_meta.json');
+let eduSubsidiesMemoryCache = { items: null, meta: null, fetchedAt: 0 };
+
 function getTodayKstDateStr() {
     const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
     return now.toISOString().slice(0, 10);
 }
 
-async function loadEduSubsidiesList() {
+function readEduSubsidiesMeta() {
+    const saved = readJsonFileSafe(EDU_SUBSIDIES_META_PATH, null);
+    if (saved && typeof saved === 'object' && saved.lastSyncedAt) {
+        return saved;
+    }
+    return {
+        cycle: 'weekly',
+        intervalDays: 7,
+        lastSyncedAt: null,
+        nextSyncAt: null,
+        source: 'baseline',
+        activeCount: 0,
+        expiredDeactivatedCount: 0
+    };
+}
+
+function writeEduSubsidiesMeta(meta) {
+    eduSubsidiesMemoryCache.meta = meta;
+    try {
+        writeJsonFileSafe(EDU_SUBSIDIES_META_PATH, meta);
+    } catch (_) {}
+}
+
+async function fetchExternalEduSubsidiesIfConfigured() {
+    const apiKey = process.env.MOIS_SUBSIDY_API_KEY || '';
+    if (!apiKey) return null;
+    try {
+        const url = `https://api.odcloud.kr/api/gov24/v3/serviceList?page=1&perPage=30&serviceKey=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const rows = Array.isArray(data?.data) ? data.data : [];
+        const eduKeywords = ['교육급여', '입학준비금', '방과후', '장학', '바우처', '초등', '중등', '고등', '교육비'];
+        return rows
+            .filter(r => {
+                const hay = `${r['서비스명'] || ''} ${r['서비스목적요약'] || ''} ${r['지원대상'] || ''}`;
+                return eduKeywords.some(kw => hay.includes(kw));
+            })
+            .slice(0, 12)
+            .map((r, idx) => ({
+                id: `sub_gov24_${String(r['서비스ID'] || idx)}`,
+                title: String(r['서비스명'] || '정부 교육 지원').trim(),
+                provider: String(r['소관기관명'] || '보조금24').trim(),
+                regionSido: String(r['소관기관명'] || '').includes('서울') ? '서울' : '전국',
+                targetGrades: ['elementary', 'middle', 'high'],
+                incomeCriteria: String(r['지원대상'] || '공식 안내 기준 확인').slice(0, 120).trim(),
+                benefits: { elementary: String(r['지원내용'] || '').slice(0, 40) || '상세 안내 확인' },
+                benefitCycle: String(r['신청기한'] || '공고 기준 확인').slice(0, 40),
+                applyStart: '',
+                applyEnd: '',
+                useEnd: '',
+                onsiteStart: '',
+                onsiteEnd: '',
+                onsiteNotice: '',
+                documents: String(r['신청방법'] || '보조금24 공식 안내 페이지 참조').slice(0, 160),
+                applyUrl: String(r['상세조회URL'] || 'https://www.gov.kr/portal/rcvfvrSvc/main').trim(),
+                isActive: true,
+                priority: 20 + idx
+            }));
+    } catch (err) {
+        console.warn('[Subsidies Weekly Sync] 외부 API 조회 건너뜀:', err.message);
+        return null;
+    }
+}
+
+async function syncEduSubsidiesWeekly({ force = false } = {}) {
+    const meta = readEduSubsidiesMeta();
+    const now = Date.now();
+    const lastMs = meta.lastSyncedAt ? Date.parse(meta.lastSyncedAt) : 0;
+    if (!force && lastMs && (now - lastMs) < SUBSIDY_SYNC_INTERVAL_MS) {
+        return { skipped: true, meta, items: eduSubsidiesMemoryCache.items };
+    }
+
+    const today = getTodayKstDateStr();
+    const cutoffMs = Date.parse(`${today}T00:00:00Z`) - (30 * 24 * 60 * 60 * 1000);
+    const existing = await loadEduSubsidiesList({ skipSync: true });
+    const map = new Map();
+
+    // 기존 사용자/관리자 등록 데이터 보존
+    existing.forEach(item => {
+        if (item && item.id) map.set(item.id, { ...item });
+    });
+    // 기본 핵심 지원금은 누락 시 보강
+    DEFAULT_EDU_SUBSIDIES.forEach(base => {
+        if (!map.has(base.id)) map.set(base.id, { ...base });
+    });
+
+    // 보조금24 API 키가 설정된 경우 주 1회 신규 교육 지원금 병합
+    let source = 'baseline_cleanup';
+    const extItems = await fetchExternalEduSubsidiesIfConfigured();
+    if (Array.isArray(extItems) && extItems.length > 0) {
+        extItems.forEach(ext => {
+            if (!map.has(ext.id)) map.set(ext.id, ext);
+        });
+        source = 'gov24_api+baseline';
+    }
+
+    // 마감 후 30일 이상 지난 항목 자동 비활성화
+    let expiredDeactivatedCount = 0;
+    const merged = Array.from(map.values()).map(item => {
+        const applyEnd = String(item.applyEnd || '').trim();
+        if (applyEnd && item.isActive !== false) {
+            const endMs = Date.parse(`${applyEnd}T00:00:00Z`);
+            if (!isNaN(endMs) && endMs < cutoffMs) {
+                expiredDeactivatedCount++;
+                return { ...item, isActive: false };
+            }
+        }
+        return item;
+    });
+
+    const lastSyncedAt = new Date(now).toISOString();
+    const nextSyncAt = new Date(now + SUBSIDY_SYNC_INTERVAL_MS).toISOString();
+    const nextMeta = {
+        cycle: 'weekly',
+        intervalDays: 7,
+        lastSyncedAt,
+        nextSyncAt,
+        source,
+        activeCount: merged.filter(x => x && x.isActive !== false).length,
+        expiredDeactivatedCount
+    };
+
+    try { writeJsonFileSafe(EDU_SUBSIDIES_PATH, merged); } catch (_) {}
+    if (typeof saveJsonAssetToBlogPosts === 'function') {
+        try {
+            await saveJsonAssetToBlogPosts(EDU_SUBSIDIES_ASSET_ID, 'edu_subsidies.json', merged);
+        } catch (_) {}
+    }
+    writeEduSubsidiesMeta(nextMeta);
+    eduSubsidiesMemoryCache = { items: merged, meta: nextMeta, fetchedAt: now };
+    console.log(`[Subsidies Weekly Sync] 완료 (${source}) · 활성 ${nextMeta.activeCount}건 · 만료정리 ${expiredDeactivatedCount}건`);
+    return { skipped: false, meta: nextMeta, items: merged };
+}
+
+// 로컬 장시간 구동 서버용 주 1회 자동 스케줄 (서버 기동 10초 후 최초 점검 + 7일마다 실행)
+if (process.env.NODE_ENV !== 'production') {
+    setTimeout(() => {
+        syncEduSubsidiesWeekly({ force: false }).catch(e => console.warn('[Subsidies Initial Sync Warn]:', e.message));
+    }, 10000);
+    setInterval(() => {
+        syncEduSubsidiesWeekly({ force: false }).catch(e => console.warn('[Subsidies Interval Sync Warn]:', e.message));
+    }, SUBSIDY_SYNC_INTERVAL_MS);
+}
+
+async function loadEduSubsidiesList(options = {}) {
+    const now = Date.now();
+    if (!options.force && Array.isArray(eduSubsidiesMemoryCache.items) && eduSubsidiesMemoryCache.items.length > 0 && (now - eduSubsidiesMemoryCache.fetchedAt < 6 * 60 * 60 * 1000)) {
+        return eduSubsidiesMemoryCache.items;
+    }
     let list = null;
     if (typeof fetchJsonAssetFromBlogPosts === 'function') {
         try {
@@ -14914,6 +15067,7 @@ async function loadEduSubsidiesList() {
     if (!Array.isArray(list) || list.length === 0) {
         list = DEFAULT_EDU_SUBSIDIES;
     }
+    eduSubsidiesMemoryCache = { items: list, meta: eduSubsidiesMemoryCache.meta || readEduSubsidiesMeta(), fetchedAt: now };
     return list;
 }
 
@@ -14924,6 +15078,15 @@ app.get('/api/subsidies', async (req, res) => {
         const includeExpired = req.query.includeExpired === '1';
         const today = getTodayKstDateStr();
         const todayMs = Date.parse(`${today}T00:00:00Z`);
+
+        // Vercel 서버리스 환경 대응: 마지막 갱신 후 7일 이상 경과 시 지연 자동 동기화(주 1회)
+        const syncMeta = readEduSubsidiesMeta();
+        const lastSyncMs = syncMeta.lastSyncedAt ? Date.parse(syncMeta.lastSyncedAt) : 0;
+        let finalMeta = syncMeta;
+        if (!lastSyncMs || (Date.now() - lastSyncMs) >= SUBSIDY_SYNC_INTERVAL_MS) {
+            const syncRes = await syncEduSubsidiesWeekly({ force: false });
+            if (syncRes && syncRes.meta) finalMeta = syncRes.meta;
+        }
 
         const rawList = await loadEduSubsidiesList();
         const mapped = rawList
@@ -14963,10 +15126,20 @@ app.get('/api/subsidies', async (req, res) => {
                 return (Number(a.priority || 99) - Number(b.priority || 99));
             });
 
-        return res.json({ success: true, today, items: mapped });
+        res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+        return res.json({ success: true, today, items: mapped, syncMeta: finalMeta });
     } catch (err) {
         console.error('[GET /api/subsidies Error]:', err);
         return res.status(500).json({ error: '교육 지원금 목록 조회 중 오류가 발생했습니다.' });
+    }
+});
+
+app.post('/api/admin/subsidies/sync', requireAdminAuth, async (req, res) => {
+    try {
+        const result = await syncEduSubsidiesWeekly({ force: true });
+        return res.json({ success: true, ...result });
+    } catch (err) {
+        return res.status(500).json({ error: '지원금 수동 동기화 실패' });
     }
 });
 

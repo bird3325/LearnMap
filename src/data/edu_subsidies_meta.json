@@ -1,0 +1,9 @@
+{
+  "cycle": "weekly",
+  "intervalDays": 7,
+  "lastSyncedAt": "2026-12-22T05:48:58.151Z",
+  "nextSyncAt": "2026-12-29T05:48:58.151Z",
+  "source": "baseline_cleanup",
+  "activeCount": 4,
+  "expiredDeactivatedCount": 0
+}
