@@ -959,15 +959,51 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadChildProfilesFromSupabase(options = {}) {
         try {
             const userId = await getEffectiveUserId();
-            const url = `${DB_SUPABASE_URL}/rest/v1/user_neis_profiles?user_id=eq.${userId}&select=*,user_student_grades(*)&order=created_at.asc`;
-            const res = await fetch(url, { headers: getDbHeaders() });
+            let data = null;
 
-            if (!res.ok) {
-                console.error('Supabase DB 자녀 프로필 조회 실패:', res.status, await res.text());
-                return;
+            if (!window.__skipNestedGradesJoin) {
+                const url = `${DB_SUPABASE_URL}/rest/v1/user_neis_profiles?user_id=eq.${userId}&select=*,user_student_grades(*)&order=created_at.asc`;
+                const res = await fetch(url, { headers: getDbHeaders() });
+                if (res.ok) {
+                    data = await res.json();
+                } else {
+                    window.__skipNestedGradesJoin = true;
+                }
             }
 
-            const data = await res.json();
+            if (data === null) {
+                // 외래키(FK) 관계 캐시가 없는 경우 분리 조회 후 profile_id 기준으로 수동 병합
+                const profileRes = await fetch(`${DB_SUPABASE_URL}/rest/v1/user_neis_profiles?user_id=eq.${userId}&select=*&order=created_at.asc`, {
+                    headers: getDbHeaders()
+                });
+                if (!profileRes.ok) {
+                    console.error('Supabase DB 자녀 프로필 조회 실패:', profileRes.status, await profileRes.text());
+                    return;
+                }
+                const profiles = await profileRes.json();
+                if (Array.isArray(profiles) && profiles.length > 0) {
+                    const ids = profiles.map(p => p.id).filter(Boolean);
+                    let gradesByProfile = {};
+                    if (ids.length > 0) {
+                        const gradesRes = await fetch(`${DB_SUPABASE_URL}/rest/v1/user_student_grades?profile_id=in.(${ids.map(encodeURIComponent).join(',')})&select=*`, {
+                            headers: getDbHeaders()
+                        });
+                        if (gradesRes.ok) {
+                            const grades = await gradesRes.json();
+                            if (Array.isArray(grades)) {
+                                grades.forEach(g => {
+                                    const pid = g.profile_id;
+                                    if (!gradesByProfile[pid]) gradesByProfile[pid] = [];
+                                    gradesByProfile[pid].push(g);
+                                });
+                            }
+                        }
+                    }
+                    data = profiles.map(p => ({ ...p, user_student_grades: gradesByProfile[p.id] || [] }));
+                } else {
+                    data = [];
+                }
+            }
 
             if (Array.isArray(data) && data.length > 0) {
                 childProfiles = data.map(item => {
@@ -29586,17 +29622,22 @@ const initMobileAndZoneModules = () => {
 
             window.handleLogout = async function () {
                 localStorage.setItem('learnmap_logged_out', 'true');
+                localStorage.removeItem('learnmap_default_child_id');
                 authService.logout();
-                if (typeof window.loadChildProfilesFromSupabase === 'function') {
-                    await window.loadChildProfilesFromSupabase();
+
+                // 대시보드 및 보조 패널 즉시 닫기 (리로드 전 깜빡임 방지)
+                if (typeof window.toggleMobileDashMenu === 'function') {
+                    window.toggleMobileDashMenu(false);
                 }
-                window.updateAuthUI();
+                if (typeof window.setDesktopViewMode === 'function') {
+                    window.setDesktopViewMode('map');
+                }
                 if (typeof window.closeAuthModal === 'function') {
                     window.closeAuthModal();
                 }
-                if (typeof window.renderNEISTabContent === 'function') {
-                    window.renderNEISTabContent('sync');
-                }
+
+                // 지도·필터·자녀 상태·선택 핀·오버레이 완전 초기화를 위해 기본 지도 경로로 이동
+                window.location.replace(window.location.pathname || '/');
             };
 
             window.handleLoginSubmit = async function (e) {
@@ -30182,10 +30223,10 @@ const initMobileAndZoneModules = () => {
 
             window.openNEISModal = async function (initialTab) {
                 const targetTab = (typeof initialTab === 'string' && initialTab.trim()) ? initialTab.trim() : 'sync';
-                // 중복 실행 방지 가드 (더블 클릭 및 인라인/이벤트 중복 발화 방어)
+                // 중복 실행 방지 가드 (더블 클릭 방어)
                 if (window.__isOpeningNEISModal) return;
                 window.__isOpeningNEISModal = true;
-                setTimeout(() => { window.__isOpeningNEISModal = false; }, 400);
+                setTimeout(() => { window.__isOpeningNEISModal = false; }, 120);
 
                 // 🔒 미로그인 사용자 검증 및 사이드바/대시보드 로그인 창 유도
                 if (!authService.isLoggedIn()) {
@@ -30203,8 +30244,9 @@ const initMobileAndZoneModules = () => {
                     return;
                 }
 
-                // 🔄 DB에 저장된 최신 자녀 목록 및 성적 데이터 동기화
-                if (typeof window.loadChildProfilesFromSupabase === 'function') {
+                // 🔄 메모리에 자녀 프로필이 아직 없을 때만 DB 로드 대기 (이미 로드된 경우 즉시 탭 전환)
+                const hasChildLoaded = typeof window.checkHasRegisteredChild === 'function' && window.checkHasRegisteredChild();
+                if (!hasChildLoaded && typeof window.loadChildProfilesFromSupabase === 'function') {
                     try {
                         await window.loadChildProfilesFromSupabase();
                     } catch (err) {
@@ -30224,20 +30266,6 @@ const initMobileAndZoneModules = () => {
 
                 const m = document.getElementById('neisModal');
                 if (m) {
-                    // 이미 사이드바에서 열려있고 특정 탭 지정이 없으면 토글로 닫기
-                    if (m.style.display !== 'none' && m.style.display !== '') {
-                        if (typeof initialTab === 'string' && initialTab.trim()) {
-                            window.switchNEISTab(targetTab);
-                            setTimeout(() => {
-                                m.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }, 60);
-                            return;
-                        }
-                        window.closeNEISModal();
-                        return;
-                    }
-
-                    // 대시보드 전체 화면이 열려 있으면 모달이 아닌 대시보드 워크스페이스 내 통합 뷰로 전환
                     const appContainer = document.querySelector('.app-container');
                     const inlineHost = document.getElementById('desktopNeisInlineHost');
                     if (appContainer && appContainer.classList.contains('mypage-drawer-open') && inlineHost) {
@@ -30257,6 +30285,19 @@ const initMobileAndZoneModules = () => {
                         window.switchNEISTab(targetTab);
                         const drawerBody = document.getElementById('desktopMypageDrawerBody');
                         if (drawerBody) drawerBody.scrollTop = 0;
+                        return;
+                    }
+
+                    // 이미 사이드바에서 열려있고 특정 탭 지정이 없으면 토글로 닫기
+                    if (m.style.display !== 'none' && m.style.display !== '') {
+                        if (typeof initialTab === 'string' && initialTab.trim()) {
+                            window.switchNEISTab(targetTab);
+                            setTimeout(() => {
+                                m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 60);
+                            return;
+                        }
+                        window.closeNEISModal();
                         return;
                     }
 
