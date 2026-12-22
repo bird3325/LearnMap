@@ -13099,9 +13099,10 @@ function mapDbRowToBlogPost(row) {
 }
 
 // 블로그 API 인메모리 캐시 (#24 캐시)
-const BLOG_LIST_CACHE_TTL_MS = 5 * 60 * 1000; // 5분
-const BLOG_DETAIL_CACHE_TTL_MS = 10 * 60 * 1000; // 10분
+const BLOG_LIST_CACHE_TTL_MS = 15 * 60 * 1000; // 15분 (발행/수정/삭제 시 즉시 무효화)
+const BLOG_DETAIL_CACHE_TTL_MS = 30 * 60 * 1000; // 30분
 const BLOG_LIST_SELECT_COLS = 'id,slug,title,summary,category,tags,author,author_role,read_time,thumbnail,views,likes,created_at,updated_at,is_published,related_schools';
+const BLOG_DETAIL_SELECT_COLS = 'id,slug,title,summary,content,category,tags,author,author_role,read_time,thumbnail,views,likes,created_at,updated_at,is_published,related_schools';
 let blogListCache = { data: null, fetchedAt: 0 };
 const blogDetailCache = new Map();
 
@@ -13202,7 +13203,7 @@ async function fetchBlogPostsFromDb(filters = {}) {
 // 2. Supabase에서 단일 글 조회 헬퍼
 async function fetchBlogPostByIdFromDb(id) {
     try {
-        const url = `${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${encodeURIComponent(id)}&select=*`;
+        const url = `${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${encodeURIComponent(id)}&select=${BLOG_DETAIL_SELECT_COLS}`;
         const response = await fetch(url, {
             headers: {
                 'apikey': SUPABASE_KEY,
@@ -13703,10 +13704,15 @@ app.post('/api/business/upload-image', requireBusinessOrAdminAuth, async (req, r
             console.warn('[Academy Upload Local Write Skipped (Serverless)]:', fsErr.message);
         }
 
+        // Egress 보호: 1.5MB 초과 이미지 DB 저장 차단
+        if (buffer.length > 1.5 * 1024 * 1024) {
+            return res.status(413).json({ error: '이미지 용량은 1.5MB 이하만 업로드할 수 있습니다. (압축 또는 WebP 변환 권장)' });
+        }
+
         const fullDataUrl = `data:${mimeType};base64,${base64Content}`;
         uploadedImagesMemoryCache.set(uniqueFilename, { mimeType, buffer, dataUrl: fullDataUrl });
 
-        // Supabase DB에 에셋 영구 보존 (Vercel 서버리스 콜드스타트 대비)
+        // Supabase DB에 에셋 영구 보존 (summary 단일 컬럼만 저장해 용량/Egress 50% 절감)
         try {
             fetch(`${SUPABASE_URL}/rest/v1/blog_posts`, {
                 method: 'POST',
@@ -13724,12 +13730,7 @@ app.post('/api/business/upload-image', requireBusinessOrAdminAuth, async (req, r
                     summary: fullDataUrl,
                     content: mimeType,
                     thumbnail: `/uploads/academy/${uniqueFilename}`,
-                    images: [{
-                        filename: uniqueFilename,
-                        url: `/uploads/academy/${uniqueFilename}`,
-                        dataUrl: fullDataUrl,
-                        size: buffer.length
-                    }],
+                    images: [],
                     is_published: false
                 })
             }).catch(e => console.warn('[Academy DB Asset Sync Warn]:', e.message));
@@ -13845,11 +13846,16 @@ app.post('/api/admin/blog/upload-image', async (req, res) => {
             console.warn('[Blog Upload Local Disk Skipped (Serverless Read-Only)]:', fsErr.message);
         }
 
-        // 별도 행을 blog_posts에 추가하지 않고, 메모리 캐시 및 게시글의 images 컬럼(dataUrl)을 통해 서빙
+        // Egress 보호: 1.5MB 초과 이미지 DB 저장 차단
+        if (buffer.length > 1.5 * 1024 * 1024) {
+            return res.status(413).json({ error: '이미지 용량은 1.5MB 이하만 업로드할 수 있습니다. (압축 또는 WebP 변환 권장)' });
+        }
+
+        // 별도 행을 blog_posts에 추가하지 않고, 메모리 캐시 및 summary 단일 컬럼을 통해 서빙
         const fullDataUrl = `data:${mimeType};base64,${base64Content}`;
         uploadedImagesMemoryCache.set(uniqueFilename, { mimeType, buffer, dataUrl: fullDataUrl });
 
-        // Supabase DB에 에셋 영구 보존 (Vercel 서버리스 콜드스타트 대비)
+        // Supabase DB에 에셋 영구 보존 (summary 단일 컬럼만 저장해 용량/Egress 50% 절감)
         try {
             fetch(`${SUPABASE_URL}/rest/v1/blog_posts`, {
                 method: 'POST',
@@ -13867,12 +13873,7 @@ app.post('/api/admin/blog/upload-image', async (req, res) => {
                     summary: fullDataUrl,
                     content: mimeType,
                     thumbnail: `/uploads/blog/${uniqueFilename}`,
-                    images: [{
-                        filename: uniqueFilename,
-                        url: `/uploads/blog/${uniqueFilename}`,
-                        dataUrl: fullDataUrl,
-                        size: buffer.length
-                    }],
+                    images: [],
                     is_published: false
                 })
             }).catch(e => console.warn('[Academy DB Asset Sync Warn]:', e.message));
