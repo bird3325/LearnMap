@@ -14893,6 +14893,115 @@ const DEFAULT_EDU_SUBSIDIES = [
         applyUrl: 'https://oneclick.neis.go.kr',
         isActive: true,
         priority: 4
+    },
+    {
+        id: 'sub_seoul_learn',
+        title: '서울런(Seoul Learn)',
+        provider: '서울시',
+        regionSido: '서울',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '만 6~24세(서울시 거주), 기준 중위소득 80% 이하·다자녀(3자녀 중위소득 100% 이하) 등',
+        benefits: {
+            elementary: '온라인 학습·멘토링',
+            middle: 'EBS·강남인강·콴다 등',
+            high: 'EBS·강남인강·AI 진로'
+        },
+        benefitCycle: '상시 이용(온라인 콘텐츠+멘토링)',
+        applyStart: '',
+        applyEnd: '',
+        useEnd: '',
+        applyPeriodText: '연중 상시 (예산·세부 프로그램별 상이)',
+        usePeriodText: '자격 유지 기간 내 이용',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        documents: '실시간 온라인 자격검증 또는 소득·가족 증빙 업로드 후 승인',
+        applyUrl: 'https://slearn.seoul.go.kr/',
+        isActive: true,
+        priority: 5
+    },
+    {
+        id: 'sub_sports_voucher',
+        title: '스포츠강좌이용권',
+        provider: '국민체육진흥공단·지자체',
+        regionSido: '전국',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '만 5~18세 기초생활수급자·차상위·법정한부모 등',
+        benefits: {
+            elementary: '월 10만 5천원 이내',
+            middle: '월 10만 5천원 이내',
+            high: '월 10만 5천원 이내'
+        },
+        benefitCycle: '월 수강료 지원',
+        applyStart: '',
+        applyEnd: '',
+        useEnd: '2026-12-31',
+        applyPeriodText: '지자체 정기 모집 및 연중 추가 접수 (예산 소진 시 종료)',
+        usePeriodText: '2026.01.01 ~ 2026.12.31 (연간 최대 12개월)',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        documents: '스포츠강좌이용권 누리집 온라인 신청 또는 주소지 주민센터 방문',
+        applyUrl: 'https://svoucher.kspo.or.kr',
+        isActive: true,
+        priority: 6
+    },
+    {
+        id: 'sub_youth_sanitary_voucher',
+        title: '여성청소년 생리용품 바우처',
+        provider: '성평등가족부·사회서비스 전자바우처',
+        regionSido: '전국',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '9~24세 여성청소년(기초·차상위·한부모가족 지원대상자)',
+        gradeLabels: {
+            elementary: '초등(9세~)'
+        },
+        benefits: {
+            elementary: '연 168,000원',
+            middle: '연 168,000원',
+            high: '연 168,000원'
+        },
+        benefitCycle: '연 1회 일괄 지급',
+        applyStart: '2026-01-01',
+        applyEnd: '2026-12-24',
+        useEnd: '2026-12-31',
+        applyPeriodText: '상시 접수 (단, 12월 접수는 2026.12.24까지)',
+        usePeriodText: '~ 2026.12.31 (미사용 잔액 1월 1일 소멸)',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        highlightNotice: '12월 접수 12/24 마감 · 국민행복카드 사전 발급 필요',
+        isUrgent: true,
+        documents: '신분증·관계확인 서류 지참 후 행정복지센터 또는 복지로 신청',
+        applyUrl: 'https://www.socialservice.or.kr:444/user/htmlEditor/view2.do?p_sn=66',
+        isActive: true,
+        priority: 2
+    },
+    {
+        id: 'sub_field_trip_support',
+        title: '수학여행비·현장체험학습비 지원',
+        provider: '시·도교육청',
+        regionSido: '전국',
+        targetGrades: ['elementary', 'middle', 'high'],
+        incomeCriteria: '초·중·고 저소득층 교육비 지원 대상자 및 다자녀 가정(지역별 기준 상이)',
+        benefits: {
+            elementary: '지역·학교별 기준 상이',
+            middle: '지역·학교별 기준 상이',
+            high: '지역·학교별 기준 상이'
+        },
+        benefitCycle: '학년/학교별 실비·추가 지원',
+        applyStart: '',
+        applyEnd: '',
+        useEnd: '',
+        applyPeriodText: '연중 신청 가능 (집중 신청: 매년 3월 권장)',
+        usePeriodText: '해당 학년도 내 학교 일정에 따름',
+        onsiteStart: '',
+        onsiteEnd: '',
+        onsiteNotice: '',
+        documents: '복지로·교육비 원클릭(소득 기준) 또는 학교 방문 접수(다자녀 등, 가정통신문 확인)',
+        applyUrl: 'https://oneclick.neis.go.kr',
+        isActive: true,
+        priority: 7
     }
 ];
 
@@ -15065,7 +15174,17 @@ async function loadEduSubsidiesList(options = {}) {
         list = readJsonFileSafe(EDU_SUBSIDIES_PATH, null);
     }
     if (!Array.isArray(list) || list.length === 0) {
-        list = DEFAULT_EDU_SUBSIDIES;
+        list = [...DEFAULT_EDU_SUBSIDIES];
+    } else {
+        // DB/로컬 캐시에 없는 신규 기본 지원금 카드를 추가 DB 호출 없이 메모리에서 병합
+        const existingIds = new Set(list.map(it => it && it.id).filter(Boolean));
+        const merged = [...list];
+        DEFAULT_EDU_SUBSIDIES.forEach(base => {
+            if (!existingIds.has(base.id)) {
+                merged.push({ ...base });
+            }
+        });
+        list = merged;
     }
     eduSubsidiesMemoryCache = { items: list, meta: eduSubsidiesMemoryCache.meta || readEduSubsidiesMeta(), fetchedAt: now };
     return list;
@@ -15104,10 +15223,14 @@ app.get('/api/subsidies', async (req, res) => {
                         daysLeft = Math.ceil((endMs - todayMs) / (1000 * 60 * 60 * 24));
                     }
                 }
+                const isUrgent = Boolean(item.isUrgent || (typeof daysLeft === 'number' && daysLeft >= 0 && daysLeft <= 14));
+                const isIncomeFree = Boolean(item.isIncomeFree || String(item.incomeCriteria || '').includes('소득 무관'));
                 return {
                     ...item,
                     isExpired,
                     isOnsiteOpen,
+                    isUrgent,
+                    isIncomeFree,
                     daysLeft
                 };
             })
@@ -15122,6 +15245,9 @@ app.get('/api/subsidies', async (req, res) => {
                 return Array.isArray(item.targetGrades) && item.targetGrades.includes(grade);
             })
             .sort((a, b) => {
+                const aHighlight = (a.isOnsiteOpen || a.isUrgent) ? 1 : 0;
+                const bHighlight = (b.isOnsiteOpen || b.isUrgent) ? 1 : 0;
+                if (aHighlight !== bHighlight) return bHighlight - aHighlight;
                 if (a.isOnsiteOpen !== b.isOnsiteOpen) return a.isOnsiteOpen ? -1 : 1;
                 return (Number(a.priority || 99) - Number(b.priority || 99));
             });

@@ -33315,15 +33315,36 @@ if (document.readyState === 'loading') {
         banner.style.display = 'flex';
     }
 
-    function renderSubsidiesPage(items, selectedGrade) {
+    function renderSubsidiesPage(items, selectedGrade, selectedTag) {
         const host = document.getElementById('desktopSubsidiesHost');
         if (!host) return;
         const childInfo = getActiveChildGradeInfo();
         const activeFilter = selectedGrade || 'all';
-        const filtered = (Array.isArray(items) ? items : []).filter(item => {
-            if (activeFilter === 'all') return true;
-            return Array.isArray(item.targetGrades) && item.targetGrades.includes(activeFilter);
-        });
+        const activeTag = selectedTag || '';
+
+        const filtered = (Array.isArray(items) ? items : [])
+            .filter(item => {
+                if (activeFilter !== 'all' && !(Array.isArray(item.targetGrades) && item.targetGrades.includes(activeFilter))) {
+                    return false;
+                }
+                if (activeTag === 'incomeFree') {
+                    return Boolean(item.isIncomeFree || (item.incomeCriteria && String(item.incomeCriteria).includes('소득 무관')));
+                }
+                if (activeTag === 'urgent') {
+                    return Boolean(item.isUrgent || item.isOnsiteOpen || (typeof item.daysLeft === 'number' && item.daysLeft <= 14));
+                }
+                return true;
+            })
+            .slice()
+            .sort((a, b) => {
+                const aHot = (a.isUrgent || a.isOnsiteOpen) ? 1 : 0;
+                const bHot = (b.isUrgent || b.isOnsiteOpen) ? 1 : 0;
+                if (bHot !== aHot) return bHot - aHot;
+                if ((b.isOnsiteOpen ? 1 : 0) !== (a.isOnsiteOpen ? 1 : 0)) {
+                    return (b.isOnsiteOpen ? 1 : 0) - (a.isOnsiteOpen ? 1 : 0);
+                }
+                return (Number(a.priority) || 999) - (Number(b.priority) || 999);
+            });
 
         const filterButtons = [
             { key: 'all', label: '전체' },
@@ -33332,15 +33353,24 @@ if (document.readyState === 'loading') {
             { key: 'high', label: '고등' }
         ].map(f => `<button type="button" class="subsidy-filter-btn ${activeFilter === f.key ? 'active' : ''}" onclick="if(window.loadAndRenderDashboardSubsidies) window.loadAndRenderDashboardSubsidies('${f.key}');">${f.label}</button>`).join('');
 
+        const tagChips = `
+            <span class="subsidy-filter-divider" aria-hidden="true"></span>
+            <button type="button" class="subsidy-filter-chip income-free ${activeTag === 'incomeFree' ? 'active' : ''}" onclick="if(window.toggleSubsidyTagFilter) window.toggleSubsidyTagFilter('incomeFree');">소득무관</button>
+            <button type="button" class="subsidy-filter-chip ${activeTag === 'urgent' ? 'active' : ''}" onclick="if(window.toggleSubsidyTagFilter) window.toggleSubsidyTagFilter('urgent');">마감임박</button>
+        `;
+
         const cardsHtml = filtered.length === 0
             ? `<div class="subsidy-card"><p class="subsidy-card-criteria">선택한 조건에 해당하는 지원금 정보가 없습니다.</p></div>`
             : filtered.map(item => {
                 const b = item.benefits || {};
-                const statusBadge = item.isOnsiteOpen
-                    ? `<span class="subsidy-status-badge onsite">현장접수 중</span>`
-                    : (typeof item.daysLeft === 'number' && item.daysLeft <= 14
-                        ? `<span class="subsidy-status-badge urgent">마감 D-${Math.max(0, item.daysLeft)}</span>`
-                        : `<span class="subsidy-status-badge open">접수중</span>`);
+                const gl = item.gradeLabels || {};
+                const statusBadge = item.isUrgent
+                    ? `<span class="subsidy-status-badge urgent">마감임박</span>`
+                    : (item.isOnsiteOpen
+                        ? `<span class="subsidy-status-badge onsite">현장접수 중</span>`
+                        : (typeof item.daysLeft === 'number' && item.daysLeft <= 14
+                            ? `<span class="subsidy-status-badge urgent">마감 D-${Math.max(0, item.daysLeft)}</span>`
+                            : `<span class="subsidy-status-badge open">접수중</span>`));
 
                 const gradePills = [
                     { k: 'elementary', label: '초등' },
@@ -33348,20 +33378,23 @@ if (document.readyState === 'loading') {
                     { k: 'high', label: '고등' }
                 ]
                     .filter(g => b[g.k])
-                    .map(g => `<span class="subsidy-benefit-pill ${Array.isArray(childInfo.buckets) && childInfo.buckets.includes(g.k) ? 'is-child-match' : ''}">${g.label} ${escSubText(b[g.k])}</span>`)
+                    .map(g => `<span class="subsidy-benefit-pill ${Array.isArray(childInfo.buckets) && childInfo.buckets.includes(g.k) ? 'is-child-match' : ''}">${escSubText(gl[g.k] || g.label)} ${escSubText(b[g.k])}</span>`)
                     .join('');
 
-                const applyPeriod = item.applyEnd ? `${item.applyStart ? `${item.applyStart.replace(/-/g, '.')} ~ ` : '~ '}${item.applyEnd.replace(/-/g, '.')}` : '상시';
-                const usePeriod = item.useEnd ? `~ ${item.useEnd.replace(/-/g, '.')}` : '';
-                const onsiteHtml = item.isOnsiteOpen && item.onsiteNotice
-                    ? `<div class="subsidy-onsite-box">📢 ${escSubText(item.onsiteNotice)}</div>`
+                const applyPeriod = item.applyPeriodText
+                    || (item.applyEnd ? `${item.applyStart ? `${item.applyStart.replace(/-/g, '.')} ~ ` : '~ '}${item.applyEnd.replace(/-/g, '.')}` : '상시');
+                const usePeriod = item.usePeriodText
+                    || (item.useEnd ? `~ ${item.useEnd.replace(/-/g, '.')}` : '');
+                const noticeText = item.highlightNotice || (item.isOnsiteOpen ? item.onsiteNotice : '');
+                const onsiteHtml = noticeText
+                    ? `<div class="subsidy-onsite-box ${item.isUrgent ? 'is-urgent' : ''}">📢 ${escSubText(noticeText)}</div>`
                     : '';
                 const applyLinkHtml = item.applyUrl
                     ? `<a href="${escSubText(item.applyUrl)}" target="_blank" rel="noopener noreferrer" class="subsidy-apply-btn">공식 안내 · 신청 바로가기 ↗</a>`
                     : '';
 
                 return `
-                    <article class="subsidy-card ${item.isOnsiteOpen ? 'is-onsite' : ''}">
+                    <article class="subsidy-card ${item.isUrgent ? 'is-urgent' : (item.isOnsiteOpen ? 'is-onsite' : '')}">
                         <div class="subsidy-card-badges">
                             ${statusBadge}
                             <span class="subsidy-provider-badge">${escSubText(item.provider || '교육청')}</span>
@@ -33372,7 +33405,7 @@ if (document.readyState === 'loading') {
                         ${gradePills ? `<div class="subsidy-benefits-row">${gradePills}</div>` : ''}
                         <div class="subsidy-dates-box">
                             <div><strong>신청 기간:</strong> ${escSubText(applyPeriod)}</div>
-                            ${usePeriod ? `<div><strong>사용 기한:</strong> ${escSubText(usePeriod)}</div>` : ''}
+                            ${usePeriod ? `<div><strong>사용 기간:</strong> ${escSubText(usePeriod)}</div>` : ''}
                         </div>
                         ${onsiteHtml}
                         ${item.documents ? `<p class="subsidy-docs-note">📎 ${escSubText(item.documents)}</p>` : ''}
@@ -33393,11 +33426,18 @@ if (document.readyState === 'loading') {
                     ${childInfo.label ? `<span class="subsidy-child-match-pill">맞춤 기준: ${escSubText(childInfo.label)}</span>` : ''}
                 </div>
                 <p class="subsidy-page-sub">우리 아이 학교급과 지역에 맞춰 신청 가능한 교육비·바우처·현장 접수 일정을 한눈에 확인하세요.${syncDateText ? ` <span style="color:#64748b;font-weight:600;">· ${escSubText(syncDateText)}</span>` : ''}</p>
-                <div class="subsidy-filter-bar">${filterButtons}</div>
+                <div class="subsidy-filter-bar">${filterButtons}${tagChips}</div>
             </div>
             <div class="subsidy-cards-grid">${cardsHtml}</div>
         `;
     }
+
+    window.toggleSubsidyTagFilter = async function (tag) {
+        const nextTag = (window.__selectedSubsidyTagFilter === tag) ? '' : tag;
+        window.__selectedSubsidyTagFilter = nextTag;
+        const items = await fetchDashboardSubsidies(false);
+        renderSubsidiesPage(items, window.__selectedSubsidyGradeFilter || 'all', nextTag);
+    };
 
     async function fetchDashboardSubsidies(force = false) {
         if (!force && Array.isArray(window.__cachedEduSubsidies) && window.__cachedEduSubsidies.length > 0) {
@@ -33425,8 +33465,8 @@ if (document.readyState === 'loading') {
     window.loadAndRenderDashboardSubsidies = async function (filterGrade = null) {
         const items = await fetchDashboardSubsidies(false);
         renderSubsidyBannerFromItems(items);
-        renderSubsidiesPage(items, filterGrade || window.__selectedSubsidyGradeFilter || 'all');
         if (filterGrade) window.__selectedSubsidyGradeFilter = filterGrade;
+        renderSubsidiesPage(items, window.__selectedSubsidyGradeFilter || 'all', window.__selectedSubsidyTagFilter || '');
     };
 
     function mountDesktopMypageContent() {
