@@ -848,8 +848,8 @@ function updateCachedRealEstateItems(newItems) {
     } catch (e) { }
 }
 
-const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
 
 // Helper to read configuration from Supabase
 async function readConfig() {
@@ -5139,8 +5139,8 @@ app.get('/api/admin/users', requireAdminAuth, async (req, res) => {
     try {
         let users = [];
         try {
-            const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+            const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
             const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&order=created_at.desc`, {
                 headers: {
                     'apikey': SUPABASE_KEY,
@@ -5213,8 +5213,8 @@ app.delete('/api/admin/users', requireAdminAuth, async (req, res) => {
         }
 
         try {
-            const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+            const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
             const param = id ? `id=eq.${encodeURIComponent(id)}` : `email=eq.${encodeURIComponent(email)}`;
             await fetch(`${SUPABASE_URL}/rest/v1/users?${param}`, {
                 method: 'DELETE',
@@ -13452,6 +13452,11 @@ app.get('/api/blog/posts', async (req, res) => {
             res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
         }
 
+        if (!isAdmin) {
+            res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+            res.setHeader('Vercel-CDN-Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+        }
+
         if (hasPagination) {
             const parsedLimit = Math.min(50, Math.max(1, parseInt(limit, 10) || 15));
             const total = filtered.length;
@@ -13916,11 +13921,16 @@ app.get(['/uploads/blog/:filename', '/uploads/academy/:filename'], async (req, r
             return res.status(400).send('Invalid filename');
         }
 
-        // 0) 메모리 캐시에 존재하면 즉시 반환
+        // 0) 메모리 캐시에 존재하면 즉시 반환 (CDN 장기 캐시로 Supabase Egress 최소화)
+        const setImmutableImageCache = () => {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+            res.setHeader('CDN-Cache-Control', 'public, max-age=31536000, immutable');
+            res.setHeader('Vercel-CDN-Cache-Control', 'public, max-age=31536000, immutable');
+        };
         if (uploadedImagesMemoryCache.has(filename)) {
             const cached = uploadedImagesMemoryCache.get(filename);
             res.setHeader('Content-Type', cached.mimeType || 'image/jpeg');
-            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            setImmutableImageCache();
             return res.send(cached.buffer);
         }
 
@@ -13935,68 +13945,50 @@ app.get(['/uploads/blog/:filename', '/uploads/academy/:filename'], async (req, r
         ];
         for (const p of candidatePaths) {
             if (fs.existsSync(p)) {
-                res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+                setImmutableImageCache();
                 return res.sendFile(p);
             }
         }
 
-        // 2) Supabase blog_posts 테이블에서 영구 에셋(asset_*) 조회
-        try {
-            const assetRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.asset_${encodeURIComponent(filename)}&select=summary,content,images`, {
-                headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`
-                }
-            });
-            if (assetRes.ok) {
-                const assetRows = await assetRes.json();
-                if (Array.isArray(assetRows) && assetRows.length > 0 && assetRows[0]) {
-                    const row = assetRows[0];
-                    const dataUrl = row.summary || (row.images && row.images[0] && row.images[0].dataUrl);
-                    if (dataUrl) {
-                        const m = String(dataUrl).match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-                        const mimeType = (m && m[1]) || row.content || 'image/jpeg';
-                        const b64 = (m && m[2]) ? m[2] : dataUrl;
-                        const imgBuffer = Buffer.from(b64, 'base64');
-                        uploadedImagesMemoryCache.set(filename, { mimeType, buffer: imgBuffer, dataUrl });
-                        res.setHeader('Content-Type', mimeType);
-                        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-                        return res.send(imgBuffer);
-                    }
-                }
-            }
-        } catch (assetErr) {
-            console.warn('[Asset DB Query Warn]:', assetErr.message);
-        }
+        // 1-2) 최근 조회 실패한 파일은 Supabase 재조회 차단 (10분 음성 캐시)
+        if (!globalThis.__missingImagesCache) globalThis.__missingImagesCache = new Map();
+        const missingAt = globalThis.__missingImagesCache.get(filename);
+        const isRecentlyMissing = missingAt && (Date.now() - missingAt < 10 * 60 * 1000);
 
-        // 3) Supabase blog_posts 테이블의 게시글 images 배열 내부 dataUrl에서 조회
-        const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?select=images`, {
-            headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`
-            }
-        });
-
-        if (sbRes.ok) {
-            const rows = await sbRes.json();
-            if (Array.isArray(rows)) {
-                for (const row of rows) {
-                    const imgs = Array.isArray(row.images) ? row.images : [];
-                    const found = imgs.find(im => im && (im.filename === filename || (im.url && im.url.endsWith(filename))) && im.dataUrl);
-                    if (found && found.dataUrl) {
-                        const m = String(found.dataUrl).match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-                        const mimeType = (m && m[1]) || 'image/jpeg';
-                        const b64 = (m && m[2]) ? m[2] : found.dataUrl;
-                        const imgBuffer = Buffer.from(b64, 'base64');
-                        uploadedImagesMemoryCache.set(filename, { mimeType, buffer: imgBuffer, dataUrl: found.dataUrl });
-                        res.setHeader('Content-Type', mimeType);
-                        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-                        return res.send(imgBuffer);
+        // 2) Supabase blog_posts 테이블에서 영구 에셋(asset_*) 단건 경량 조회 (images 중복 조회 제거)
+        if (!isRecentlyMissing) {
+            try {
+                const assetRes = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.asset_${encodeURIComponent(filename)}&select=summary,content`, {
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`
                     }
+                });
+                if (assetRes.ok) {
+                    const assetRows = await assetRes.json();
+                    if (Array.isArray(assetRows) && assetRows.length > 0 && assetRows[0]) {
+                        const row = assetRows[0];
+                        const dataUrl = row.summary;
+                        if (dataUrl) {
+                            const m = String(dataUrl).match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+                            const mimeType = (m && m[1]) || row.content || 'image/jpeg';
+                            const b64 = (m && m[2]) ? m[2] : dataUrl;
+                            const imgBuffer = Buffer.from(b64, 'base64');
+                            uploadedImagesMemoryCache.set(filename, { mimeType, buffer: imgBuffer, dataUrl });
+                            res.setHeader('Content-Type', mimeType);
+                            setImmutableImageCache();
+                            return res.send(imgBuffer);
+                        }
+                    }
+                    // DB에 없는 파일로 10분간 기록 (반복 요청 Egress 방지)
+                    globalThis.__missingImagesCache.set(filename, Date.now());
                 }
+            } catch (assetErr) {
+                console.warn('[Asset DB Query Warn]:', assetErr.message);
             }
         }
 
+        // 3) [Egress 보호] 전체 테이블 select=images 스캔 제거 → 즉시 안전 폴백 이미지 반환
         // 4) [엑박 완전 방지 안전망] 파일이 유실되었더라도 엑박 대신 대표 교육/리서치 이미지를 200 OK로 제공
         const fallbackCandidates = [
             path.join(__dirname, 'public', 'uploads', 'blog', 'blog_1793663978667_38b2a_Korean_high_school_counseling_.jpg'),
@@ -14007,7 +13999,7 @@ app.get(['/uploads/blog/:filename', '/uploads/academy/:filename'], async (req, r
         for (const fb of fallbackCandidates) {
             if (fs.existsSync(fb)) {
                 res.setHeader('Content-Type', 'image/jpeg');
-                res.setHeader('Cache-Control', 'public, max-age=3600');
+                res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
                 return res.sendFile(fb);
             }
         }

@@ -578,8 +578,8 @@ async function loadStoredSchools() {
     if (!Array.isArray(schools) || schools.length === 0) {
         // Supabase 폴백 시도
         try {
-            const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+            const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
             const supaResp = await fetch(`${SUPABASE_URL}/rest/v1/schools_seoul?select=*&limit=3000`, {
                 headers: {
                     'apikey': SUPABASE_KEY,
@@ -727,8 +727,8 @@ if (storedSearchInput) {
 // Show Panel and Load Configurations
 function initSupabaseAdmin() {
     if (window.supabase) {
-        const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+        const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
         supabaseAdmin = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
 }
@@ -808,8 +808,8 @@ function showPanel() {
 
         if (!config) {
             try {
-                const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-                const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+                const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+                const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
                 const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/api_configs?id=eq.1`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
@@ -957,8 +957,8 @@ btnSaveConfig.addEventListener('click', async () => {
     }
 
     try {
-        const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+        const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
         await fetch(`${SUPABASE_URL}/rest/v1/api_configs?id=eq.1`, {
             method: 'PATCH',
             headers: {
@@ -1924,8 +1924,8 @@ async function loadUsers() {
     // 2. Supabase users 테이블 직접 조회 시도
     if (users.length === 0) {
         try {
-            const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+            const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
             const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&order=created_at.desc`, {
                 headers: {
                     'apikey': SUPABASE_KEY,
@@ -2124,8 +2124,8 @@ async function deleteUser(id, email) {
 
         // 2. Supabase 삭제
         try {
-            const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+            const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
             if (id) {
                 await fetch(`${SUPABASE_URL}/rest/v1/users?id=eq.${encodeURIComponent(id)}`, {
                     method: 'DELETE',

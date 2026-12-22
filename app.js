@@ -628,8 +628,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const subjectDiagnosisContainer = document.getElementById('subjectDiagnosisContainer');
 
     // Supabase & Review Elements
-    const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+    const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
     const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     window.supabaseInstance = supabase;
     const btnShowReviews = document.getElementById('btnShowReviews');
@@ -907,8 +907,8 @@ document.addEventListener('DOMContentLoaded', () => {
     defaultChildId = localStorage.getItem('learnmap_default_child_id');
 
     // Supabase DB 연동 설정
-    const DB_SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-    const DB_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+    const DB_SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+    const DB_SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
 
     function getDbHeaders(extra = {}) {
         return {
@@ -4707,8 +4707,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // 2) Supabase DB 직접 조회 시도
             if (!appkey) {
                 try {
-                    const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-                    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+                    const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+                    const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
                     const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/api_configs?id=eq.1`, {
                         headers: {
                             'apikey': SUPABASE_KEY,
@@ -5005,8 +5005,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // 3) Supabase REST API 직접 조회 시도 (폴백)
         try {
             logDiagnostic('Supabase DB로부터 학교 데이터베이스 로딩 시도 중...');
-            const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+            const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
             const supaResp = await fetch(`${SUPABASE_URL}/rest/v1/schools_seoul?select=*&limit=3000`, {
                 headers: {
                     'apikey': SUPABASE_KEY,
@@ -10003,8 +10003,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-                const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+                const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+                const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
                 const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/academy_reviews?select=academyName,rating`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
@@ -23825,8 +23825,8 @@ const initMobileAndZoneModules = () => {
 
             if (allSchoolsCache.length === 0) {
                 try {
-                    const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-                    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+                    const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+                    const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
                     const supaResp = await fetch(`${SUPABASE_URL}/rest/v1/schools_seoul?select=*&limit=3000`, {
                         headers: {
                             'apikey': SUPABASE_KEY,
