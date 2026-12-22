@@ -4,8 +4,8 @@
  * 회원가입, 로그인, 로그인 상태 관리 및 Supabase DB 저장을 담당하는 전용 서비스입니다.
  */
 
-const SUPABASE_URL = 'https://khwzgqnwlknawggugznd.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtod3pncW53bGtuYXdnZ3Vnem5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMDQzNDksImV4cCI6MjA5NTc4MDM0OX0.P2g3Y_MYV_ca8ZRpfAT93pnEzP4osYWc2tfyBHKb7v4';
+const SUPABASE_URL = 'https://cenavkxogupxpsrjwvlv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mwJDBUS_ccbQxQF8heqAdw_-HEVn50Y';
 
 const KAKAO_SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/1.43.0/kakao.min.js';
 const DEFAULT_KAKAO_JS_KEY = '3a00cd76a8e0492b9271a21aa2c37994';
