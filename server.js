@@ -109,7 +109,7 @@ app.use((req, res, next) => {
 if (!process.env.VERCEL) {
     const rootStatic = express.static(path.join(__dirname));
     app.use((req, res, next) => {
-        if (req.path === '/sitemap.xml' || req.path === '/robots.txt') return next();
+        if (req.path === '/sitemap.xml' || req.path === '/robots.txt' || req.path === '/blog' || req.path === '/blog/' || req.path === '/blog.html') return next();
         return rootStatic(req, res, next);
     });
 }
@@ -13378,9 +13378,471 @@ async function deleteBlogPostFromDb(id) {
     }
 }
 
-// 1. 블로그 페이지 서빙 (/blog, /blog/)
-app.get(['/blog', '/blog/'], (req, res) => {
-    res.sendFile(path.join(__dirname, 'blog.html'));
+// 1. 블로그 페이지 SSR 서빙 (/blog, /blog/, /blog.html)
+const BLOG_CANONICAL_ORIGIN = 'https://www.leamap.kr';
+const BLOG_DEFAULT_SEO = {
+    title: '학업여지도 칼럼 & 리서치 블로그',
+    desc: '공공데이터 기반 학군 심층 분석, 고교학점제 입시 정보, 학군지 부동산 가치 평가 리포트를 제공합니다.',
+    image: `${BLOG_CANONICAL_ORIGIN}/og-image.png`,
+    url: `${BLOG_CANONICAL_ORIGIN}/blog.html`
+};
+let cachedBlogHtmlTemplate = null;
+
+function getBlogHtmlTemplate() {
+    if (!process.env.VERCEL || !cachedBlogHtmlTemplate) {
+        cachedBlogHtmlTemplate = fs.readFileSync(path.join(__dirname, 'blog.html'), 'utf8');
+    }
+    return cachedBlogHtmlTemplate;
+}
+
+function escapeBlogHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function safeBlogUrl(rawUrl, fallback = '') {
+    const u = String(rawUrl || '').trim();
+    if (!u) return fallback;
+    if (/^(https?:\/\/|\/|data:image\/)/i.test(u)) return u;
+    return fallback;
+}
+
+function toAbsoluteBlogUrl(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return BLOG_DEFAULT_SEO.image;
+    if (/^https?:\/\//i.test(u)) return u;
+    if (/^data:image\//i.test(u)) return BLOG_DEFAULT_SEO.image;
+    return `${BLOG_CANONICAL_ORIGIN}${u.startsWith('/') ? '' : '/'}${u}`;
+}
+
+function stripBlogMarkdownToPlain(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(/!\[.*?\]\(.*?\)/g, '')
+        .replace(/\[(.*?)\]\(.*?\)/g, '$1')
+        .replace(/#{1,6}\s+/g, '')
+        .replace(/(\*\*|__)(.*?)\1/g, '$2')
+        .replace(/(\*|_)(.*?)\1/g, '$2')
+        .replace(/~~(.*?)~~/g, '$1')
+        .replace(/`{1,3}[\s\S]*?`{1,3}/g, '')
+        .replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, '')
+        .replace(/^\s*>\s+/gm, '')
+        .replace(/^\s*[-*+]\s+/gm, '')
+        .replace(/\|/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function getBlogSummaryFallback(post) {
+    const rawSummary = stripBlogMarkdownToPlain(post.summary || '');
+    if (rawSummary) return rawSummary.slice(0, 160);
+    const contentBlocks = String(post.content || '').split(/\n{2,}/);
+    for (const block of contentBlocks) {
+        const cleaned = stripBlogMarkdownToPlain(block);
+        if (cleaned && cleaned.length >= 10) return cleaned.slice(0, 160);
+    }
+    return BLOG_DEFAULT_SEO.desc;
+}
+
+function getBlogThumbnailFallback(post) {
+    let thumb = String(post.thumbnail || '').trim();
+    if (!thumb && post.content) {
+        const m = String(post.content).match(/!\[.*?\]\((.*?)\)/);
+        if (m && m[1]) thumb = m[1].trim();
+    }
+    return thumb ? toAbsoluteBlogUrl(thumb) : BLOG_DEFAULT_SEO.image;
+}
+
+function formatBlogDateDot(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr).slice(0, 10).replace(/-/g, '.');
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function renderBlogMarkdownSsr(md) {
+    if (!md) return '';
+    let html = String(md)
+        .replace(/\r\n/g, '\n')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    // Headings
+    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+    html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+    html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+    // Horizontal Rule
+    html = html.replace(/^---$/gim, '<hr>');
+
+    // Blockquotes (escaped '>')
+    html = html.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
+
+    // Images: ![alt](url)
+    html = html.replace(/!\[(.*?)\]\((.*?)\)/gim, (_, altText, rawUrl) => {
+        const cleanUrl = safeBlogUrl(rawUrl, '/og-image.png');
+        const safeAlt = String(altText || '').trim();
+        return `<figure class="blog-post-figure"><img src="${escapeBlogHtml(cleanUrl)}" alt="${safeAlt}" class="blog-post-img" loading="lazy" /><figcaption class="blog-img-caption">${safeAlt}</figcaption></figure>`;
+    });
+
+    // Links: [text](url)
+    html = html.replace(/\[(.*?)\]\((.*?)\)/gim, (_, text, rawUrl) => {
+        const cleanUrl = safeBlogUrl(rawUrl, '');
+        if (!cleanUrl) return text;
+        return `<a href="${escapeBlogHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+    });
+
+    // Inline formatting
+    html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
+    html = html.replace(/~~(.*?)~~/gim, '<del>$1</del>');
+
+    // Checklists & Lists
+    html = html.replace(/^(?:[-*])\s+\[([ xX])\]\s+(.*$)/gim, (_, chk, text) => {
+        const isChecked = String(chk).toLowerCase() === 'x';
+        return `<li class="blog-checklist-item"><input type="checkbox" disabled${isChecked ? ' checked' : ''} /> <span>${text}</span></li>`;
+    });
+    html = html.replace(/^(?:\*|-)\s+(.*$)/gim, '<li>$1</li>');
+    html = html.replace(/^\d+\.\s+(.*$)/gim, '<li>$1</li>');
+    html = html.replace(/(<li(?:\s+class="blog-checklist-item")?>.*?<\/li>(\s*<li(?:\s+class="blog-checklist-item")?>.*?<\/li>)*)/gim, '<ul>$1</ul>');
+
+    // Tables
+    const lines = html.split('\n');
+    let inTable = false;
+    let tableHtml = '';
+    const newLines = [];
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('|') && line.endsWith('|')) {
+            const cells = line.split('|').slice(1, -1).map(c => c.trim());
+            const isSeparator = cells.length > 0 && cells.every(c => /^[-:]+$/.test(c));
+            if (!inTable) {
+                inTable = true;
+                tableHtml = '<div class="blog-table-wrapper"><table class="blog-post-table"><thead><tr>';
+                cells.forEach(c => { tableHtml += `<th>${c}</th>`; });
+                tableHtml += '</tr></thead><tbody>';
+            } else if (!isSeparator) {
+                tableHtml += '<tr>';
+                cells.forEach(c => { tableHtml += `<td>${c}</td>`; });
+                tableHtml += '</tr>';
+            }
+        } else {
+            if (inTable) {
+                tableHtml += '</tbody></table></div>';
+                newLines.push(tableHtml);
+                inTable = false;
+                tableHtml = '';
+            }
+            newLines.push(lines[i]);
+        }
+    }
+    if (inTable) {
+        tableHtml += '</tbody></table></div>';
+        newLines.push(tableHtml);
+    }
+    html = newLines.join('\n');
+
+    // Paragraphs
+    return html.split(/\n{2,}/).map(p => {
+        const trimmed = p.trim();
+        if (!trimmed) return '';
+        if (trimmed.startsWith('<h') || trimmed.startsWith('<ul>') || trimmed.startsWith('<blockquote>') || trimmed.startsWith('<hr>') || trimmed.startsWith('<div') || trimmed.startsWith('<figure')) {
+            return trimmed;
+        }
+        return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+    }).join('\n');
+}
+
+function replaceBlogHeadTag(html, regex, replacement) {
+    return html.replace(regex, replacement);
+}
+
+function applyBlogSeoHead(templateHtml, seo) {
+    let html = templateHtml;
+    const escTitle = escapeBlogHtml(seo.title);
+    const escDesc = escapeBlogHtml(seo.desc);
+    const escUrl = escapeBlogHtml(seo.url);
+    const escImage = escapeBlogHtml(seo.image);
+    const escOgType = escapeBlogHtml(seo.ogType || 'website');
+    const escOgTitle = escapeBlogHtml(seo.ogTitle || seo.title);
+    const escRobots = escapeBlogHtml(seo.robots || 'index, follow');
+
+    html = replaceBlogHeadTag(html, /<title[^>]*>[\s\S]*?<\/title>/i, () => `<title id="seoTitle">${escTitle}</title>`);
+    html = replaceBlogHeadTag(html, /<meta\s+name="description"\s+id="seoDesc"\s+content="[^"]*">/i, () => `<meta name="description" id="seoDesc" content="${escDesc}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+name="robots"\s+content="[^"]*">/i, () => `<meta name="robots" content="${escRobots}">`);
+    html = replaceBlogHeadTag(html, /<link\s+rel="canonical"\s+id="seoCanonical"\s+href="[^"]*">/i, () => `<link rel="canonical" id="seoCanonical" href="${escUrl}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+property="og:type"\s+id="seoOgType"\s+content="[^"]*">/i, () => `<meta property="og:type" id="seoOgType" content="${escOgType}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+property="og:title"\s+id="seoOgTitle"\s+content="[^"]*">/i, () => `<meta property="og:title" id="seoOgTitle" content="${escOgTitle}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+property="og:description"\s+id="seoOgDesc"\s+content="[^"]*">/i, () => `<meta property="og:description" id="seoOgDesc" content="${escDesc}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+property="og:image"\s+id="seoOgImage"\s+content="[^"]*">/i, () => `<meta property="og:image" id="seoOgImage" content="${escImage}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+property="og:url"\s+id="seoOgUrl"\s+content="[^"]*">/i, () => `<meta property="og:url" id="seoOgUrl" content="${escUrl}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+name="twitter:title"\s+id="seoTwTitle"\s+content="[^"]*">/i, () => `<meta name="twitter:title" id="seoTwTitle" content="${escOgTitle}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+name="twitter:description"\s+id="seoTwDesc"\s+content="[^"]*">/i, () => `<meta name="twitter:description" id="seoTwDesc" content="${escDesc}">`);
+    html = replaceBlogHeadTag(html, /<meta\s+name="twitter:image"\s+id="seoTwImage"\s+content="[^"]*">/i, () => `<meta name="twitter:image" id="seoTwImage" content="${escImage}">`);
+
+    if (seo.jsonLd) {
+        const safeJsonLd = JSON.stringify(seo.jsonLd, null, 2).replace(/</g, '\\u003c');
+        html = replaceBlogHeadTag(
+            html,
+            /<script\s+type="application\/ld\+json"\s+id="seoJsonLd">[\s\S]*?<\/script>/i,
+            () => `<script type="application/ld+json" id="seoJsonLd">\n${safeJsonLd}\n    </script>`
+        );
+    }
+    return html;
+}
+
+async function getBlogPostForSsr(postId) {
+    const cacheKey = String(postId || '').trim();
+    if (!cacheKey) return null;
+
+    const cached = blogDetailCache.get(cacheKey);
+    if (cached && (Date.now() - cached.fetchedAt < BLOG_DETAIL_CACHE_TTL_MS)) {
+        return cached.data;
+    }
+
+    let post = await fetchBlogPostByIdFromDb(cacheKey);
+    if (!post) {
+        const localPosts = readJsonFileSafe(BLOG_POSTS_PATH, []);
+        post = localPosts.find(p => p && (p.id === cacheKey || p.slug === cacheKey)) || null;
+    }
+    if (!post) return null;
+
+    const mapped = mapDbRowToBlogPost(post);
+    blogDetailCache.set(cacheKey, { data: mapped, fetchedAt: Date.now() });
+    return mapped;
+}
+
+async function getBlogListForSsr() {
+    if (blogListCache.data && (Date.now() - blogListCache.fetchedAt < BLOG_LIST_CACHE_TTL_MS)) {
+        return blogListCache.data;
+    }
+    let dbPosts = await fetchBlogPostsFromDb({ includeContent: false });
+    if (dbPosts === null) {
+        dbPosts = readJsonFileSafe(BLOG_POSTS_PATH, []).filter(p => p && p.category !== '__asset__' && !String(p.id || '').startsWith('asset_'));
+    }
+    const summaryAll = (Array.isArray(dbPosts) ? dbPosts : [])
+        .filter(p => p && p.isPublished !== false && p.is_published !== false)
+        .map(toBlogSummaryItem)
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    blogListCache = { data: summaryAll, fetchedAt: Date.now() };
+    return summaryAll;
+}
+
+function renderBlogNotFoundSsr(templateHtml, requestedId) {
+    let html = applyBlogSeoHead(templateHtml, {
+        title: '칼럼을 찾을 수 없습니다 | 학업여지도',
+        desc: '요청하신 칼럼이 존재하지 않거나 비공개 상태입니다.',
+        url: BLOG_DEFAULT_SEO.url,
+        image: BLOG_DEFAULT_SEO.image,
+        ogType: 'website',
+        ogTitle: '칼럼을 찾을 수 없습니다 | 학업여지도',
+        robots: 'noindex, nofollow'
+    });
+    html = html.replace('<div id="blogListView">', '<div id="blogListView" style="display: none;">');
+    html = html.replace('<main class="detail-page-container" id="blogDetailPageView" style="display: none;">', '<main class="detail-page-container" id="blogDetailPageView" style="display: block;">');
+    html = html.replace('<article class="reader-article-page" id="postNotFoundCard" style="display: none;', '<article class="reader-article-page" id="postNotFoundCard" style="display: block;');
+    html = html.replace('<article class="reader-article-page" id="postArticle">', '<article class="reader-article-page" id="postArticle" style="display: none;">');
+    html = html.replace(
+        /<code\s+id="notFoundRequestedId"[^>]*><\/code>/i,
+        () => `<code id="notFoundRequestedId" style="background: #f1f5f9; padding: 2px 7px; border-radius: 6px; font-weight: 700; color: #2563eb;">${escapeBlogHtml(requestedId)}</code>`
+    );
+    return html;
+}
+
+function renderBlogDetailSsr(templateHtml, post) {
+    const postId = String(post.id || post.slug || '').trim();
+    const postUrl = `${BLOG_CANONICAL_ORIGIN}/blog.html?id=${encodeURIComponent(postId)}`;
+    const title = String(post.title || '').trim() || '학업여지도 칼럼';
+    const desc = getBlogSummaryFallback(post);
+    const ogImage = getBlogThumbnailFallback(post);
+    const authorName = String(post.author || '학업여지도 리서치팀').trim();
+    const authorRole = String(post.authorRole || post.author_role || '수석연구원').trim();
+    const category = String(post.category || '학군 분석').trim();
+    const datePublished = post.createdAt || post.created_at || '';
+    const dateModified = post.updatedAt || post.updated_at || datePublished;
+    const readTime = String(post.readTime || post.read_time || '4분').trim();
+    const rawContent = String(post.content || post.summary || '');
+    const rawThumb = safeBlogUrl(post.thumbnail || '', '');
+    const thumbAlreadyInContent = rawThumb && rawContent.includes(rawThumb);
+
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': postUrl
+        },
+        headline: title,
+        description: desc,
+        image: ogImage ? [ogImage] : undefined,
+        datePublished: datePublished || undefined,
+        dateModified: dateModified || undefined,
+        author: {
+            '@type': 'Person',
+            name: authorName,
+            jobTitle: authorRole
+        },
+        publisher: {
+            '@type': 'Organization',
+            name: '학업여지도',
+            logo: {
+                '@type': 'ImageObject',
+                url: `${BLOG_CANONICAL_ORIGIN}/favicon.svg`
+            }
+        }
+    };
+
+    let html = applyBlogSeoHead(templateHtml, {
+        title: `${title} | 학업여지도`,
+        ogTitle: title,
+        desc,
+        url: postUrl,
+        image: ogImage,
+        ogType: 'article',
+        robots: 'index, follow',
+        jsonLd
+    });
+
+    html = html.replace('<div id="blogListView">', '<div id="blogListView" style="display: none;">');
+    html = html.replace('<main class="detail-page-container" id="blogDetailPageView" style="display: none;">', '<main class="detail-page-container" id="blogDetailPageView" style="display: block;">');
+
+    if (rawThumb && !thumbAlreadyInContent) {
+        html = html.replace(
+            /<div class="reader-thumb-banner" id="modalThumbBanner" style="display: none;">[\s\S]*?<\/div>/i,
+            () => `<div class="reader-thumb-banner" id="modalThumbBanner" style="display: block;"><img id="modalThumbImg" src="${escapeBlogHtml(rawThumb)}" alt="${escapeBlogHtml(title)}" loading="eager"></div>`
+        );
+    }
+
+    html = html.replace(/<strong id="breadcrumbCategory">[\s\S]*?<\/strong>/i, () => `<strong id="breadcrumbCategory">${escapeBlogHtml(category)}</strong>`);
+    html = html.replace(/<span class="reader-category" id="modalCategory">[\s\S]*?<\/span>/i, () => `<span class="reader-category" id="modalCategory">${escapeBlogHtml(category)}</span>`);
+    html = html.replace(/<span class="reader-date" id="modalDate">[\s\S]*?<\/span>/i, () => `<span class="reader-date" id="modalDate">${escapeBlogHtml(formatBlogDateDot(datePublished))}</span>`);
+    html = html.replace(/<span class="reader-date" id="modalReadTime">[\s\S]*?<\/span>/i, () => `<span class="reader-date" id="modalReadTime">⏱️ ${escapeBlogHtml(readTime)} 분량</span>`);
+    html = html.replace(/<h1 class="reader-title" id="modalTitle">[\s\S]*?<\/h1>/i, () => `<h1 class="reader-title" id="modalTitle">${escapeBlogHtml(title)}</h1>`);
+    html = html.replace(/<div class="reader-author-name" id="modalAuthor">[\s\S]*?<\/div>/i, () => `<div class="reader-author-name" id="modalAuthor">${escapeBlogHtml(authorName)}</div>`);
+    html = html.replace(/<div class="reader-author-role" id="modalAuthorRole">[\s\S]*?<\/div>/i, () => `<div class="reader-author-role" id="modalAuthorRole">${escapeBlogHtml(authorRole)}</div>`);
+    html = html.replace(/<span id="likeCount">[\s\S]*?<\/span>/i, () => `<span id="likeCount">${Number(post.likes) || 0}</span>`);
+
+    const renderedBody = renderBlogMarkdownSsr(rawContent);
+    html = html.replace(
+        /<div class="reader-body" id="modalBody">[\s\S]*?<\/div>/i,
+        () => `<div class="reader-body" id="modalBody">\n${renderedBody}\n            </div>`
+    );
+
+    const tags = Array.isArray(post.tags) ? post.tags : [];
+    const tagsHtml = tags.map(t => `<span class="tag-pill" style="font-size:12px; padding:4px 10px;">#${escapeBlogHtml(t)}</span>`).join('');
+    html = html.replace(
+        /<div class="reader-tags-wrap" id="modalTags">[\s\S]*?<\/div>/i,
+        () => `<div class="reader-tags-wrap" id="modalTags">${tagsHtml}</div>`
+    );
+
+    const relatedSchools = Array.isArray(post.relatedSchools) ? post.relatedSchools : (Array.isArray(post.related_schools) ? post.related_schools : []);
+    if (relatedSchools.length > 0) {
+        const schoolsHtml = relatedSchools
+            .filter(s => s && s.name)
+            .map(s => `<a href="index.html?search=${encodeURIComponent(s.name)}" class="school-map-link" title="${escapeBlogHtml(s.name)} 지도로 이동">📍 ${escapeBlogHtml(s.name)} (${escapeBlogHtml(s.region || '')}) ↗</a>`)
+            .join('');
+        if (schoolsHtml) {
+            html = html.replace(
+                '<div class="related-schools-box" id="modalRelatedSchoolsBox" style="display: none;">',
+                '<div class="related-schools-box" id="modalRelatedSchoolsBox" style="display: flex;">'
+            );
+            html = html.replace(
+                /<div class="school-pill-group" id="modalRelatedSchoolsList">[\s\S]*?<\/div>/i,
+                () => `<div class="school-pill-group" id="modalRelatedSchoolsList">${schoolsHtml}</div>`
+            );
+        }
+    }
+
+    return html;
+}
+
+function renderBlogListSsr(templateHtml, posts) {
+    const htmlBase = applyBlogSeoHead(templateHtml, {
+        title: BLOG_DEFAULT_SEO.title,
+        ogTitle: BLOG_DEFAULT_SEO.title,
+        desc: BLOG_DEFAULT_SEO.desc,
+        url: BLOG_DEFAULT_SEO.url,
+        image: BLOG_DEFAULT_SEO.image,
+        ogType: 'website',
+        robots: 'index, follow'
+    });
+
+    const latestPosts = (Array.isArray(posts) ? posts : []).slice(0, 15);
+    if (latestPosts.length === 0) return htmlBase;
+
+    const cardsHtml = latestPosts.map(post => {
+        const postId = String(post.id || post.slug || '').trim();
+        const href = `/blog.html?id=${encodeURIComponent(postId)}`;
+        const title = escapeBlogHtml(post.title || '');
+        const summary = escapeBlogHtml(getBlogSummaryFallback(post));
+        const category = escapeBlogHtml(post.category || '학군 분석');
+        const dateStr = escapeBlogHtml(formatBlogDateDot(post.createdAt));
+        const author = escapeBlogHtml(post.author || '학업여지도 리서치팀');
+        const thumb = safeBlogUrl(post.thumbnail || '', '');
+        const thumbHtml = thumb
+            ? `<div class="card-thumb-wrap"><img src="${escapeBlogHtml(thumb)}" alt="${title}" loading="lazy" /></div>`
+            : `<div class="card-thumb-wrap card-thumb-placeholder"><span>📊</span></div>`;
+        return `
+                <article class="post-card" data-post-id="${escapeBlogHtml(postId)}">
+                    <a href="${href}" style="display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;">
+                        ${thumbHtml}
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <span class="badge-category">${category}</span>
+                                <span class="post-date">${dateStr}</span>
+                            </div>
+                            <h3 class="card-title">${title}</h3>
+                            <p class="card-summary">${summary}</p>
+                            <div class="card-footer">
+                                <span class="author-name">${author}</span>
+                                <div class="metrics">
+                                    <span class="metric-item">👁️ ${Number(post.views) || 0}</span>
+                                    <span class="metric-item">❤️ ${Number(post.likes) || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </article>`;
+    }).join('\n');
+
+    return htmlBase.replace(
+        /<div class="post-grid" id="postGrid">[\s\S]*?<\/div>\s*\n(\s*<!-- Bottom CTA Banner -->)/i,
+        (_, cta) => `<div class="post-grid" id="postGrid">${cardsHtml}\n            </div>\n\n${cta}`
+    );
+}
+
+app.get(['/blog', '/blog/', '/blog.html'], async (req, res) => {
+    try {
+        const templateHtml = getBlogHtmlTemplate();
+        const postId = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+        if (postId) {
+            const post = await getBlogPostForSsr(postId);
+            const isPublished = post && post.isPublished !== false && post.is_published !== false;
+            if (!post || !isPublished) {
+                res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+                return res.status(404).send(renderBlogNotFoundSsr(templateHtml, postId));
+            }
+            res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+            res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+            return res.status(200).send(renderBlogDetailSsr(templateHtml, post));
+        }
+
+        const posts = await getBlogListForSsr();
+        res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600');
+        res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
+        return res.status(200).send(renderBlogListSsr(templateHtml, posts));
+    } catch (err) {
+        console.error('[Blog SSR Error]:', err);
+        return res.status(500).sendFile(path.join(__dirname, 'blog.html'));
+    }
 });
 
 // 2. 블로그 글 목록 조회 (Supabase DB 우선 조회 + #27 페이지네이션 + #24 캐시)
@@ -15333,9 +15795,6 @@ app.get(['/admin', '/admin/', '/admin.html'], (req, res) => {
     }
     // 🛡️ 비로그인 상태: 대시보드 마크업이 일체 배제된 순수 로그인 폼 전용 화면 제공
     return res.sendFile(path.join(__dirname, 'admin.html'));
-});
-app.get(['/blog', '/blog/'], (req, res) => {
-    res.sendFile(path.join(__dirname, 'blog.html'));
 });
 
 // Fallback to serve index.html for unknown SPA routes

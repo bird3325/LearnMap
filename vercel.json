@@ -22,6 +22,7 @@
           "public/robots.txt",
           "robots.txt",
           "sitemap.xml",
+          "blog.html",
           "admin.html",
           "templates/admin_dashboard.template"
         ],
@@ -114,11 +115,15 @@
     },
     {
       "source": "/blog",
-      "destination": "/blog.html"
+      "destination": "/server.js"
     },
     {
       "source": "/blog/",
-      "destination": "/blog.html"
+      "destination": "/server.js"
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/server.js"
     },
     {
       "source": "/rank",

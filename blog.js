@@ -58,10 +58,14 @@ function renderMarkdown(md, postImages = []) {
     // Strikethrough
     html = html.replace(/~~(.*?)~~/gim, '<del>$1</del>');
 
-    // Lists
-    html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
+    // Checklists & Lists
+    html = html.replace(/^(?:[-*])\s+\[([ xX])\]\s+(.*$)/gim, (_, chk, text) => {
+        const isChecked = String(chk).toLowerCase() === 'x';
+        return `<li class="blog-checklist-item"><input type="checkbox" disabled${isChecked ? ' checked' : ''} /> <span>${text}</span></li>`;
+    });
+    html = html.replace(/^(?:\*|-)\s+(.*$)/gim, '<li>$1</li>');
     html = html.replace(/^\d+\. (.*$)/gim, '<li>$1</li>');
-    html = html.replace(/(<li>.*?<\/li>(\s*<li>.*?<\/li>)*)/gim, '<ul>$1</ul>');
+    html = html.replace(/(<li(?:\s+class="blog-checklist-item")?>.*?<\/li>(\s*<li(?:\s+class="blog-checklist-item")?>.*?<\/li>)*)/gim, '<ul>$1</ul>');
 
     // Tables: basic markdown table parsing
     const lines = html.split('\n');
@@ -927,7 +931,7 @@ function stripMarkdownToPlainText(text) {
 function updatePageSeoMetadata(post) {
     if (!post) return;
 
-    const fullTitle = `${post.title} | 학업여지도 칼럼 & 리서치`;
+    const fullTitle = `${post.title} | 학업여지도`;
     const plainSnippet = stripMarkdownToPlainText(post.summary || post.content || '').slice(0, 160) || DEFAULT_SEO.desc;
     
     // 절대 URL 생성 (대표 도메인 www.leamap.kr 기준)
@@ -984,7 +988,7 @@ function updatePageSeoMetadata(post) {
     if (elJsonLd) {
         const structuredData = {
             "@context": "https://schema.org",
-            "@type": "BlogPosting",
+            "@type": "Article",
             "mainEntityOfPage": {
                 "@type": "WebPage",
                 "@id": postUrl
