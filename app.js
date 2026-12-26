@@ -1137,9 +1137,10 @@ document.addEventListener('DOMContentLoaded', () => {
             activeChild = orchestrator.state.childProfile;
         }
 
-        // 현재 선택된 학교가 이미 자녀 학교와 일치하는 경우 불필요한 재이동 방지
+        // 현재 선택된 학교가 이미 자녀 학교와 일치하고 실제 핀 선택까지 완료된 경우에만 불필요한 재이동 방지
         const curSelSchool = window.selectedTargetSchool || (typeof orchestrator !== 'undefined' && orchestrator.state?.selectedSchool);
         const isChildSchoolAlreadyActive = Boolean(
+            window.__isSchoolPinSelectedByUser &&
             curSelSchool && activeChild && (
                 (activeChild.schoolId && String(curSelSchool.school_id || curSelSchool.id) === String(activeChild.schoolId)) ||
                 (activeChild.schoolName && curSelSchool.school_name === activeChild.schoolName)
@@ -2934,7 +2935,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnSaveSettingsScoresPc) btnSaveSettingsScoresPc.addEventListener('click', onSaveSettingsScores);
 
     // 초기 로딩 시 Supabase DB로부터 자녀 정보 및 성적 실시간 연동
-    loadChildProfilesFromSupabase();
+    loadChildProfilesFromSupabase({ centerMap: true });
 
     const otherFilters = ['profileRecommendFilter', 'commuteRadiusFilter', 'trendUpwardCheckbox', 'filterClassSizePreset', 'filterStudentTrend', 'filterSpecialClass'];
     otherFilters.forEach(id => {
@@ -6616,7 +6617,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 자녀 설정 모달 열기 및 이동 도우미 함수 ---
     window.openChildSettingsModal = function () {
         if (typeof window.closeNEISModal === 'function') {
-            window.closeNEISModal();
+            window.closeNEISModal(true);
         }
         const isMobile = window.innerWidth <= 1024;
         const sidebar = document.querySelector('.sidebar-section');
@@ -6918,31 +6919,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.openUserProfileSettingsModal = function () {
         if (typeof window.closeNEISModal === 'function') {
-            window.closeNEISModal();
+            window.closeNEISModal(true);
         }
         const isMobile = window.innerWidth <= 1024;
-        const sidebar = document.querySelector('.sidebar-section');
         const container = document.querySelector('.app-container');
+        const isDashboardOpen = Boolean(container && container.classList.contains('mypage-drawer-open'));
+        const sidebar = document.querySelector('.sidebar-section');
 
-        if (!isMobile) {
-            if (sidebar && sidebar.style.display === 'none' && typeof window.toggleSidebar === 'function') {
-                window.toggleSidebar();
+        if (!isDashboardOpen) {
+            if (!isMobile) {
+                if (sidebar && sidebar.style.display === 'none' && typeof window.toggleSidebar === 'function') {
+                    window.toggleSidebar();
+                }
+            } else {
+                if (sidebar) sidebar.style.display = 'none';
+                if (container) container.classList.remove('sidebar-open');
+                const welcomeCard = document.getElementById('welcomeCard');
+                if (welcomeCard) welcomeCard.style.display = 'none';
             }
-        } else {
-            if (sidebar) sidebar.style.display = 'none';
-            if (container) container.classList.remove('sidebar-open');
-            const welcomeCard = document.getElementById('welcomeCard');
-            if (welcomeCard) welcomeCard.style.display = 'none';
+
+            const settingsModal = document.getElementById('settingsModal');
+            if (settingsModal) {
+                settingsModal.style.display = 'block';
+            }
         }
 
-        const settingsModal = document.getElementById('settingsModal');
-        if (settingsModal) {
-            settingsModal.style.display = 'block';
-        }
-
-        const targetContainer = isMobile
-            ? (document.getElementById('settingsAuthUserCardMobile') || document.getElementById('settingsAuthSectionMobile') || settingsModal)
-            : (document.getElementById('settingsAuthUserCard') || document.getElementById('settingsAuthSection') || settingsModal);
+        const profileEditHost = document.getElementById('desktopProfileEditHost');
+        const targetContainer = (isDashboardOpen && profileEditHost)
+            ? profileEditHost
+            : (isMobile
+                ? (document.getElementById('settingsAuthUserCardMobile') || document.getElementById('settingsAuthSectionMobile') || document.getElementById('settingsModal'))
+                : (document.getElementById('settingsAuthUserCard') || document.getElementById('settingsAuthSection') || document.getElementById('settingsModal')));
 
         let userEditArea = document.getElementById('settingsMemberEditContainer');
 
@@ -6960,6 +6967,13 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (isDashboardOpen && typeof window.setDashboardSection === 'function') {
+            window.setDashboardSection('profile');
+        }
+        if (isDashboardOpen && typeof window.toggleMobileDashMenu === 'function') {
+            window.toggleMobileDashMenu(false);
+        }
+
         if (!userEditArea) {
             userEditArea = document.createElement('div');
             userEditArea.id = 'settingsMemberEditContainer';
@@ -6970,7 +6984,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h5 style="margin: 0; font-size: 13.5px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 6px;">
                         <span>👤 회원 정보 수정</span>
                     </h5>
-                    <button type="button" onclick="document.getElementById('settingsMemberEditContainer').style.display='none';" style="background: none; border: none; font-size: 16px; cursor: pointer; color: #94a3b8; font-weight: 700; padding: 0 4px; line-height: 1;">✕</button>
+                    <button type="button" onclick="const c=document.querySelector('.app-container'); if(c && c.classList.contains('mypage-drawer-open') && window.setDashboardSection){ window.setDashboardSection('overview'); } else { const e=document.getElementById('settingsMemberEditContainer'); if(e) e.style.display='none'; }" style="background: none; border: none; font-size: 16px; cursor: pointer; color: #94a3b8; font-weight: 700; padding: 0 4px; line-height: 1;">✕</button>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px;">
                     <div>
@@ -7189,6 +7203,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const editContainer = document.getElementById('settingsMemberEditContainer');
         if (editContainer) {
             editContainer.style.display = 'none';
+        }
+
+        const appContainer = document.querySelector('.app-container');
+        if (appContainer && appContainer.classList.contains('mypage-drawer-open') && typeof window.setDashboardSection === 'function') {
+            window.setDashboardSection('overview');
+        }
+        if (typeof window.syncDesktopMypageAuthState === 'function') {
+            window.syncDesktopMypageAuthState();
         }
 
         let summary = `✅ 회원 정보가 성공적으로 수정되었습니다.\n• 이름: ${newName}`;
@@ -33518,12 +33540,14 @@ if (document.readyState === 'loading') {
         const drawerBody = document.getElementById('desktopMypageDrawerBody');
         const inlineHost = document.getElementById('desktopNeisInlineHost');
         const subsidiesHost = document.getElementById('desktopSubsidiesHost');
+        const profileEditHost = document.getElementById('desktopProfileEditHost');
         const kpiStrip = document.getElementById('desktopDashboardKpiStrip');
         const navMap = {
             overview: document.getElementById('dashNavOverview'),
             favorites: document.getElementById('dashNavFavorites'),
             prefs: document.getElementById('dashNavPrefs'),
             subsidies: document.getElementById('dashNavSubsidies'),
+            profile: document.getElementById('btnSettingsEditProfile'),
             sync: document.getElementById('dashNavSync'),
             grades: document.getElementById('dashNavGrades'),
             academy: document.getElementById('dashNavAcademy'),
@@ -33536,7 +33560,10 @@ if (document.readyState === 'loading') {
             if (el) el.classList.remove('active');
         });
         if (drawerBody) {
-            drawerBody.classList.remove('is-neis-mode', 'is-page-overview', 'is-page-favorites', 'is-page-prefs', 'is-page-subsidies');
+            drawerBody.classList.remove('is-neis-mode', 'is-page-overview', 'is-page-favorites', 'is-page-prefs', 'is-page-subsidies', 'is-page-profile');
+        }
+        if (profileEditHost && section !== 'profile') {
+            profileEditHost.style.display = 'none';
         }
 
         if (section === 'neis') {
@@ -33546,6 +33573,14 @@ if (document.readyState === 'loading') {
             if (inlineHost) inlineHost.style.display = 'block';
             const activeNav = navMap[neisTab || 'sync'] || navMap.sync;
             if (activeNav) activeNav.classList.add('active');
+        } else if (section === 'profile') {
+            if (drawerBody) drawerBody.classList.add('is-page-profile');
+            if (kpiStrip) kpiStrip.style.display = 'none';
+            if (inlineHost) inlineHost.style.display = 'none';
+            if (subsidiesHost) subsidiesHost.style.display = 'none';
+            if (profileEditHost) profileEditHost.style.display = 'block';
+            if (navMap.profile) navMap.profile.classList.add('active');
+            if (drawerBody) drawerBody.scrollTop = 0;
         } else if (section === 'subsidies') {
             if (drawerBody) drawerBody.classList.add('is-page-subsidies');
             if (kpiStrip) kpiStrip.style.display = 'none';

@@ -4184,10 +4184,30 @@ body.is-resizing-sidebar .housing-sidebar-section {
     .desktop-mypage-drawer-body.is-page-subsidies .desktop-mypage-guest-hero,
     .desktop-mypage-drawer-body.is-page-subsidies .pc-settings-content,
     .desktop-mypage-drawer-body.is-page-subsidies #dashSubsidyAlertBanner,
+    .desktop-mypage-drawer-body.is-page-profile .desktop-dashboard-kpi-strip,
+    .desktop-mypage-drawer-body.is-page-profile .desktop-mypage-guest-hero,
+    .desktop-mypage-drawer-body.is-page-profile .pc-settings-content,
+    .desktop-mypage-drawer-body.is-page-profile #dashSubsidyAlertBanner,
+    .desktop-mypage-drawer-body.is-page-profile #desktopSubsidiesHost,
+    .desktop-mypage-drawer-body.is-page-profile #desktopNeisInlineHost,
     .desktop-mypage-drawer-body.is-page-favorites #dashSubsidyAlertBanner,
     .desktop-mypage-drawer-body.is-page-prefs #dashSubsidyAlertBanner,
     .desktop-mypage-drawer-body.is-neis-mode #dashSubsidyAlertBanner {
         display: none !important;
+    }
+    .desktop-profile-edit-host {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+    .desktop-profile-edit-host #settingsMemberEditContainer {
+        margin-top: 0 !important;
+    }
+    #btnSettingsEditProfile.active {
+        border-color: #2563eb !important;
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
     }
 
     .desktop-mypage-drawer-body.is-logged-in .pc-settings-scroll {
@@ -5176,10 +5196,30 @@ body.is-resizing-sidebar .housing-sidebar-section {
     .desktop-mypage-drawer-body.is-page-subsidies .desktop-mypage-guest-hero,
     .desktop-mypage-drawer-body.is-page-subsidies .pc-settings-content,
     .desktop-mypage-drawer-body.is-page-subsidies #dashSubsidyAlertBanner,
+    .desktop-mypage-drawer-body.is-page-profile .desktop-dashboard-kpi-strip,
+    .desktop-mypage-drawer-body.is-page-profile .desktop-mypage-guest-hero,
+    .desktop-mypage-drawer-body.is-page-profile .pc-settings-content,
+    .desktop-mypage-drawer-body.is-page-profile #dashSubsidyAlertBanner,
+    .desktop-mypage-drawer-body.is-page-profile #desktopSubsidiesHost,
+    .desktop-mypage-drawer-body.is-page-profile #desktopNeisInlineHost,
     .desktop-mypage-drawer-body.is-page-favorites #dashSubsidyAlertBanner,
     .desktop-mypage-drawer-body.is-page-prefs #dashSubsidyAlertBanner,
     .desktop-mypage-drawer-body.is-neis-mode #dashSubsidyAlertBanner {
         display: none !important;
+    }
+    .desktop-profile-edit-host {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+    .desktop-profile-edit-host #settingsMemberEditContainer {
+        margin-top: 0 !important;
+    }
+    #btnSettingsEditProfile.active {
+        border-color: #2563eb !important;
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
     }
     .desktop-mypage-drawer-body.is-logged-in.is-page-prefs .pc-settings-scroll {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
@@ -5207,10 +5247,30 @@ body.is-resizing-sidebar .housing-sidebar-section {
     .desktop-mypage-drawer-body.is-page-subsidies .desktop-mypage-guest-hero,
     .desktop-mypage-drawer-body.is-page-subsidies .pc-settings-content,
     .desktop-mypage-drawer-body.is-page-subsidies #dashSubsidyAlertBanner,
+    .desktop-mypage-drawer-body.is-page-profile .desktop-dashboard-kpi-strip,
+    .desktop-mypage-drawer-body.is-page-profile .desktop-mypage-guest-hero,
+    .desktop-mypage-drawer-body.is-page-profile .pc-settings-content,
+    .desktop-mypage-drawer-body.is-page-profile #dashSubsidyAlertBanner,
+    .desktop-mypage-drawer-body.is-page-profile #desktopSubsidiesHost,
+    .desktop-mypage-drawer-body.is-page-profile #desktopNeisInlineHost,
     .desktop-mypage-drawer-body.is-page-favorites #dashSubsidyAlertBanner,
     .desktop-mypage-drawer-body.is-page-prefs #dashSubsidyAlertBanner,
     .desktop-mypage-drawer-body.is-neis-mode #dashSubsidyAlertBanner {
         display: none !important;
+    }
+    .desktop-profile-edit-host {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+    .desktop-profile-edit-host #settingsMemberEditContainer {
+        margin-top: 0 !important;
+    }
+    #btnSettingsEditProfile.active {
+        border-color: #2563eb !important;
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
     }
 }
 
